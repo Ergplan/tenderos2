@@ -326,7 +326,10 @@ const SEO_TITLE = "Renewable Energy Tender & Bid Optimisation Software | TenderO
 const SEO_DESC = "TenderOS by jouleWise analyses SECI tenders, tracks amendments, optimises solar, wind and BESS capacity, and builds financial models and compliant bid packs.";
 // Google Search Console's ownership code (its "HTML tag" method), when there is one: data-src/seo.json
 const SEO_FILE = join(HERE, "data-src/seo.json");
-const GOOGLE_VERIFICATION = existsSync(SEO_FILE) ? String(JSON.parse(readFileSync(SEO_FILE, "utf8")).googleSiteVerification || "").trim() : "";
+const SEO = existsSync(SEO_FILE) ? JSON.parse(readFileSync(SEO_FILE, "utf8")) : {};
+const GOOGLE_VERIFICATION = String(SEO.googleSiteVerification || "").trim();
+// the licence of the results table (the compilation; the facts are SECI's public notices), as a URL
+const DATASET_LICENSE = String(SEO.datasetLicense || "").trim();
 const jsonLd = [
   // the site's name as a search result shows it
   { "@context": "https://schema.org", "@type": "WebSite", name: "TenderOS", alternateName: ["TenderOS by jouleWise", "jouleWise TenderOS"], url: `${SITE}/`,
@@ -336,10 +339,10 @@ const jsonLd = [
     offers: { "@type": "Offer", availability: "https://schema.org/InStock", url: `${SITE}/#demo`, description: "Licence with installation and annual maintenance (AMC); priced per engagement" } },
   { "@context": "https://schema.org", "@type": "Organization", name: "jouleWise", url: "https://www.joulewise.tech", email: CONTACT_EMAIL, telephone: TEL, contactPoint: { "@type": "ContactPoint", telephone: TEL, contactType: "sales", areaServed: "IN" }, sameAs: ["https://www.linkedin.com/company/joulewiseadvisoryservices/"] },
   { "@context": "https://schema.org", "@type": "Dataset", name: dataset.name, description: dataset.description, url: `${SITE}/#results`, identifier: `${SITE}/data/seci-results.json`,
-    // the fields Google's dataset check recommends (no licence is named: the rows are facts from SECI's public notices)
+    // the fields Google's dataset check recommends
     creator: { "@type": "Organization", name: "jouleWise", url: "https://www.joulewise.tech" }, publisher: { "@type": "Organization", name: "jouleWise", url: "https://www.joulewise.tech" },
     keywords: ["SECI auction results", "renewable energy tariffs India", "FDRE", "round-the-clock renewable power", "solar with battery storage", "wind power auction", "e-reverse auction"],
-    isAccessibleForFree: true, inLanguage: "en", isBasedOn: SECI_SITE, dateModified: BUILT, temporalCoverage: "2025-05/2026-08", spatialCoverage: "India",
+    isAccessibleForFree: true, ...(DATASET_LICENSE ? { license: DATASET_LICENSE } : {}), inLanguage: "en", isBasedOn: SECI_SITE, dateModified: BUILT, temporalCoverage: "2025-05/2026-08", spatialCoverage: "India",
     distribution: [{ "@type": "DataDownload", encodingFormat: "text/csv", contentUrl: `${SITE}/data/seci-results.csv` }, { "@type": "DataDownload", encodingFormat: "application/json", contentUrl: `${SITE}/data/seci-results.json` }],
     variableMeasured: ["Tendered capacity (MW)", "Awarded capacity (MW)", "Discovered tariff (INR/kWh)", "Bidder"] },
   { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },

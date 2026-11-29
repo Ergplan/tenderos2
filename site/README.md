@@ -177,6 +177,10 @@ What a search result shows is set in `build.mjs`, apart from the page's own head
 carries a canonical link, `robots` meta, and structured data (WebSite, SoftwareApplication,
 Organization, Dataset, FAQPage); `robots.txt` and `sitemap.xml` are written by the build.
 
+The results table's licence goes in the same file as `"datasetLicense": "<URL>"` (now CC BY 4.0,
+`https://creativecommons.org/licenses/by/4.0/`): the build puts it in the Dataset's `license`, the
+field Google's dataset check asks for. Leave it out and the field is left out.
+
 To prove ownership to Google Search Console with its "HTML tag" method, put the code in
 `data-src/seo.json` as `{ "googleSiteVerification": "<code>" }` and rebuild: the build adds the
 `google-site-verification` meta tag. (A Domain property verified by a DNS TXT record on
