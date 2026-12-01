@@ -1,6 +1,6 @@
 {
  "note": "Open tenders at SECI and NHPC and what changed, read daily from their public tender lists and details pages without opening any document.",
- "scannedAt": "2026-11-30T01:48:44",
+ "scannedAt": "2026-12-01T01:49:18",
  "sources": [
   "https://www.seci.co.in/tenders",
   "https://www.seci.co.in/tenders/results",
@@ -27,7 +27,7 @@
    },
    "scheme": "SECI-CfD-I",
    "ipp": true,
-   "summary": "Contract for Difference (peak supply), 500 MW / 1,000 MWh (SECI-CfD-I); for developers: a power-supply or tariff bid. Bids are due 30 Nov 2026, 18:00. Pre-bid meeting 4 May 2026, 11:30. Bids open 3 Dec 2026, 10:00.",
+   "summary": "Contract for Difference (peak supply), 500 MW / 1,000 MWh (SECI-CfD-I); for developers: a power-supply or tariff bid. Bids are due 30 Nov 2026, 18:00, already closed. Pre-bid meeting 4 May 2026, 11:30. Bids open 3 Dec 2026, 10:00.",
    "documents": 9,
    "amendments": [
     {
@@ -55,7 +55,7 @@
    "firstSeen": "2026-04-19",
    "status": "open",
    "lastAmendment": "2026-11-05",
-   "daysToBid": 0
+   "daysToBid": -1
   },
   {
    "source": "SECI",
@@ -71,14 +71,14 @@
    "capacity": {},
    "scheme": null,
    "ipp": false,
-   "summary": "Green hydrogen and ammonia; for consultants and service providers. Bids are due 30 Nov 2026, 18:00. Pre-bid meeting 6 Oct 2026, 14:30. Bids open 1 Dec 2026, 10:00.",
+   "summary": "Green hydrogen and ammonia; for consultants and service providers. Bids are due 30 Nov 2026, 18:00, already closed. Pre-bid meeting 6 Oct 2026, 14:30. Bids open 1 Dec 2026, 10:00.",
    "documents": 2,
    "amendments": [],
    "fingerprint": "9854d3b0f3e44d15",
    "firstSeen": "2026-09-28",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 0
+   "daysToBid": -1
   },
   {
    "source": "SECI",
@@ -94,14 +94,14 @@
    "capacity": {},
    "scheme": null,
    "ipp": false,
-   "summary": "Battery storage (standalone BESS); for EPC contractors: build the plant for SECI. Bids are due 30 Nov 2026, 18:00. Pre-bid meeting 25 Nov 2026, 14:30. Bids open 1 Dec 2026, 10:00.",
+   "summary": "Battery storage (standalone BESS); for EPC contractors: build the plant for SECI. Bids are due 30 Nov 2026, 18:00, already closed. Pre-bid meeting 25 Nov 2026, 14:30. Bids open 1 Dec 2026, 10:00.",
    "documents": 2,
    "amendments": [],
    "fingerprint": "2c429635fdd8155b",
    "firstSeen": "2026-11-18",
    "status": "new",
    "lastAmendment": null,
-   "daysToBid": 0
+   "daysToBid": -1
   },
   {
    "source": "SECI",
@@ -139,7 +139,7 @@
    "firstSeen": "2026-07-16",
    "status": "amended",
    "lastAmendment": "2026-11-18",
-   "daysToBid": 1
+   "daysToBid": 0
   },
   {
    "source": "SECI",
@@ -164,7 +164,7 @@
    "firstSeen": "2026-09-18",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 1
+   "daysToBid": 0
   },
   {
    "source": "SECI",
@@ -189,7 +189,7 @@
    "firstSeen": "2026-10-01",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 1
+   "daysToBid": 0
   },
   {
    "source": "SECI",
@@ -214,7 +214,7 @@
    "firstSeen": "2026-10-07",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 1
+   "daysToBid": 0
   },
   {
    "source": "SECI",
@@ -253,32 +253,7 @@
    "firstSeen": "2026-10-01",
    "status": "amended",
    "lastAmendment": "2026-11-26",
-   "daysToBid": 3
-  },
-  {
-   "source": "SECI",
-   "id": "SECI000284",
-   "ref": "SECI/C&P/OP/11/0007/26-27",
-   "title": "Tender for Design, Engineering, Supply, Construction, Erection, Testing, Commissioning and O&M of ISTS-Connected 60 MW (AC) Solar PV Power Plant at Gaya, Bihar, India",
-   "url": "https://www.seci.co.in/tender-details/Ympz",
-   "published": "2026-09-30",
-   "bidDeadline": "2026-12-03",
-   "bidOpen": "2026-12-08",
-   "category": "solar",
-   "categoryLabel": "Solar power",
-   "capacity": {
-    "mw": 60
-   },
-   "scheme": null,
-   "ipp": false,
-   "summary": "Solar power, 60 MW; for EPC contractors: build the plant for SECI. Bids are due 3 Dec 2026, 18:00. Pre-bid meeting 15 Oct 2026, 15:30. Bids open 8 Dec 2026, 10:00.",
-   "documents": 5,
-   "amendments": [],
-   "fingerprint": "2f60a15e16abc986",
-   "firstSeen": "2026-09-30",
-   "status": "open",
-   "lastAmendment": null,
-   "daysToBid": 3
+   "daysToBid": 2
   },
   {
    "source": "SECI",
@@ -312,13 +287,13 @@
    "firstSeen": "2026-10-07",
    "status": "amended",
    "lastAmendment": "2026-11-25",
-   "daysToBid": 4
+   "daysToBid": 3
   },
   {
    "source": "SECI",
    "id": "SECI000282",
    "ref": "SECI/C&P/MI/00/06/2026-27",
-   "title": "RfS for Green Ammonia (Mode-2A-Tranche-II)",
+   "title": "RfS for Green Ammonia (Mode-2A Tranche-I-B)",
    "url": "https://www.seci.co.in/tender-details/Ymp1",
    "published": "2026-09-24",
    "bidDeadline": "2026-12-07",
@@ -326,9 +301,9 @@
    "category": "hydrogen",
    "categoryLabel": "Green hydrogen and ammonia",
    "capacity": {},
-   "scheme": "Mode-2A-Tranche-II",
+   "scheme": "Tranche-I",
    "ipp": true,
-   "summary": "Green hydrogen and ammonia (Mode-2A-Tranche-II); for developers: a power-supply or tariff bid. Bids are due 7 Dec 2026, 18:00. Pre-bid meeting 12 Oct 2026, 14:30. Bids open 10 Dec 2026, 10:00.",
+   "summary": "Green hydrogen and ammonia (Tranche-I); for developers: a power-supply or tariff bid. Bids are due 7 Dec 2026, 18:00. Pre-bid meeting 12 Oct 2026, 14:30. Bids open 10 Dec 2026, 10:00.",
    "documents": 7,
    "amendments": [
     {
@@ -340,11 +315,11 @@
      "date": "2026-10-28"
     }
    ],
-   "fingerprint": "bbde2deac4ce19cd",
+   "fingerprint": "438f6ada76cb52b9",
    "firstSeen": "2026-09-24",
    "status": "open",
    "lastAmendment": "2026-10-28",
-   "daysToBid": 7
+   "daysToBid": 6
   },
   {
    "source": "SECI",
@@ -376,7 +351,7 @@
    "firstSeen": "2026-10-07",
    "status": "open",
    "lastAmendment": "2026-10-29",
-   "daysToBid": 8
+   "daysToBid": 7
   },
   {
    "source": "SECI",
@@ -402,7 +377,7 @@
    "firstSeen": "2026-10-28",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 11
+   "daysToBid": 10
   },
   {
    "source": "SECI",
@@ -425,7 +400,7 @@
    "firstSeen": "2026-10-28",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 14
+   "daysToBid": 13
   },
   {
    "source": "NHPC",
@@ -450,7 +425,32 @@
    "firstSeen": "2026-11-04",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 15
+   "daysToBid": 14
+  },
+  {
+   "source": "SECI",
+   "id": "SECI000284",
+   "ref": "SECI/C&P/OP/11/0007/26-27",
+   "title": "Tender for Design, Engineering, Supply, Construction, Erection, Testing, Commissioning and O&M of ISTS-Connected 60 MW (AC) Solar PV Power Plant at Gaya, Bihar, India",
+   "url": "https://www.seci.co.in/tender-details/Ympz",
+   "published": "2026-09-30",
+   "bidDeadline": "2026-12-18",
+   "bidOpen": "2026-12-23",
+   "category": "solar",
+   "categoryLabel": "Solar power",
+   "capacity": {
+    "mw": 60
+   },
+   "scheme": null,
+   "ipp": false,
+   "summary": "Solar power, 60 MW; for EPC contractors: build the plant for SECI. Bids are due 18 Dec 2026, 18:00. Pre-bid meeting 15 Oct 2026, 15:30. Bids open 23 Dec 2026, 10:00.",
+   "documents": 5,
+   "amendments": [],
+   "fingerprint": "1211bf37eea1af28",
+   "firstSeen": "2026-09-30",
+   "status": "open",
+   "lastAmendment": null,
+   "daysToBid": 17
   },
   {
    "source": "SECI",
@@ -473,7 +473,7 @@
    "firstSeen": "2026-11-21",
    "status": "new",
    "lastAmendment": null,
-   "daysToBid": 18
+   "daysToBid": 17
   },
   {
    "source": "SECI",
@@ -507,7 +507,7 @@
    "firstSeen": "2026-09-03",
    "status": "open",
    "lastAmendment": "2026-10-13",
-   "daysToBid": 31
+   "daysToBid": 30
   }
  ],
  "results": [
@@ -1046,6 +1046,15 @@
  ],
  "events": [
   {
+   "date": "2026-12-01",
+   "source": "SECI",
+   "id": "SECI000284",
+   "tender": "Tender for Design, Engineering, Supply, Construction, Erection, Testin…",
+   "kind": "deadline moved",
+   "detail": "2026-12-03 → 2026-12-18",
+   "url": "https://www.seci.co.in/tender-details/Ympz"
+  },
+  {
    "date": "2026-11-27",
    "source": "SECI",
    "id": "SECI000278",
@@ -1258,6 +1267,6 @@
   "ipp": 13,
   "seci": 16,
   "nhpc": 1,
-  "newToday": 0
+  "newToday": 1
  }
 }
