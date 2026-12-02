@@ -173,6 +173,9 @@ them. Prices are the exchange's own 15-minute prices (below), for the sale and t
 dispatch moves the buying and the selling to the cheaper and the dearer quarter-hours. On a 150 MW
 bid (earlier price year) the 25 years take under a minute, and match the hourly sizing:
 year 1 exactly at the free 10%, year 25 at 87.1% (0.79 MU penalised), 5% bought every year.
+*Download 25-year dispatch workbook (Excel)* (`Dispatch15`'s `workbook` prop, FDRE-X only) gets
+the workbook in one click: straight from the finished run, or, when none has been run, it starts
+the run and saves the file when the last year is done (150 MW with the sale on: about 2.5 minutes).
 `tests/engine/test_fdrex_dispatch15.py`.
 
 ## The What-if (`web/src/whatif/model.js`)

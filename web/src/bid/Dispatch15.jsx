@@ -23,15 +23,29 @@ function sizingShort(lp, y1) {
  * Runs on the engine as a job (a few minutes); the per-year results show as each year finishes,
  * then the ZIP of 15-minute CSV files and the 25-year workbook (a summary, the months, and every
  * year hour by hour) can be downloaded. Time-block floors (SECI RTC-TM) are checked block by block.
+ *
+ * `workbook` ({ label }, FDRE-X): a button that downloads the workbook in one click, running the
+ * dispatch first when it has not been run (the download starts when the last year is done).
  */
-export default function Dispatch15({ lp, start }) {
+function saveLink(href) {
+  const a = document.createElement("a");
+  a.href = href;
+  a.download = ""; // the engine names the file
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+export default function Dispatch15({ lp, start, workbook = null }) {
   const jobId = lp?.d15?.jobId || null;
   const [job, setJob] = useState(null);
   const [error, setError] = useState("");
   const [starting, setStarting] = useState(false);
+  const [wantWorkbook, setWantWorkbook] = useState(false);
 
   useEffect(() => {
-    if (!jobId) { setJob(null); return undefined; }
+    setJob(null); // a new run's status, never the previous run's
+    if (!jobId) return undefined;
     let stop = false;
     let timer = null;
     const poll = async () => {
@@ -55,6 +69,7 @@ export default function Dispatch15({ lp, start }) {
       await start();
     } catch (err) {
       setError(err.message);
+      setWantWorkbook(false);
     } finally {
       setStarting(false);
     }
@@ -73,6 +88,18 @@ export default function Dispatch15({ lp, start }) {
   const monthly = rules.length > 0 && rules.every((r) => r.tolerance != null && r.penaltyMultiple != null);
   const buying = years.some((y) => y.boughtMu != null);
   const penalisedYears = monthly ? years.filter((y) => (y.penalisedMu || 0) > 0.0005) : [];
+  const xlsxUrl = jobId ? `/api/bid/dispatch15/${jobId}/xlsx` : null;
+  // the workbook asked for before the dispatch was run: saved as soon as the run is done
+  useEffect(() => {
+    if (!wantWorkbook) return;
+    if (job?.status === "failed") setWantWorkbook(false);
+    else if (done && xlsxUrl) { setWantWorkbook(false); saveLink(xlsxUrl); }
+  }, [wantWorkbook, done, job?.status, xlsxUrl]);
+  function getWorkbook() {
+    if (done && xlsxUrl) { saveLink(xlsxUrl); return; }
+    setWantWorkbook(true);
+    if (!busy) run();
+  }
   const worst = (pid, key, fn) => (years.length ? fn(...years.map((y) => y.plants[pid]?.[key] ?? 0)) : null);
 
   return (
@@ -82,7 +109,12 @@ export default function Dispatch15({ lp, start }) {
           <button type="button" className={done ? "secondary" : "primary"} onClick={run} disabled={busy || !lp} data-testid="bid-d15-run">
             {busy ? <Loader2 className="spin" size={14} /> : <Play size={14} />} {jobId ? "Run again" : "Run the 15-minute dispatch"}
           </button>
-          {done && (
+          {workbook && (
+            <button type="button" className="primary" onClick={getWorkbook} disabled={!lp || (wantWorkbook && busy)} data-testid="bid-d15-workbook">
+              {wantWorkbook && busy ? <Loader2 className="spin" size={14} /> : <FileSpreadsheet size={14} />} {wantWorkbook && busy ? "Building the workbook…" : workbook.label}
+            </button>
+          )}
+          {done && !workbook && (
             <a className="button primary" href={`/api/bid/dispatch15/${jobId}/xlsx`} download data-testid="bid-d15-xlsx">
               <FileSpreadsheet size={14} /> 25-year dispatch (Excel)
             </a>

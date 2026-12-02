@@ -172,7 +172,7 @@ function SplitSites({ lp }) {
   );
 }
 
-export default function SizeStep({ state, terms, run, startSizing, stopSizing, startDispatch15, hourly, goto, prices, missing, dispatch15 = true }) {
+export default function SizeStep({ state, terms, run, startSizing, stopSizing, startDispatch15, hourly, goto, prices, missing, dispatch15 = true, workbook = null }) {
   const lp = state.lp;
   const mix = useMemo(() => energyMix(hourly), [hourly]);
   const running = Boolean(run?.active);
@@ -258,7 +258,7 @@ export default function SizeStep({ state, terms, run, startSizing, stopSizing, s
           </Section>
         </>
       )}
-      {lp && !lp.sites?.split && dispatch15 && <Dispatch15 lp={lp} start={startDispatch15} />}
+      {lp && !lp.sites?.split && dispatch15 && <Dispatch15 lp={lp} start={startDispatch15} workbook={workbook} />}
       {lp?.sites?.split && <p className="rtc-note bid-hint" data-testid="bid-d15-split">The 15-minute dispatch models one battery site; it is not available yet for separate solar and wind sites. The hourly sizing above models both sites.</p>}
       {!lp && !running && <p className="rtc-note bid-hint">Size the plant to see the least-tariff design, the tender conditions it meets and the dispatch.</p>}
     </>

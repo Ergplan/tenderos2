@@ -149,6 +149,12 @@ it, and HiGHS's optimum is marked when it is found. *Skip animation* goes straig
   free 10% or with the penalty paid beyond it.
 * **Tender conditions**: each condition checked on the plant, with its page.
 * A dispatch week and where the energy went, with the **days met in full, selling** out of 365.
+* **The 15-minute dispatch, every PPA year**: *Run the 15-minute dispatch* dispatches the sized
+  plant in 96 blocks a day for all 25 years (two to three minutes). **Download 25-year dispatch
+  workbook (Excel)** gives the workbook in one click (About, Summary and Monthly sheets, then
+  every year hour by hour with the power bought and sold); if the dispatch has not been run, the
+  button runs it first and the file downloads when the last year is done. The ZIP of 15-minute
+  CSV files is beside it once the run is done.
 
 ## Step 07 · Financial model *(Finance)*
 
