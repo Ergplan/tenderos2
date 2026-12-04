@@ -34,6 +34,17 @@ async function api(path, opts = {}) {
   return data;
 }
 
+let engineInfo = null;
+/** How the engine runs a race (runs at once, cores); the fallback when it cannot say. */
+export async function arenaEngine() {
+  if (!engineInfo) {
+    engineInfo = api("/api/rtc/arena/info")
+      .then((x) => ({ parallel: Math.max(1, Number(x.parallel) || A.ENGINE_FALLBACK.parallel), cpus: Math.max(1, Number(x.cpus) || A.ENGINE_FALLBACK.cpus) }))
+      .catch(() => { engineInfo = null; return { ...A.ENGINE_FALLBACK }; });
+  }
+  return engineInfo;
+}
+
 /** The library profiles of one kind (for the site pickers). */
 export async function listProfiles(kind) {
   const { profiles } = await api(`/api/profiles?kind=${kind}`);
@@ -83,6 +94,8 @@ export default function useArena({ bid, prices }) {
   const progressRef = useRef({});
   const [error, setError] = useState("");
   const [starting, setStarting] = useState(false);
+  const [engine, setEngine] = useState(() => ({ ...A.ENGINE_FALLBACK }));
+  useEffect(() => { arenaEngine().then(setEngine); }, []);
   const memo = useRef(new Map());
   const states = useRef(new Map());
   const busy = useRef(false);
@@ -342,5 +355,5 @@ export default function useArena({ bid, prices }) {
     return A.riderState(r.bid, t, rider.site, rider.scenario, r.hurdles, await riderProfiles(rider), plan.fin);
   }, []);
 
-  return { arena, setArena, race, riders, progress, terms, error, starting, racing, start, stop, clearRace, planBid };
+  return { arena, setArena, race, riders, progress, terms, error, starting, racing, start, stop, clearRace, planBid, engine };
 }

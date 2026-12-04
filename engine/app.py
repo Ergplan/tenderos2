@@ -20,6 +20,7 @@ import base64
 import binascii
 import json
 import math
+import os
 import queue
 import re
 import threading
@@ -47,8 +48,18 @@ from engine.sizing import rtc_lp as RLP
 
 MAX_UPLOAD_BYTES = 60 * 1024 * 1024
 TENDER_PREFIXES = ("/api/bid/tender", "/api/rtc/tender")
-_LP_SLOTS = threading.Semaphore(2)
-ARENA.configure(slots=_LP_SLOTS)  # the Arena's queued sizings share the HiGHS slots
+
+
+def _lp_slots() -> int:
+    """Interactive sizings at once per engine process: one per core (HiGHS releases the GIL); LP_SLOTS overrides."""
+    try:
+        return max(1, int(os.environ.get("LP_SLOTS") or 0)) if os.environ.get("LP_SLOTS") else max(2, os.cpu_count() or 2)
+    except ValueError:
+        return max(2, os.cpu_count() or 2)
+
+
+_LP_SLOTS = threading.Semaphore(_lp_slots())
+# the Arena's runs have their own pool (engine/sizing/arena.py, ARENA_WORKERS) at a lower CPU priority
 
 app = FastAPI(title="TenderOS engine", version="1.0.0")
 
@@ -343,6 +354,12 @@ def arena_submit(body: ArenaRun) -> dict[str, Any]:
         return {"id": ARENA.submit(body.payload, body.label)}
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/api/rtc/arena/info")
+def arena_info() -> dict[str, Any]:
+    """How the engine runs a race: runs solving at once and the cores they share."""
+    return {"parallel": ARENA.parallel(), "cpus": os.cpu_count() or 1}
 
 
 @app.post("/api/rtc/arena/status")

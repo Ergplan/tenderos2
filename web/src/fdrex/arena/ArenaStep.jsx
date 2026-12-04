@@ -17,8 +17,7 @@ import "./arena.css";
 
 const pct = (x, d = 1) => (Number.isFinite(x) ? `${(x * 100).toFixed(d)}%` : "–");
 const rs = (x, d = 2) => (Number.isFinite(Number(x)) ? `₹${Number(x).toFixed(d)}` : "–");
-const SECONDS_PER_RUN = 90; // before any run is back: about what an FDRE-X sizing takes on one solver
-const WORKERS = 2; // the engine's Arena runs at a time (ARENA_WORKERS)
+const AUTO_CALLOUTS = 3; // callouts opened by themselves over riders solving; the rest on a click
 
 function duration(sec) {
   if (!Number.isFinite(sec) || sec < 0) return "–";
@@ -86,11 +85,11 @@ function Callout({ rider, prog, race, x, now }) {
   );
 }
 
-function Lane({ rider, prog, run, climb, onPick, selected, race, now }) {
-  const pos = A.riderPosition(prog || { checkpoints: [], design: null }, run);
-  // a callout over the riders HiGHS is solving now, and over the one picked
-  const solving = Object.entries(race.runs).some(([k, r]) => k.startsWith(`${rider.id}|`) && r.status === "running");
-  const callout = selected || solving;
+function Lane({ rider, prog, run, climb, onPick, selected, race, now, expectedS, autoCallout }) {
+  const pos = A.riderPosition(prog || { checkpoints: [], design: null }, run, now, expectedS);
+  // a callout over the one picked and over the first few HiGHS is solving (all of them would make
+  // every lane tall); the others say what they are doing in their line below
+  const callout = selected || autoCallout;
   const n = prog?.checkpoints?.length || 0;
   const at = (k) => climb + ((1 - climb) * k) / Math.max(1, n);
   return (
@@ -229,12 +228,13 @@ function Scenarios({ arena, setArena }) {
   );
 }
 
-function Setup({ arena, setArena, onAnswer, library, prices, onStart, starting, error }) {
+function Setup({ arena, setArena, onAnswer, library, prices, onStart, starting, error, engine }) {
   const issues = A.arenaIssues(arena);
   const riders = A.ridersOf(arena).length;
   const runs = A.maxRuns(arena);
   const finance = A.financingAllowed(arena);
-  const minutes = (n) => duration((n * SECONDS_PER_RUN) / WORKERS);
+  const bandCount = A.bandsOf(arena.bands).length;
+  const together = Math.min(riders, engine.parallel);
   const effort = A.effortWords(runs, arena.analystDaysPerRun);
   const answered = A.QUESTIONS.every((q) => arena.answers[q.id]);
   return (
@@ -282,7 +282,8 @@ function Setup({ arena, setArena, onAnswer, library, prices, onStart, starting, 
           <div className="arena-startstats">
             <div><small>Riders</small><strong data-testid="arena-riders">{riders}</strong><em>{arena.sites.filter((s) => s.on !== false).length} sites × {arena.scenarios.filter((s) => s.on).length} scenarios</em></div>
             <div><small>HiGHS runs</small><strong data-testid="arena-max-runs">{finance ? `up to ${runs}` : runs}</strong><em>{finance ? `${riders} plants, up to one re-size per rider and band` : "one plant per rider"}</em></div>
-            <div><small>On this engine</small><strong>{finance ? `${minutes(riders)}–${minutes(runs)}` : `about ${minutes(runs)}`}</strong><em>{WORKERS} sizings at a time, ~{SECONDS_PER_RUN} s each</em></div>
+            <div><small>On this engine</small><strong data-testid="arena-time-estimate">{finance ? `${duration(A.raceSeconds(riders, 1, engine))}–${duration(A.raceSeconds(riders, 1 + bandCount, engine))}` : `about ${duration(A.raceSeconds(riders, 1, engine))}`}</strong>
+              <em data-testid="arena-parallel">{together >= riders ? `all ${riders} riders start together` : `${together} riders solve at a time`} on {engine.cpus} cores</em></div>
             <div className="arena-analyst"><small>{effort.title}</small><strong data-testid="arena-effort-runs">{finance ? "up to " : ""}{effort.headline}</strong>
               <em>by hand at <Num value={arena.analystDaysPerRun} step={0.5} width={48} onChange={(v) => setArena((a) => ({ ...a, analystDaysPerRun: Math.max(0.25, v) }))} testid="arena-analyst-days" /> analyst-days a plant: about <span data-testid="arena-analyst-months">{nf(effort.months, 1)}</span> months</em></div>
           </div>
@@ -300,16 +301,14 @@ function Setup({ arena, setArena, onAnswer, library, prices, onStart, starting, 
 
 // ---------------------------------------------------------------- race and results
 
-function Scoreboard({ race, riders, progress, onStop, onNew, now }) {
+function Scoreboard({ race, riders, progress, onStop, onNew, now, engine }) {
   const runs = Object.values(race.runs);
   const done = runs.filter((r) => r.status === "done").length;
   const solving = runs.filter((r) => r.status === "running").length;
   const queued = runs.filter((r) => r.status === "queued").length;
-  const times = runs.filter((r) => r.status === "done" && r.startedAt && r.finishedAt).map((r) => (Date.parse(r.finishedAt) - Date.parse(r.startedAt)) / 1000).filter((x) => x > 0);
-  const per = times.length ? times.reduce((a, b) => a + b, 0) / times.length : SECONDS_PER_RUN;
   const end = race.finishedAt || race.stoppedAt;
   const elapsed = ((end ? Date.parse(end) : now) - Date.parse(race.startedAt)) / 1000;
-  const eta = ((solving + queued) * per) / WORKERS;
+  const eta = A.raceEta(race.runs, now, engine);
   const finished = riders.filter((r) => progress[r.id]?.checkpoints?.length && progress[r.id].checkpoints.every((c) => c.status === "reached")).length;
   const effort = A.effortWords(done, race.analystDaysPerRun || 2);
   return (
@@ -326,8 +325,14 @@ function Scoreboard({ race, riders, progress, onStop, onNew, now }) {
   );
 }
 
-function Track({ race, riders, progress, selected, onPick, now }) {
+function Track({ race, riders, progress, selected, onPick, now, engine }) {
   const climb = 0.32;
+  // the riders HiGHS is solving now: the bikes climb against the time a sizing takes with that many
+  // sharing the cores; the first few get a callout by themselves
+  const running = riders.filter((r) => Object.entries(race.runs).some(([k, x]) => k.startsWith(`${r.id}|`) && x.status === "running"));
+  const active = Object.values(race.runs).filter((x) => x.status === "running").length;
+  const expectedS = A.solveSeconds(Math.max(1, active), engine);
+  const autoCallouts = new Set(running.slice(0, AUTO_CALLOUTS).map((r) => r.id));
   const bands = A.bandsOf(race.bands);
   const n = bands.length;
   const at = (k) => climb + ((1 - climb) * k) / n;
@@ -349,7 +354,8 @@ function Track({ race, riders, progress, selected, onPick, now }) {
           {bands.map((b, i) => <i key={b.id} className={i === n - 1 ? "finish" : ""} style={{ left: `${at(i + 1) * 100}%` }} />)}
         </div>
         {riders.map((r) => (
-          <Lane key={r.id} rider={r} prog={progress[r.id]} run={race.runs[`${r.id}|design`]} climb={climb} onPick={onPick} selected={selected === r.id} race={race} now={now} />
+          <Lane key={r.id} rider={r} prog={progress[r.id]} run={race.runs[`${r.id}|design`]} climb={climb} onPick={onPick} selected={selected === r.id} race={race} now={now}
+            expectedS={expectedS} autoCallout={!selected && autoCallouts.has(r.id)} />
         ))}
       </div>
     </div>
@@ -493,7 +499,7 @@ function Results({ race, riders, progress, onOpen, selectedCell, setSelectedCell
 // ---------------------------------------------------------------- the step
 
 export default function ArenaStep({ arenaRace, prices, onOpenPlan }) {
-  const { arena, setArena, race, riders, progress, error, starting, start, stop, clearRace, planBid } = arenaRace;
+  const { arena, setArena, race, riders, progress, error, starting, start, stop, clearRace, planBid, engine } = arenaRace;
   const [library, setLibrary] = useState(null);
   const [selectedRider, setSelectedRider] = useState(null);
   const [selectedCell, setSelectedCell] = useState(null);
@@ -543,15 +549,15 @@ export default function ArenaStep({ arenaRace, prices, onOpenPlan }) {
         </div>
       </div>
 
-      {!race && <Setup arena={arena} setArena={setArena} onAnswer={onAnswer} library={library} prices={prices} onStart={start} starting={starting} error={error} />}
+      {!race && <Setup arena={arena} setArena={setArena} onAnswer={onAnswer} library={library} prices={prices} onStart={start} starting={starting} error={error} engine={engine} />}
 
       {race && (
         <>
           <Section index="9.1" title={done ? "The race" : "The race is on"} note={`${riders.length} riders · hurdles ${pct(race.hurdles.equityIrr, 1)} equity IRR, DSCR ${race.hurdles.minDscr.toFixed(2)} · ${race.levers === "financing" ? "design and financing" : "design only"}`}>
-            <Scoreboard race={race} riders={riders} progress={progress} now={now} onStop={stop} onNew={() => { if (!running || window.confirm("Stop this race and go back to the setup?")) clearRace(); }} />
+            <Scoreboard race={race} riders={riders} progress={progress} now={now} engine={engine} onStop={stop} onNew={() => { if (!running || window.confirm("Stop this race and go back to the setup?")) clearRace(); }} />
             {error && <div className="alert" role="alert">{error}</div>}
             <div className="arena-stage">
-              <Track race={race} riders={riders} progress={progress} selected={selectedRider} onPick={setSelectedRider} now={now} />
+              <Track race={race} riders={riders} progress={progress} selected={selectedRider} onPick={setSelectedRider} now={now} engine={engine} />
               <Commentary events={race.events} />
             </div>
             {opening && <div className="alert ok" role="status"><Loader2 size={13} className="spin" /> Opening the plan…</div>}

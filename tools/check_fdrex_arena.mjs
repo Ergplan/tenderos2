@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs";
 import {
   BUILTIN_SITES, DEFAULT_SCENARIOS, MARKET_HURDLES, analystEquivalent, arenaIssues, bandLabel, bandWords, bandsOf, defaultArena,
   financialsAt, financingFor, maxRuns, mergeArena, planValues, requiredTariff, riderPayload, riderPosition, riderProgress, riderState,
-  effortWords, riderTrace, ridersOf, standings, stretchOf,
+  effortWords, raceEta, raceSeconds, riderTrace, ridersOf, solveSeconds, standings, stretchOf,
 } from "../web/src/fdrex/arena/arenaModel.js";
 import { arenaFileName, buildArenaWorkbook, missRecords, planRecords } from "../web/src/fdrex/arena/arenaWorkbook.js";
 import { createRequire } from "node:module";
@@ -214,6 +214,32 @@ ok("the Arena's returns at a quote are the Finance step's, capex on the sized pl
   const quote = Math.ceil(req.tariff * 100) / 100;
   const at = quotedReturns({ ...s, lp }, terms, quote);
   assert.ok(at.equityIrr >= h.equityIrr - 1e-7 && at.minDscr >= h.minDscr - 1e-7, `₹${quote} clears ${JSON.stringify(h)}`);
+});
+
+ok("every rider starts together: the race's time, the time left and a solving bike that climbs", () => {
+  const engine = { parallel: 12, cpus: 4 };
+  assert.equal(solveSeconds(1, engine), 120);
+  assert.equal(solveSeconds(12, engine), 360, "12 sharing 4 cores take three times as long each");
+  assert.equal(raceSeconds(12, 1, engine), 360, "design only: one round, all together");
+  assert.equal(raceSeconds(12, 1, { parallel: 2, cpus: 2 }), 6 * 120, "two at a time: six rounds");
+  assert.equal(raceSeconds(12, 6, engine), 2160, "with financing, up to one re-size per band");
+  const t0 = Date.parse("2026-12-04T08:00:00Z");
+  const runs = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`r${i}`, { status: "running", startedAt: "2026-12-04T08:00:00Z" }]));
+  assert.equal(raceEta(runs, t0 + 60000, engine), 300);
+  assert.equal(raceEta({ ...runs, q: { status: "queued" } }, t0 + 60000, engine), (360 - 60) + 360, "13 runs: the 13th waits for the next round");
+  assert.equal(raceEta({}, t0, engine), 0);
+  // a solving bike moves with the time, not only when an iteration ends; it stays on the climb
+  const blank = { checkpoints: [], design: null };
+  const run = { status: "running", startedAt: "2026-12-04T08:00:00Z", progress: {} };
+  const xs = [0, 30, 120, 300, 900].map((s) => riderPosition(blank, run, t0 + s * 1000, 300).x);
+  assert.ok(xs.every((x, i) => i === 0 || x > xs[i - 1]), xs.join(","));
+  assert.ok(xs[2] > 0.1 && xs.at(-1) < 0.32, "a third of the way at 40% of the time; never past the climb");
+  assert.match(riderPosition(blank, run, t0 + 45000, 300).doing, /^Sizing with HiGHS: 45 s, building the model$/);
+  assert.match(riderPosition(blank, { ...run, progress: { iteration: 2, tariff: 5.31 } }, t0 + 90000, 300).doing, /90 s, iteration 2, ₹5\.31 so far/);
+  assert.equal(riderPosition(blank, { status: "queued" }).phase, "waiting");
+  // HiGHS beginning iteration 1 does not move the bike; finished iterations do
+  assert.equal(riderPosition(blank, { ...run, progress: { iteration: 1 } }, t0, 300).x, riderPosition(blank, run, t0, 300).x);
+  assert.ok(riderPosition(blank, { ...run, progress: { iteration: 4 } }, t0, 300).x > riderPosition(blank, run, t0, 300).x);
 });
 
 ok("the manual effort the race stands for: the optimisations first, the hand estimate with its basis", () => {

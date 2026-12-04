@@ -232,9 +232,27 @@ entered); and what the agents may change (the plant design only, or also the fin
   left to the optimizer and the hurdle IRR as the target.
 * **The climb**: each rider's plant is sized by HiGHS (`riderPayload`, the same request as the Size
   step) through the engine's run queue (`engine/sizing/arena.py`: `POST /api/rtc/arena/runs`,
-  `/status`, `GET /runs/{id}`, `/cancel`; `ARENA_WORKERS` runs at a time sharing the interactive
-  sizing's HiGHS slots; runs kept 24 h; a run lost to an engine restart is submitted again). The
-  browser polls every 2.5 s from the tab (`useArena.js`), so the race goes on on other steps.
+  `/status`, `GET /runs/{id}`, `/cancel`; runs kept 24 h; a run lost to an engine restart is
+  submitted again). The browser polls every 2.5 s from the tab (`useArena.js`), so the race goes on
+  on other steps.
+* **Every rider starts at once**: up to `ARENA_WORKERS` (default 12) runs solve together. HiGHS
+  releases the GIL, so threads share the cores: measured on 4 vCPU, 1, 2, 4 and 12 sizings at once
+  took 115, 135, 127 and 385 s (about 115, 68, 32 and 32 s a plant) at about 300–380 MB each; past
+  the core count all-at-once costs no time, and every bike moves from the start. The Arena's
+  threads run at nice `ARENA_NICE` (10), so a Size-step sizing during a race keeps its pace; those
+  have their own slots (`LP_SLOTS`, default one per core). `ARENA_WORKERS` is per engine process;
+  `ARENA_MAX_TOTAL` (16, about 6 GB) caps the machine, all processes together (`*.running`
+  markers). The engine runs as two processes (`uvicorn --workers 2`): a run names the process
+  holding it (`owner`: pid and start time), any process answers for it from its file (written at
+  least every 2 s while solving) and cancels it through a `*.cancel` marker; only a run whose
+  process has gone reads `lost` (before, a poll answered by the other process said `lost` and the
+  browser submitted the rider again). Stop and New race interrupt the runs already solving
+  (`rtc_lp.solve(should_stop=...)`, HiGHS's interrupt callbacks) instead of letting them finish. `GET /api/rtc/arena/info` gives
+  `{parallel, cpus}`; the start box estimates the race from it (`raceSeconds`, 120 s of one core a
+  plant) and the scoreboard the time left (`raceEta`). A solving bike climbs with its time against
+  the expected solve (`riderPosition`; finished Dinkelbach iterations push it on), so it never
+  stands still; callouts open by themselves over the first three riders solving, the rest on a
+  click, each lane saying its seconds, iteration and tariff so far.
 * **The bands** (`bandsOf`, dearest first, default ₹5.75–7.00 in five ₹0.25 bands): a band is
   reached when the plant clears both hurdles at a tariff inside it (`requiredTariff`: the least
   tariff, to 0.1 paisa, at which the equity IRR and the lowest DSCR clear them, from

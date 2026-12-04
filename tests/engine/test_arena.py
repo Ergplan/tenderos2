@@ -20,6 +20,11 @@ def _isolated(tmp_path, monkeypatch):
     saved = A._solve
     yield
     A.configure(solve=saved)
+    # back to one worker for the next test: the surplus ones retire (they look every second)
+    monkeypatch.setenv("ARENA_WORKERS", "1")
+    end = time.time() + 5
+    while len([w for w in A._workers if w.is_alive()]) > 1 and time.time() < end:
+        time.sleep(0.05)
 
 
 def _wait(run_id, states=("done", "failed", "cancelled"), timeout=60.0):
@@ -32,11 +37,92 @@ def _wait(run_id, states=("done", "failed", "cancelled"), timeout=60.0):
     raise AssertionError(f"run {run_id} still {A.get(run_id)['status']}")
 
 
+def test_every_rider_starts_at_once_up_to_arena_workers(monkeypatch):
+    monkeypatch.setenv("ARENA_WORKERS", "4")
+    gate = threading.Event()
+    started = []
+
+    def fake(payload, on_log, on_progress, **_):
+        started.append(payload["n"])
+        gate.wait(10)
+        return {"tariff": 6.0}
+
+    A.configure(solve=fake)
+    ids = [A.submit({"n": n}) for n in range(5)]
+    end = time.time() + 10
+    while len(started) < 4 and time.time() < end:
+        time.sleep(0.02)
+    time.sleep(0.2)
+    st = A.status(ids)
+    assert sorted(started) == [0, 1, 2, 3], "four solve together"
+    assert [st[i]["status"] for i in ids] == ["running"] * 4 + ["queued"], "the fifth waits for a worker"
+    gate.set()
+    assert [_wait(i)["status"] for i in ids] == ["done"] * 5
+    assert A.workers() == 4
+    monkeypatch.setenv("ARENA_WORKERS", "1")  # back to one: the surplus workers retire
+    end = time.time() + 5
+    while len([w for w in A._workers if w.is_alive()]) > 1 and time.time() < end:
+        time.sleep(0.05)
+    assert len([w for w in A._workers if w.is_alive()]) <= 1
+
+
+def test_the_engine_says_how_it_runs_a_race(monkeypatch):
+    from engine.app import app
+
+    monkeypatch.setenv("ARENA_WORKERS", "12")
+    info = TestClient(app).get("/api/rtc/arena/info").json()
+    assert info["parallel"] == 12 and info["cpus"] >= 1
+    monkeypatch.delenv("ARENA_WORKERS")
+    assert A.workers() == 12, "every rider of 3 sites x 4 scenarios by default"
+
+
+def test_the_machine_wide_cap_holds_runs_back(monkeypatch):
+    monkeypatch.setenv("ARENA_WORKERS", "4")
+    monkeypatch.setenv("ARENA_MAX_TOTAL", "2")
+    gate = threading.Event()
+
+    def fake(payload, on_log, on_progress, **_):
+        gate.wait(10)
+        return {"tariff": 6.0}
+
+    A.configure(solve=fake)
+    ids = [A.submit({"n": n}) for n in range(4)]
+    time.sleep(1.5)
+    assert sorted(A.status(ids)[i]["status"] for i in ids) == ["queued", "queued", "running", "running"]
+    assert A.parallel() == 2
+    gate.set()
+    assert [_wait(i)["status"] for i in ids] == ["done"] * 4
+    assert not list(A.jobs_dir().glob("*.running")), "no marker left once runs end"
+    monkeypatch.setenv("ARENA_WORKERS", "1")
+
+
+def test_a_run_held_by_another_engine_process_is_not_lost():
+    """uvicorn --workers 2: the process asked may not be the one solving the run."""
+    import json
+    import os
+
+    def foreign(owner, status="running"):
+        run_id = __import__("uuid").uuid4().hex
+        (A.jobs_dir() / f"{run_id}.json").write_text(json.dumps({"id": run_id, "status": status, "progress": {"iteration": 2}, "keylog": ["x"], "owner": owner}))
+        return run_id
+
+    parent = os.getppid()
+    alive = foreign(f"{parent}:{A._process_start(parent)}")
+    gone = foreign("999999999:1")
+    reused = foreign(f"{parent}:not-its-start-time")
+    st = A.status([alive, gone, reused])
+    assert st[alive]["status"] == "running" and st[alive]["progress"] == {"iteration": 2}, "read from its file"
+    assert st[gone]["status"] == "lost" and st[reused]["status"] == "lost"
+    assert A.cancel([alive, gone]) == 1, "the live one gets a marker its own process obeys"
+    assert A.status([alive])[alive]["status"] == "cancelled"
+    assert (A.jobs_dir() / f"{alive}.cancel").exists()
+
+
 def test_runs_are_solved_in_order_with_progress_and_a_slim_result():
     order = []
     gate = threading.Event()
 
-    def fake(payload, on_log, on_progress):
+    def fake(payload, on_log, on_progress, **_):
         order.append(payload["n"])
         on_log({"stage": "highs", "msg": f"Dinkelbach iteration 1 for run {payload['n']}"})
         on_log({"stage": "highs-log", "msg": "HiGHS's own output line"})
@@ -62,7 +148,7 @@ def test_runs_are_solved_in_order_with_progress_and_a_slim_result():
 def test_a_queued_run_can_be_cancelled_and_a_failure_is_reported():
     gate = threading.Event()
 
-    def fake(payload, on_log, on_progress):
+    def fake(payload, on_log, on_progress, **_):
         if payload.get("bad"):
             raise RLP.LpInputError("ctx.demand must have 8760 hours")
         gate.wait(5)
@@ -94,7 +180,7 @@ def test_unknown_lost_and_bad_requests(tmp_path):
 def test_routes():
     from engine.app import app
 
-    A.configure(solve=lambda payload, on_log, on_progress: {"tariff": 6.5, "sizes": {"windMw": 90}})
+    A.configure(solve=lambda payload, on_log, on_progress, **_: {"tariff": 6.5, "sizes": {"windMw": 90}})
     client = TestClient(app)
     res = client.post("/api/rtc/arena/runs", json={"payload": {"ctx": {}}, "label": "Site A · Base"})
     assert res.status_code == 200
@@ -121,3 +207,31 @@ def test_a_real_fdrex_sizing_through_the_queue():
     assert run["result"]["sizes"] == pytest.approx(direct["sizes"], rel=1e-6)
     assert "hourly" not in run["result"]
     assert any("Dinkelbach" in line for line in run["keylog"]) and any(line.startswith("Optimal") for line in run["keylog"])
+
+
+def test_cancelling_a_running_sizing_stops_highs():
+    """Stop or New race: the runs already solving stop too, rather than holding the cores."""
+    from tests.engine.test_fdrex_lp import _payload
+
+    A.configure(solve=RLP.solve)
+    run_id = A.submit(_payload(buy_share=0.05), "to stop")
+    _wait(run_id, states=("running",), timeout=30)
+    time.sleep(1.0)  # into the HiGHS solve
+    t = time.time()
+    assert A.cancel([run_id]) == 1
+    run = _wait(run_id, states=("cancelled", "done", "failed"), timeout=30)
+    assert run["status"] == "cancelled"
+    end = time.time() + 30
+    while list(A.jobs_dir().glob("*.running")) and time.time() < end:
+        time.sleep(0.05)
+    assert not list(A.jobs_dir().glob("*.running")), "the solve ended, its place freed"
+    assert time.time() - t < 20, "stopped within seconds, not at the end of the solve"
+
+
+def test_should_stop_interrupts_a_direct_solve():
+    from tests.engine.test_fdrex_lp import _payload
+
+    t = time.time()
+    with pytest.raises(RLP.SolveStopped):
+        RLP.solve(_payload(buy_share=0.05), should_stop=lambda: time.time() - t > 1.0)
+    assert time.time() - t < 15

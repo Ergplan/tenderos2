@@ -52,6 +52,10 @@ class LpInputError(ValueError):
     pass
 
 
+class SolveStopped(RuntimeError):
+    """The caller's should_stop() asked HiGHS to stop (an Arena run cancelled)."""
+
+
 # ----------------------------------------------------------------------------- years
 
 def year_factors(year: int, fin: dict, bess: dict) -> dict:
@@ -324,11 +328,13 @@ def _bounds(spec: dict | None, default_max: float) -> tuple[float, float, bool]:
     return lo, hi, False
 
 
-def solve(payload: dict, on_log=None, on_progress=None, log_limit: int = 1500) -> dict:
+def solve(payload: dict, on_log=None, on_progress=None, log_limit: int = 1500, should_stop=None) -> dict:
     """Build and solve the sizing LP. ``payload`` follows the browser engine's names.
 
     ``on_log(line)`` receives every log line as it happens (HiGHS output included) and
     ``on_progress(dict)`` each Dinkelbach iteration, for streaming to the browser.
+    ``should_stop()``, when given, is asked while HiGHS iterates: True interrupts the solve and
+    raises SolveStopped (HiGHS asks thousands of times a second, so it must be cheap).
     """
     started = time.perf_counter()
     lines: list[dict] = []
@@ -1116,6 +1122,12 @@ def solve(payload: dict, on_log=None, on_progress=None, log_limit: int = 1500) -
     for key, val in user_opts.items():
         h.setOptionValue(key, val)
     h.cbLogging.subscribe(lambda e: note("highs-log", e.message.rstrip()) if e.message.strip() else None)
+    if should_stop is not None:
+        def interrupt(e) -> None:
+            if should_stop():
+                e.interrupt = True
+        h.cbIpmInterrupt.subscribe(interrupt)
+        h.cbSimplexInterrupt.subscribe(interrupt)
 
     def describe_timing(z: np.ndarray) -> str:
         paid = [y for y in range(1, n + 1) if z[y] == y]
@@ -1189,6 +1201,9 @@ def solve(payload: dict, on_log=None, on_progress=None, log_limit: int = 1500) -
                 on_progress({"iteration": it, "lambda": lam})
             t_it = time.perf_counter()
             h.run()
+            if should_stop is not None and should_stop():
+                note("highs", f"Stopped in iteration {it}: the run was cancelled")
+                raise SolveStopped("The run was cancelled")
             status = h.getModelStatus()
             status_text = h.modelStatusToString(status)
             info = h.getInfo()

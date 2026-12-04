@@ -21,7 +21,9 @@ explains the parts.
 | `docling` (optional) | `quay.io/docling-project/docling-serve-cpu:v1.35.0` | no | about 2 GB; several GB of models on disk |
 
 Building the images needs about 2 GB; a sizing takes about a minute on 4 vCPU ("one to two minutes
-on 4 CPU cores", `docs/enterprise/ARCHITECTURE.md`); the engine allows two sizings at once.
+on 4 CPU cores", `docs/enterprise/ARCHITECTURE.md`); the engine allows one Size-step sizing per core at once (`LP_SLOTS`), and the Arena solves up to
+`ARENA_WORKERS` (12) at once per engine process, at most `ARENA_MAX_TOTAL` (16) on the machine, at a
+lower CPU priority, about 300–380 MB each.
 
 ## 2. Prerequisites
 
@@ -358,7 +360,7 @@ Removal: `docs/DEPLOY.md` §8.
 | `Contact Administrator: no access to this part of the engine` (403) | The user's tabs do not include one that needs that route family (`web/lib/tabs.js`); grant the tab |
 | `Not in the core zone: tender documents are read in the intake zone…` (403) | `TENDEROS_ZONE=core` refuses the reading routes by design; read in the intake zone or unset the flag |
 | `Engine unavailable: …` (502) or `Engine timed out` | The engine container is down or a solve exceeded `ENGINE_TIMEOUT_MS` (30 min); `docker compose logs engine` |
-| Sizing says "Another HiGHS run is in progress on this server; waiting for a free slot" | Two solves already running (`_LP_SLOTS` in `engine/app.py`); it queues |
+| Sizing says "Another HiGHS run is in progress on this server; waiting for a free slot" | One solve per core already running (`_LP_SLOTS` in `engine/app.py`, `LP_SLOTS`); it queues |
 | "The file is larger than 60 MB" / "The set is larger than 120 MB" | The engine's upload limits (`engine/app.py`); Caddy's body limit is 100 MB per request |
 | The Tender step says the rules reader was used | No `ANTHROPIC_API_KEY` on the engine, or a DOCX/text upload; set the key in `.env` and run `deploy/update.sh` |
 | A tender set's warnings say PyMuPDF tables were used | Docling is down or `DOCLING_URL=`; its first conversion after a start loads models for a minute or two |

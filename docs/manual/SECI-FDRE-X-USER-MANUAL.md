@@ -216,7 +216,8 @@ DSCR at or above the hurdle, at a tariff inside the band.
    with a trophy. Over each rider HiGHS is solving, a callout scrolls its solves as code: the
    sizing call with the solver's own lines as they come (each iteration and its tariff, the
    optimum), then the tariff the hurdles need and any financing search, each with its result.
-   Click a rider's name to keep its callout open. The commentary beside the track says each step. You may move to other steps: the
+   Callouts open by themselves over the first three riders solving; every lane says its seconds,
+   iteration and tariff so far. Click a rider's name to open or keep its callout. The commentary beside the track says each step. You may move to other steps: the
    race goes on; *Stop* drops the runs still waiting.
 4. **Results.** A table of tariff bands × sites: the most feasible plan at each site (the least
    stretch of the assumptions from Base), the best for the band outlined in green, or the tariff
@@ -231,8 +232,10 @@ DSCR at or above the hurdle, at a tariff inside the band.
    on the Financial model step before you quote it.
 
 Every number comes from the sizing and the financial model, as on the Size and Financial model steps.
-With financing allowed, 3 sites × 4 scenarios × 5 bands can take up to 72 HiGHS runs, about one to
-two hours on one engine.
+All riders start together: the engine solves every rider's sizing at once, sharing its processor
+cores, so 3 sites × 4 scenarios take about six to eight minutes on a 4-core server (each bike
+climbs as its solve goes on). With financing allowed, a rider may need one more sizing per band,
+up to 72 in all, about half an hour; a server with more cores is faster.
 
 ## Step 10 · Bid forms *(Tender / Legal)*
 

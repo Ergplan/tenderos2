@@ -477,8 +477,44 @@ export function riderTrace(rider, prog, race, nowMs = Date.now()) {
   return lines;
 }
 
-/** Where a rider is on the track (0 start, 1 finish) and what it is doing. */
-export function riderPosition(prog, run) {
+// ---------------------------------------------------------------- the engine's pace
+
+/** One FDRE-X sizing's share of a core: 12 together on 4 vCPU took 385–480 s (about 32–40 s a plant). */
+export const SECONDS_PER_SOLVE = 120;
+/** What the engine says of itself (GET /api/rtc/arena/info); this when it cannot say. */
+export const ENGINE_FALLBACK = { parallel: 2, cpus: 2 };
+
+/** How long one sizing takes while `active` solve together on the engine's cores. */
+export function solveSeconds(active, engine = ENGINE_FALLBACK) {
+  return SECONDS_PER_SOLVE * Math.max(1, active / Math.max(1, engine.cpus || 1));
+}
+
+/** A race's time: `rounds` sizings per rider (1 design only; up to 1 + bands with financing). */
+export function raceSeconds(riders, rounds, engine = ENGINE_FALLBACK) {
+  if (riders <= 0) return 0;
+  const together = Math.max(1, Math.min(engine.parallel || 1, riders));
+  return rounds * Math.ceil(riders / together) * solveSeconds(together, engine);
+}
+
+/** The time left for the runs solving and waiting: the slowest running one, then the waiting in rounds. */
+export function raceEta(runs, nowMs, engine = ENGINE_FALLBACK) {
+  const list = Object.values(runs || {});
+  const running = list.filter((r) => r.status === "running");
+  const queued = list.filter((r) => r.status === "queued").length;
+  if (!running.length && !queued) return 0;
+  const done = list.filter((r) => r.status === "done" && r.startedAt && r.finishedAt).map((r) => (Date.parse(r.finishedAt) - Date.parse(r.startedAt)) / 1000).filter((x) => x > 0);
+  const together = Math.max(1, Math.min(engine.parallel || 1, running.length + queued));
+  const per = done.length ? done.reduce((a, b) => a + b, 0) / done.length : solveSeconds(together, engine);
+  const left = running.reduce((m, r) => Math.max(m, per - (r.startedAt ? (nowMs - Date.parse(r.startedAt)) / 1000 : 0)), 0);
+  return Math.max(0, left) + Math.ceil(queued / Math.max(1, engine.parallel || 1)) * per;
+}
+
+/**
+ * Where a rider is on the track (0 start, 1 finish) and what it is doing. While HiGHS sizes the
+ * plant the bike climbs with the time solving against `expectedS` (the Dinkelbach iterations come
+ * late in a solve, so they alone would leave it standing), never past the top of the climb.
+ */
+export function riderPosition(prog, run, nowMs = Date.now(), expectedS = SECONDS_PER_SOLVE) {
   const n = prog.checkpoints.length;
   const climb = 0.32; // the HiGHS sizing: the climb before the first band
   if (!prog.design?.lp) {
@@ -486,7 +522,11 @@ export function riderPosition(prog, run) {
     if (!st || st === "queued") return { x: 0.01, doing: "At the start line, waiting for a solver", phase: "waiting" };
     if (st === "failed" || st === "lost" || st === "missing") return { x: 0.02, doing: run.error || "The sizing failed", phase: "failed" };
     const it = Number(run.progress?.iteration) || 0;
-    return { x: 0.03 + (climb - 0.05) * (1 - Math.exp(-it / 5)), doing: `Sizing with HiGHS${run.progress?.tariff ? `: ₹${Number(run.progress.tariff).toFixed(2)} so far` : ""}`, phase: "climb" };
+    const secs = run.startedAt ? Math.max(0, (nowMs - Date.parse(run.startedAt)) / 1000) : 0;
+    const byTime = Math.min(0.95, 1 - Math.exp((-1.6 * secs) / Math.max(1, expectedS)));
+    const byIteration = 1 - Math.exp(-Math.max(0, it - 1) / 5); // iterations finished, not the one begun
+    const what = [`${Math.round(secs)} s`, it ? `iteration ${it}` : "building the model", run.progress?.tariff ? `₹${Number(run.progress.tariff).toFixed(2)} so far` : null].filter(Boolean).join(", ");
+    return { x: 0.03 + (climb - 0.05) * Math.max(byTime, byIteration), doing: `Sizing with HiGHS: ${what}`, phase: "climb" };
   }
   const reached = prog.checkpoints.filter((c) => c.status === "reached").length;
   const sizing = prog.checkpoints.find((c) => c.status === "sizing");
