@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, ChevronLeft, CircleDollarSign, ClipboardCheck, FileStack, FlaskConical, FolderOpen, Landmark, Layers, ListChecks, MoonStar, RotateCcw, Save, Scale, Users, Zap } from "lucide-react";
+import { ArrowRight, Bike, ChevronLeft, CircleDollarSign, ClipboardCheck, FileStack, FlaskConical, FolderOpen, Landmark, Layers, ListChecks, MoonStar, RotateCcw, Save, Scale, Users, Zap } from "lucide-react";
 import SaveDialog from "../scenarios/SaveDialog";
 import BidFileTools from "../cfd/BidFileTools.jsx";
 import { scenarioApi } from "../scenarios/client";
@@ -31,6 +31,8 @@ import MarketCheck from "./MarketCheck.jsx";
 import { formIssues } from "./forms.js";
 import { formatsSummary } from "./formats.js";
 import OptimizerTheatre from "../rtc/Theatre";
+import ArenaStep from "./arena/ArenaStep.jsx";
+import useArena from "./arena/useArena.js";
 
 export const STORAGE_KEY = "tenderos.fdrex.bid.v2";
 export const MODULE = "fdrex";
@@ -45,6 +47,7 @@ export const FDREX_STEPS = [
   { id: "size", title: "Size", icon: Zap, color: "#f5b83d", team: "Projects" },
   { id: "finance", title: "Financial model", icon: CircleDollarSign, color: "#7ddc9a", team: "Finance" },
   { id: "whatif", title: "What-if", icon: FlaskConical, color: "#ff9fd0", team: "Finance" },
+  { id: "arena", title: "Arena", icon: Bike, color: "#ff6b8b", team: "Finance" },
   { id: "forms", title: "Bid forms", icon: ClipboardCheck, color: "#a98bff", team: "Tender / Legal" },
 ];
 
@@ -83,6 +86,8 @@ export default function FdrexBidTab({ initialScenario = null }) {
   const terms = useMemo(() => fdrexTerms(state.fdrex, prices), [state.fdrex, prices]);
   const missing = useMemo(() => missingInputs(state, terms), [state, terms]);
   const sizing = useSizing({ state, setState, terms, prices, session: sizingSession, module: MODULE });
+  // the Arena's race (arena/useArena.js) runs from here, so it goes on while another step is shown
+  const arenaRace = useArena({ bid: state, prices });
 
   // the voice agent (web/src/fdrex/bidAgent.js): its tools run on this tab's state; the What-if and
   // the bought power read the IEX prices
@@ -247,6 +252,7 @@ export default function FdrexBidTab({ initialScenario = null }) {
     size: Boolean(state.lp),
     finance: Boolean(state.lp),
     whatif: Boolean(state.lp),
+    arena: Boolean(arenaRace.race?.finishedAt),
     forms: Boolean(state.lp) && formIssues(forms).length === 0 && formatsSummary(forms).reviewed === formatsSummary(forms).needed,
   };
   const summary = {
@@ -258,6 +264,7 @@ export default function FdrexBidTab({ initialScenario = null }) {
     size: state.lp ? `₹${nf(state.lp.tariff, 3)}/kWh` : "Not sized",
     finance: state.lp ? "Tariff and returns" : "After sizing",
     whatif: state.lp ? "Tariff levers" : "After sizing",
+    arena: arenaSummary(arenaRace),
     forms: `${formatsSummary(forms).reviewed} of ${formatsSummary(forms).needed} formats reviewed`,
   };
   const index = FDREX_STEPS.findIndex((s) => s.id === state.step);
@@ -276,6 +283,17 @@ export default function FdrexBidTab({ initialScenario = null }) {
   const [traceAsk, setTraceAsk] = useState(null);
   const onTrace = useCallback((t) => setTraceAsk({ ...t, at: Date.now() }), []);
   useEffect(() => { if (step.id !== "finance") setTraceAsk(null); }, [step.id]);
+  // a plan from the Arena put in the bid: its site, scenario and financing, and its sized plant; the
+  // forms, letters and team's work stay
+  const openArenaPlan = useCallback((st, plan) => {
+    sizing.clear();
+    setState((s) => ({
+      ...st, step: "finance", lp: plan.lp, sizingSeed: null,
+      forms: s.forms, formsReview: s.formsReview, letters: s.letters, signed: s.signed, clarifications: s.clarifications, locks: s.locks,
+    }));
+    setSaveMessage(`The Arena's plan is in the bid: ${Math.round(plan.lp.sizes?.solarMw || 0)} MW solar, ${Math.round(plan.lp.sizes?.windMw || 0)} MW wind, ${Math.round(plan.lp.sizes?.bessMwh || 0)} MWh storage; quote ₹${plan.quote.toFixed(2)}/kWh.`);
+    window.scrollTo?.({ top: 0, behavior: "smooth" });
+  }, [sizing]);
   const whatIfSeed = useMemo(() => (state.lp ? whatIfFromBid(state, terms) : null), [state, terms]);
 
   return (
@@ -332,7 +350,8 @@ export default function FdrexBidTab({ initialScenario = null }) {
         {step.id === "finance" && <FinanceStep {...props} traceRequest={traceAsk} quoteTariff={state.forms?.tariff ?? null} onQuoteTariff={(v) => setState((s) => ({ ...s, forms: { ...s.forms, tariff: v } }))} />}
         {step.id === "finance" && <MarketCheck tariff={formsModel?.tariff ?? null} state={state} setState={setState} goto={goto} />}
         {step.id === "whatif" && <WhatIfTab embedded seed={whatIfSeed} seedKey={state.lp ? `${JSON.stringify(state.lp.sizes)}|${state.lp.tariff}|${JSON.stringify(state.fdrex)}` : ""} onBack={() => goto("finance")} />}
-        {step.id === "forms" && <BidForms state={forms} setState={setForms} goto={goto} model={formsModel} index="9" />}
+        {step.id === "arena" && <ArenaStep arenaRace={arenaRace} prices={prices} onOpenPlan={openArenaPlan} />}
+        {step.id === "forms" && <BidForms state={forms} setState={setForms} goto={goto} model={formsModel} index="10" />}
       </div>
 
       <footer className="story-page-foot bid-foot">
@@ -368,6 +387,16 @@ export default function FdrexBidTab({ initialScenario = null }) {
     </div>
     </TeamContext.Provider>
   );
+}
+
+/** The Arena's line on the step button. */
+function arenaSummary({ race, progress }) {
+  if (!race) return "Agents race the bands";
+  const runs = Object.values(race.runs);
+  if (!race.finishedAt && !race.stoppedAt) return `Racing: ${runs.filter((r) => r.status === "done").length}/${runs.length} runs back`;
+  const reached = new Set();
+  for (const p of Object.values(progress || {})) (p.checkpoints || []).forEach((c) => { if (c.status === "reached") reached.add(c.band.id); });
+  return `${race.finishedAt ? "Finished" : "Stopped"}: ${reached.size} of ${race.bands.count} bands reached`;
 }
 
 /** The agent's log for this tab's own tools (the rest as the SECI RTC tab says them). */

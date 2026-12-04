@@ -5,6 +5,7 @@
                                       search for a whole tender set (RfS, amendments, clarifications)
   /api/bess/parse                     BESS requirements, from the same extraction
   /api/rtc/lp                         HiGHS least-tariff sizing, streamed as NDJSON
+  /api/rtc/arena/runs[...]            the FDRE-X Arena's queued sizings (submit, poll, result, cancel)
   /api/bid/dispatch15[...]            15-minute dispatch of a sized plant for every PPA year (ZIP of CSVs, Excel)
   /api/bid/document/pdf               HTML parts (the SECI bid letters) laid out as one A4 PDF
   /api/bid/cerc-order                 a CERC tariff-adoption order (PDF) read into its facts, with quotes
@@ -40,12 +41,14 @@ from engine.extraction.tenderset.llamaparse import llamaparse_available
 from engine.extraction.tenderset.read_set import MAX_FILES
 from engine.market.cerc_order import read_order
 from engine.market import seci_tenders as SECI_SCAN
+from engine.sizing import arena as ARENA
 from engine.sizing import dispatch15 as D15
 from engine.sizing import rtc_lp as RLP
 
 MAX_UPLOAD_BYTES = 60 * 1024 * 1024
 TENDER_PREFIXES = ("/api/bid/tender", "/api/rtc/tender")
 _LP_SLOTS = threading.Semaphore(2)
+ARENA.configure(slots=_LP_SLOTS)  # the Arena's queued sizings share the HiGHS slots
 
 app = FastAPI(title="TenderOS engine", version="1.0.0")
 
@@ -322,6 +325,43 @@ async def rtc_lp(request: Request) -> StreamingResponse:
     return StreamingResponse(
         stream(), media_type="application/x-ndjson", headers={"cache-control": "no-cache, no-transform", "x-accel-buffering": "no"}
     )
+
+
+class ArenaRun(BaseModel):
+    payload: dict[str, Any]
+    label: str = ""
+
+
+class ArenaIds(BaseModel):
+    ids: list[str]
+
+
+@app.post("/api/rtc/arena/runs")
+def arena_submit(body: ArenaRun) -> dict[str, Any]:
+    """Queue one sizing of the FDRE-X Arena (the payload /api/rtc/lp takes)."""
+    try:
+        return {"id": ARENA.submit(body.payload, body.label)}
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/api/rtc/arena/status")
+def arena_status(body: ArenaIds) -> dict[str, Any]:
+    """Each run's state and live progress, without results."""
+    return {"runs": _finite(ARENA.status(body.ids)), "busy": ARENA.queued()}
+
+
+@app.get("/api/rtc/arena/runs/{run_id}")
+def arena_get(run_id: str) -> dict[str, Any]:
+    run = ARENA.get(run_id)
+    if run is None:
+        raise HTTPException(status_code=404, detail="No such run (runs are kept for 24 hours)")
+    return _finite(run)
+
+
+@app.post("/api/rtc/arena/cancel")
+def arena_cancel(body: ArenaIds) -> dict[str, Any]:
+    return {"cancelled": ARENA.cancel(body.ids)}
 
 
 @app.post("/api/bid/dispatch15")

@@ -283,6 +283,7 @@ The engine has no published port (compose publishes `web` only) and holds the on
 | `POST /api/bess/parse` | The BESS tab's adapter |
 | `POST /api/bid/cerc-order` | A CERC order's facts with quotes |
 | `POST /api/rtc/lp` | The HiGHS sizing. Streams NDJSON lines `{type: "log"|"progress"|"result"|"error", …}` (`StreamingResponse`, `x-accel-buffering: no`). At most two solves at once (`_LP_SLOTS`, a semaphore; a third waits and says so in its log) |
+| `POST /api/rtc/arena/runs`, `POST /api/rtc/arena/status`, `GET /api/rtc/arena/runs/{id}`, `POST /api/rtc/arena/cancel` | The FDRE-X Arena's queue of HiGHS sizings (`engine/sizing/arena.py`): submit a `/api/rtc/lp` request with a label (returns its id), poll the state and progress of many runs at once, read a finished run (the sizing without the hourly dispatch and the log), drop queued runs. `ARENA_WORKERS` (2) runs at a time on the same `_LP_SLOTS`; runs kept as files for 24 h (`ARENA_JOBS_DIR`); one queued when the engine restarted reads `lost` |
 | `POST /api/bid/dispatch15`, `GET …/{job_id}`, `…/zip`, `…/xlsx` | The 15-minute dispatch job: start (`{payload, sizes, tariff, years?}` → `{job_id}`), poll, download the CSV ZIP or the workbook; runs are kept 24 hours |
 | `POST /api/bid/document/pdf` | `{parts, css, title}` → one A4 PDF |
 

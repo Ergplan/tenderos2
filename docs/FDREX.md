@@ -24,7 +24,8 @@ documents, the bid formats and letters) is kept and reused.
 | 06 Size | HiGHS: the least-tariff plant, the solver's log, the monthly rule year by year, the tender's conditions checked on the plant, a dispatch week | `../bid/SizeStep.jsx`, `../bid/useSizing.js`, `../bid/Checklist.jsx` |
 | 07 Financial model | The tariff for the target equity IRR, the returns at your quote, the statements, the workbook with its Live model (every cell a formula) | `../bid/FinanceStep.jsx`, `../bid/exportModel.js`, `web/lib/liveModel.js` |
 | 08 What-if | The sized bid in the instant What-if: change any size, cost, financing or FDRE-X setting and see the tariff the target IRR needs, the returns at the bid tariff, the tender checks and the tariff levers | `../whatif/WhatIfTab.jsx`, `../whatif/model.js` (`tender: "fdrex"`) |
-| 09 Bid forms | The RfS's 23 formats filled from the bid and its sized plant | `BidForms.jsx`, `forms.js`, `formats.js`, `letters/` |
+| 09 Arena | Agents on bikes, one per site and scenario: each sizes its plant with HiGHS, then rides down the tariff bands as far as the hurdles allow (with leave, changing the financing and re-sizing); results per band and site, the most feasible plan first, explained, and any plan opened in the bid | `arena/ArenaStep.jsx`, `arena/useArena.js`, `arena/arenaModel.js`, `engine/sizing/arena.py` |
+| 10 Bid forms | The RfS's 23 formats filled from the bid and its sized plant | `BidForms.jsx`, `forms.js`, `formats.js`, `letters/` |
 
 The bid forms read the bid through `formsView`, and their changes come back through the tab's
 `setForms`, which applies them to that view (so a format's review is fingerprinted on what the
@@ -213,6 +214,56 @@ plan (the buyer's hours, the shortfall plan, buying and its charges, solar-hour 
 PSM), the FDRE-X checks and stats, and the power bought and the PSM discount by year; an RTC case
 is unchanged.
 
+## The Arena (`arena/`)
+
+Many bids at once: sites × scenarios × tariff bands, each plant sized by HiGHS and priced by the
+financial model, in the time a sizing takes per rider. A race asks four questions first
+(`QUESTIONS`): who reads the results (a bid manager: the plant, the quote and the stretch in words; a
+CFO: also the IRRs, DSCRs, money, each financing change and the stretch by assumption); whose
+hurdles decide feasibility (TenderOS's market norms, equity IRR 12% and lowest annual DSCR 1.10,
+the lenders' floor the Financial model checks; or the user's own); whose site profiles (three
+TenderOS sites from the built-in library, or the user's library profiles, scaled to the CUF
+entered); and what the agents may change (the plant design only, or also the financing).
+
+* **Riders** are site × scenario (`ridersOf`); by default 3 sites × 4 scenarios (`DEFAULT_SCENARIOS`:
+  Conservative, Base, Market, Aggressive, each with its equipment prices, wind CUF uplift and lending
+  terms, and the basis of each). A rider's bid (`riderState`) is this tab's bid when the race started
+  with the site's CUFs and profiles, the scenario's prices and financing, solar, wind and storage
+  left to the optimizer and the hurdle IRR as the target.
+* **The climb**: each rider's plant is sized by HiGHS (`riderPayload`, the same request as the Size
+  step) through the engine's run queue (`engine/sizing/arena.py`: `POST /api/rtc/arena/runs`,
+  `/status`, `GET /runs/{id}`, `/cancel`; `ARENA_WORKERS` runs at a time sharing the interactive
+  sizing's HiGHS slots; runs kept 24 h; a run lost to an engine restart is submitted again). The
+  browser polls every 2.5 s from the tab (`useArena.js`), so the race goes on on other steps.
+* **The bands** (`bandsOf`, dearest first, default ₹5.75–7.00 in five ₹0.25 bands): a band is
+  reached when the plant clears both hurdles at a tariff inside it (`requiredTariff`: the least
+  tariff, to 0.1 paisa, at which the equity IRR and the lowest DSCR clear them, from
+  `runFinancialModel`; the quote is that tariff rounded up to the paisa, not below the band).
+* **The pit stop** (financing allowed): at the first band out of reach the rider searches the least
+  stretch of debt share, tenor and rate within the user's limits that would get the plant there
+  (`financingFor`), then HiGHS re-sizes the plant on that financing; the band counts only if the
+  re-sized plant reaches it. A rider is out at the band no financing within the limits reaches.
+  At most one run per rider and band: 12 + 60 for the default field.
+* **Stretch** (`stretchOf`): how far a plan's assumptions sit from Base towards the most favourable
+  values allowed (Aggressive's prices, the financing limits), 0 at Base, 100 at the far end, below 0
+  with costs above Base. The most feasible plan for a band is the one with the least stretch
+  (`standings`).
+* **Words** (`planWords`, `bandWords`) are written from the numbers; no language model is involved.
+  *Open this plan in the bid* puts the plan's site, scenario, financing and sized plant in the bid
+  and opens the Financial model.
+* **Callouts**: over each rider HiGHS is solving (and over one the user clicks) a callout scrolls
+  its solves as code (`riderTrace`): each `rtc_lp.solve(...)` with the sizing's own key lines as
+  they come (its `"highs"` notes: the Dinkelbach iterations, the days rounds, the optimum; kept by
+  the run queue, `keylog`, not HiGHS's raw output) and what it returned, then each
+  `requiredTariff(...)` and `financingFor(...)` of the financial model with its result. Every
+  number is the solve's own; the lane opens up to hold its callout.
+* The analyst comparison is the runs × analyst-days per run the user enters (2 by default).
+
+The setup and the race are kept in this browser (`tenderos.fdrex.arena.v1`), apart from the bid;
+library profile values are fetched again when needed. Checks: `tools/check_fdrex_arena.mjs` (the
+model on a fixed plant) and `tests/engine/test_arena.py` (the queue and its routes, one real FDRE-X
+sizing through it).
+
 ## The voice agent (`bidAgent.js`)
 
 The SECI RTC tab's GPT-Live agent (`../seci/LiveAgent.jsx`, its `LiveEvents` loop), with this
@@ -253,6 +304,11 @@ modules behind them (`model.js`, `finance.js`, `agent.js`, `upside.js`, `review.
   within 5% and priced; no sale in the solar hours and nothing bought resold; the monthly tolerance
   and penalty (the penalised MWh equal the energy short beyond 90%, and the free tenth can only
   lower the tariff); dear power not bought.
+* `tools/check_fdrex_arena.mjs`: the Arena's bands, the questions gating the race, a rider's bid,
+  the required tariff against both hurdles, the stretch scale, the financing search within the
+  limits, a rider's way through the bands with and without financing, the standings and the words.
+* `tests/engine/test_arena.py`: the run queue in order with progress and a slim result, cancel,
+  failure, lost and missing runs, the routes, and a real FDRE-X sizing through the queue.
 * `tools/check_fdrex_whatif.mjs`: the What-if on a case from an FDRE-X bid: demand only in the
   buyer's hours, the battery and the purchases only in them, no sale in the solar hours, bought
   power within 5% and below the tariff, the penalised energy beyond 90% of each month at

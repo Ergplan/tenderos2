@@ -26,7 +26,7 @@ import { FORMATS, applies, blankValue, formatPrint, formatStatus, formatsSummary
 
 export { readValue };
 export const LIVE_MODEL = "gpt-live-1";
-export const STEPS = ["documents", "conditions", "bid", "sources", "financeInputs", "size", "finance", "whatif", "forms"];
+export const STEPS = ["documents", "conditions", "bid", "sources", "financeInputs", "size", "finance", "whatif", "arena", "forms"];
 const SOURCES = ["solar", "wind", "bess"];
 const NAMES = { solar: "Solar", wind: "Wind", bess: "Storage" };
 const isNum = (v) => typeof v === "number" && Number.isFinite(v);

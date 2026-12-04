@@ -192,7 +192,43 @@ outside the solar hours, on the days met in full), not the optimizer, so the siz
 dearer here than in the Financial model (₹7.65 against ₹7.11 on the benchmark bid). Use it
 to compare cases; size again for the bid. *Back to the sized bid* restores the starting case.
 
-## Step 09 · Bid forms *(Tender / Legal)*
+## Step 09 · Arena *(Finance)*
+
+The Arena races many bids at once. Each rider on the track is an agent with one site and one
+scenario: it first sizes its plant with HiGHS (the climb), then rides down the tariff bands from the
+dearest. It passes a band's flag when its plant earns the hurdle equity IRR, with the lowest annual
+DSCR at or above the hurdle, at a tariff inside the band.
+
+1. **Answer the four questions.** Who will read the results (bid manager, or CFO for the finance
+   detail); whose hurdles decide what is feasible (TenderOS's market norms: 12% equity IRR and a
+   lowest DSCR of 1.10, or your own); whether you have your sites' profiles (TenderOS's three sites,
+   or your library profiles: upload one on the Design step and save it to the library); and what the
+   agents may change (the plant design only, or the financing as well).
+2. **Sites, scenarios, bands and limits.** Switch sites and scenarios on or off, change names, CUFs,
+   prices and lending terms; set the cheapest band, the band width and how many bands; with
+   financing allowed, the most debt, the longest loan and the lowest rate the agents may use.
+3. **Start the race.** The start box shows the riders, the HiGHS runs, the time on this engine and
+   what the same work would take an analyst by hand (runs × the analyst-days per run you enter).
+   Each bike shows what its agent is doing: waiting for a solver, sizing with HiGHS, in the pit
+   (new financing, re-sized by HiGHS), out at a band (with the tariff it needs) or over the finish
+   with a trophy. Over each rider HiGHS is solving, a callout scrolls its solves as code: the
+   sizing call with the solver's own lines as they come (each iteration and its tariff, the
+   optimum), then the tariff the hurdles need and any financing search, each with its result.
+   Click a rider's name to keep its callout open. The commentary beside the track says each step. You may move to other steps: the
+   race goes on; *Stop* drops the runs still waiting.
+4. **Results.** A table of tariff bands × sites: the most feasible plan at each site (the least
+   stretch of the assumptions from Base), the best for the band outlined in green, or the tariff
+   the closest rider needs. Below, each band in words, and the chosen plan: its plant, the tariff it
+   needs and the quote, the equity IRR and lowest DSCR at the quote, the financing the agent
+   changed, and for a CFO the project IRR, average DSCR, project cost, debt and equity and the
+   stretch by assumption. *Open this plan in the bid* puts that plan in the bid and opens the
+   Financial model.
+
+Every number comes from the sizing and the financial model, as on the Size and Financial model steps.
+With financing allowed, 3 sites × 4 scenarios × 5 bands can take up to 72 HiGHS runs, about one to
+two hours on one engine.
+
+## Step 10 · Bid forms *(Tender / Legal)*
 
 The RfS's 23 formats, filled from the bid and the sized plant: the Covering Letter (with your PSM
 choice), the Power of Attorney and the Consortium Agreement where they apply, the EMD and PBG in
@@ -223,7 +259,7 @@ It needs the OpenAI key set up once by an administrator (API keys in the Library
 address for the microphone, and a network that lets the browser's voice connection (WebRTC) reach
 the voice service. If it cannot connect within 20 seconds, the panel says so.
 
-## Quick reference: an FDRE-X bid in nine clicks
+## Quick reference: an FDRE-X bid in ten clicks
 
 1. **FDRE-X Bid** in the sidebar.
 2. **Bid inputs**: the contracted MW, the Effective Date, the buyer's hours, the shortfall plan,
@@ -234,7 +270,8 @@ the voice service. If it cannot connect within 20 seconds, the panel says so.
 5. **Size**: *Size the plant*; read the plant and the monthly rule.
 6. **Financial model**: the tariff to quote; type your quote to see its returns; download the workbook.
 7. **What-if**: try another size, cost or plan; the levers table shows what moves the tariff.
-8. **Bid forms**: fill the particulars, review each format, export the pack.
-9. **Save**.
+8. **Arena** (optional): answer the four questions, start the race, open the most feasible plan for your band.
+9. **Bid forms**: fill the particulars, review each format, export the pack.
+10. **Save**.
 
 Or talk to the bid agent and let it take you through the same steps.
