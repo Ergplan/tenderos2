@@ -11,6 +11,7 @@ import {
   financialsAt, financingFor, maxRuns, mergeArena, planValues, requiredTariff, riderPayload, riderPosition, riderProgress, riderState,
   riderTrace, ridersOf, standings, stretchOf,
 } from "../web/src/fdrex/arena/arenaModel.js";
+import { quotedReturns } from "../web/src/bid/quote.js";
 import { defaultFdrexBidState } from "../web/src/fdrex/bidState.js";
 import { fdrexTerms } from "../web/src/fdrex/bidTerms.js";
 
@@ -198,6 +199,19 @@ ok("the callout's trace: each solve as a call with its own result, the sizing's 
   // before its run is back: one call and the wait for a slot
   const fresh = riderTrace(rider, { checkpoints: [], steps: [] }, { ...race, runs: { "C:base|design": { status: "queued" } } });
   assert.deepEqual(fresh.map((l) => l.kind), ["call", "wait"]);
+});
+
+ok("the Arena's returns at a quote are the Finance step's, capex on the sized plant included", () => {
+  const s = riderState(bid, terms, site, base, h);
+  assert.ok(terms.otherCapexCr(lp.sizes, 100) > 0, "the tender prices capex on the sized plant");
+  const a = financialsAt(s, terms, lp, null, 6.5);
+  const q = quotedReturns({ ...s, lp }, terms, 6.5);
+  assert.ok(Math.abs(a.equityIrr - q.equityIrr) < 1e-9 && Math.abs(a.projectIrr - q.projectIrr) < 1e-9 && Math.abs(a.minDscr - q.minDscr) < 1e-9);
+  // the quote the Arena says clears both hurdles clears them on the Finance step too
+  const req = requiredTariff(s, terms, lp, null, h);
+  const quote = Math.ceil(req.tariff * 100) / 100;
+  const at = quotedReturns({ ...s, lp }, terms, quote);
+  assert.ok(at.equityIrr >= h.equityIrr - 1e-7 && at.minDscr >= h.minDscr - 1e-7, `₹${quote} clears ${JSON.stringify(h)}`);
 });
 
 ok("the manual effort the race stands for", () => {

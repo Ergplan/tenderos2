@@ -306,7 +306,7 @@ modules behind them (`model.js`, `finance.js`, `agent.js`, `upside.js`, `review.
   lower the tariff); dear power not bought.
 * `tools/check_fdrex_arena.mjs`: the Arena's bands, the questions gating the race, a rider's bid,
   the required tariff against both hurdles, the stretch scale, the financing search within the
-  limits, a rider's way through the bands with and without financing, the standings and the words.
+  limits, a rider's way through the bands with and without financing, the standings and the words, and that the returns at a quote equal the Finance step's quote check.
 * `tests/engine/test_arena.py`: the run queue in order with progress and a slim result, cancel,
   failure, lost and missing runs, the routes, and a real FDRE-X sizing through the queue.
 * `tools/check_fdrex_whatif.mjs`: the What-if on a case from an FDRE-X bid: demand only in the

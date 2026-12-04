@@ -218,9 +218,11 @@ export function lpOf(result, state, payload) {
 // ---------------------------------------------------------------- the financial model
 
 function modelAt(state, terms, lp, fin) {
-  const m = modelInputs(state, terms);
+  // the sized plant goes on the state: modelInputs prices capex that scales with it (otherCapexCr)
+  const st = { ...state, lp };
+  const m = modelInputs(st, terms);
   const f = { ...m.fin, ...(fin || {}) };
-  const ops = opsFromLp(lp, f, m.bess, dsmFor(state));
+  const ops = opsFromLp(lp, f, m.bess, dsmFor(st));
   const annual = terms.rules.find((r) => r.id === "annual")?.target ?? 0;
   return { m, f, ops, annual };
 }
