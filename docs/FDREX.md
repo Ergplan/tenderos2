@@ -24,7 +24,7 @@ documents, the bid formats and letters) is kept and reused.
 | 06 Size | HiGHS: the least-tariff plant, the solver's log, the monthly rule year by year, the tender's conditions checked on the plant, a dispatch week | `../bid/SizeStep.jsx`, `../bid/useSizing.js`, `../bid/Checklist.jsx` |
 | 07 Financial model | The tariff for the target equity IRR, the returns at your quote, the statements, the workbook with its Live model (every cell a formula) | `../bid/FinanceStep.jsx`, `../bid/exportModel.js`, `web/lib/liveModel.js` |
 | 08 What-if | The sized bid in the instant What-if: change any size, cost, financing or FDRE-X setting and see the tariff the target IRR needs, the returns at the bid tariff, the tender checks and the tariff levers | `../whatif/WhatIfTab.jsx`, `../whatif/model.js` (`tender: "fdrex"`) |
-| 09 Arena | Agents on bikes, one per site and scenario: each sizes its plant with HiGHS, then rides down the tariff bands as far as the hurdles allow (with leave, changing the financing and re-sizing); results per band and site, the most feasible plan first, explained, and any plan opened in the bid | `arena/ArenaStep.jsx`, `arena/useArena.js`, `arena/arenaModel.js`, `engine/sizing/arena.py` |
+| 09 Arena | Agents on bikes, one per site and scenario: each sizes its plant with HiGHS, then rides down the tariff bands as far as the hurdles allow (with leave, changing the financing and re-sizing); results per band and site, the most feasible plan first, explained, any plan opened in the bid, and the whole race as an Excel workbook | `arena/ArenaStep.jsx`, `arena/useArena.js`, `arena/arenaModel.js`, `arena/arenaWorkbook.js`, `engine/sizing/arena.py` |
 | 10 Bid forms | The RfS's 23 formats filled from the bid and its sized plant | `BidForms.jsx`, `forms.js`, `formats.js`, `letters/` |
 
 The bid forms read the bid through `formsView`, and their changes come back through the tab's
@@ -257,7 +257,17 @@ entered); and what the agents may change (the plant design only, or also the fin
   the run queue, `keylog`, not HiGHS's raw output) and what it returned, then each
   `requiredTariff(...)` and `financingFor(...)` of the financial model with its result. Every
   number is the solve's own; the lane opens up to hold its callout.
-* The analyst comparison is the runs × analyst-days per run the user enters (2 by default).
+* What the runs stand for (`effortWords`): first the optimised plants (each sized by HiGHS hour by
+  hour against the tender's rules, then the 25-year model, which a spreadsheet cannot do), then the
+  hand effort as a secondary estimate: runs × the analyst-days per run the user enters (2 by
+  default), with that basis stated.
+* *Download the results (Excel)* (`arenaWorkbook.js`, ExcelJS in the browser): a Read me (the
+  race's hurdles, levers, bands, limits, contracted MW and PPA date; cautions for sites on typical
+  shapes and estimated scenario prices; each band in words), Results (band × site), Plans (every
+  plan that reached a band: plant, quote, required tariff and binding hurdle, IRRs, DSCRs, cost,
+  debt and equity, financing and stretch), Misses (each band a rider did not reach, the tariff it
+  needs and why) and Assumptions (each rider's profiles, CUFs, prices and lending terms, in blue).
+  Values, not formulas; landscape print with headings repeated. No bidder name in the file name.
 
 The setup and the race are kept in this browser (`tenderos.fdrex.arena.v1`), apart from the bid;
 library profile values are fetched again when needed. Checks: `tools/check_fdrex_arena.mjs` (the
@@ -306,7 +316,7 @@ modules behind them (`model.js`, `finance.js`, `agent.js`, `upside.js`, `review.
   lower the tariff); dear power not bought.
 * `tools/check_fdrex_arena.mjs`: the Arena's bands, the questions gating the race, a rider's bid,
   the required tariff against both hurdles, the stretch scale, the financing search within the
-  limits, a rider's way through the bands with and without financing, the standings and the words, and that the returns at a quote equal the Finance step's quote check.
+  limits, a rider's way through the bands with and without financing, the standings and the words, that the returns at a quote equal the Finance step's quote check, the effort words and the results workbook (its five sheets, every plan and miss, formats, cautions, no formulas).
 * `tests/engine/test_arena.py`: the run queue in order with progress and a slim result, cancel,
   failure, lost and missing runs, the routes, and a real FDRE-X sizing through the queue.
 * `tools/check_fdrex_whatif.mjs`: the What-if on a case from an FDRE-X bid: demand only in the

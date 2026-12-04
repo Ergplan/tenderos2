@@ -9,8 +9,10 @@ import { readFileSync } from "node:fs";
 import {
   BUILTIN_SITES, DEFAULT_SCENARIOS, MARKET_HURDLES, analystEquivalent, arenaIssues, bandLabel, bandWords, bandsOf, defaultArena,
   financialsAt, financingFor, maxRuns, mergeArena, planValues, requiredTariff, riderPayload, riderPosition, riderProgress, riderState,
-  riderTrace, ridersOf, standings, stretchOf,
+  effortWords, riderTrace, ridersOf, standings, stretchOf,
 } from "../web/src/fdrex/arena/arenaModel.js";
+import { arenaFileName, buildArenaWorkbook, missRecords, planRecords } from "../web/src/fdrex/arena/arenaWorkbook.js";
+import { createRequire } from "node:module";
 import { quotedReturns } from "../web/src/bid/quote.js";
 import { defaultFdrexBidState } from "../web/src/fdrex/bidState.js";
 import { fdrexTerms } from "../web/src/fdrex/bidTerms.js";
@@ -214,10 +216,67 @@ ok("the Arena's returns at a quote are the Finance step's, capex on the sized pl
   assert.ok(at.equityIrr >= h.equityIrr - 1e-7 && at.minDscr >= h.minDscr - 1e-7, `₹${quote} clears ${JSON.stringify(h)}`);
 });
 
-ok("the manual effort the race stands for", () => {
+ok("the manual effort the race stands for: the optimisations first, the hand estimate with its basis", () => {
   const e = analystEquivalent(60, 2);
   assert.equal(e.days, 120);
   assert.ok(e.months > 5.5 && e.months < 6);
+  const w = effortWords(60, 2);
+  assert.equal(w.headline, "60 optimised plants");
+  assert.match(w.detail, /sized by HiGHS hour by hour/);
+  assert.match(w.detail, /at 2 analyst-days each comes to about 5\.7 months \(120 working days\)/);
+  assert.equal(effortWords(1, 0.5).headline, "1 optimised plant");
+  assert.match(effortWords(1, 0.5).detail, /under a month/);
 });
+
+// the results workbook, on a finished two-rider race at the fixed plant
+const require = createRequire(new URL("../web/package.json", import.meta.url));
+const ExcelJS = require("exceljs");
+{
+  const riders = [rider, { id: "C:conservative", site, scenario: conservative }];
+  const runs = { "C:base|design": { status: "done", lp }, "C:conservative|design": { status: "done", lp } };
+  const race = { ...raceOf("design", runs), id: "race-1", startedAt: "2026-12-04T08:00:00.000Z", finishedAt: "2026-12-04T08:04:00.000Z", reader: "cfo", sites: [site], bid: { bid: { baseMw: 100 }, fdrex: { ppaDate: "2027-04-01" }, market: { sell: true, source: "GDAM" } } };
+  const progress = Object.fromEntries(riders.map((r) => [r.id, riderProgress(r, race, arena, { ...ctx, stateOf: (x) => stateOf(x.scenario) })]));
+  const plans = planRecords(race, riders, progress);
+  const misses = missRecords(race, riders, progress);
+  const wb = buildArenaWorkbook(ExcelJS, { race, riders, progress, writtenAt: new Date("2026-12-04T09:00:00Z") });
+  const back = new ExcelJS.Workbook();
+  await back.xlsx.load(await wb.xlsx.writeBuffer());
+  ok("the results workbook: the five sheets, every plan and miss, values not formulas", () => {
+    assert.deepEqual(back.worksheets.map((w) => w.name), ["Read me", "Results", "Plans", "Misses", "Assumptions"]);
+    assert.ok(plans.length > 0 && misses.length > 0, "the race has plans and misses");
+    const pl = back.getWorksheet("Plans");
+    assert.equal(pl.actualRowCount, 1 + plans.length);
+    const first = plans[0];
+    assert.equal(pl.getCell(2, 1).value, first.band && `₹${first.band.lo.toFixed(2)}–${first.band.hi.toFixed(2)}`);
+    assert.equal(pl.getCell(2, 5).value, first.quote);
+    assert.equal(pl.getCell(2, 5).numFmt, '"₹"0.00');
+    assert.ok(Math.abs(pl.getCell(2, 13).value - first.equityIrr) < 1e-6, "equity IRR at the quote");
+    assert.equal(pl.getCell(2, 13).numFmt, "0.00%");
+    assert.equal(pl.getCell(2, 8).value, 20, "solar MW of the plant");
+    assert.equal(back.getWorksheet("Misses").actualRowCount, 1 + misses.length);
+    assert.match(back.getWorksheet("Misses").getCell(2, 5).value, /design-only race/);
+    const res = back.getWorksheet("Results");
+    assert.match(res.getCell(3, 2).value, /High-wind site \(assumed\) \(typical solar and wind shapes\)/);
+    assert.match(res.getCell(4, 2).value, /quote ₹\d+\.\d\d, \d+\.\d% equity IRR, DSCR \d\.\d\d, stretch -?\d+ \(best\)/);
+    const as = back.getWorksheet("Assumptions");
+    assert.equal(as.actualRowCount, 1 + riders.length);
+    assert.equal(as.getCell(2, 4).value, "Typical shape (not site data)");
+    assert.equal(as.getCell(2, 5).value, 0.26);
+    assert.equal(as.getCell(2, 3).font.color.argb, "FF0000FF", "assumptions in blue");
+    const readme = [];
+    back.getWorksheet("Read me").eachRow((row) => readme.push(row.values.slice(1).join(" | ")));
+    const text = readme.join("\n");
+    assert.match(text, /Hurdles \| Equity IRR at least 12\.0%, lowest annual DSCR at least 1\.10/);
+    assert.match(text, /High-wind site \(assumed\): uses TenderOS's typical solar and wind shapes, not measured data/);
+    assert.ok(!/(₹\d\.\d\d–\d\.\d\d) \| \1:/.test(text), "a band's words do not repeat its label");
+    assert.match(text, /Contracted capacity \| 100 MW/);
+    assert.match(text, /values, not formulas/);
+    let formulas = 0;
+    back.eachSheet((ws) => ws.eachRow((row) => row.eachCell((c) => { if (c.formula || c.type === ExcelJS.ValueType.Formula) formulas += 1; })));
+    assert.equal(formulas, 0);
+    for (const ws of back.worksheets) ws.eachRow((row) => row.eachCell((c) => assert.ok(!/undefined|NaN/.test(String(c.value)), `${ws.name}!${c.address}: ${c.value}`)));
+    assert.equal(arenaFileName(race), "fdrex-arena-results-2026-12-04.xlsx");
+  });
+}
 
 console.log(`\n${passed} checks passed`);

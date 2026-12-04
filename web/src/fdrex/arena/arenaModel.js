@@ -550,3 +550,18 @@ export function analystEquivalent(runs, daysPerRun) {
   const days = runs * daysPerRun;
   return { days, months: days / 21 };
 }
+
+/**
+ * What the runs stand for, in words: first what a spreadsheet cannot do (each run is an
+ * optimisation), then the hand effort as a secondary estimate with its basis stated.
+ */
+export function effortWords(runs, daysPerRun) {
+  const e = analystEquivalent(runs, daysPerRun);
+  const months = e.months < 1 ? "under a month" : `about ${e.months.toFixed(1)} months`;
+  return {
+    title: "What a spreadsheet can't do",
+    headline: `${runs} optimised plant${runs === 1 ? "" : "s"}`,
+    detail: `Each plant is sized by HiGHS hour by hour over the year against this tender's rules, then run through the 25-year financial model. A spreadsheet can only check a plant someone has guessed; trying plants by hand at ${daysPerRun} analyst-day${daysPerRun === 1 ? "" : "s"} each comes to ${months} (${Math.round(e.days)} working days).`,
+    ...e,
+  };
+}

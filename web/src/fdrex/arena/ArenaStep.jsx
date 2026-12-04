@@ -8,10 +8,11 @@
 // and site, the most feasible plan first, with its explanation built from its numbers
 // (arenaModel.js), and any plan opens in the bid.
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, Check, Flag, Loader2, Play, Plus, RotateCcw, Square, Timer, Trash2, Trophy, Users, Wrench, X } from "lucide-react";
+import { ArrowRight, Check, Download, Flag, Loader2, Play, Plus, RotateCcw, Square, Timer, Trash2, Trophy, Users, Wrench, X } from "lucide-react";
 import { Section, nf } from "../../rtc/ui";
 import * as A from "./arenaModel.js";
 import { listProfiles } from "./useArena.js";
+import { arenaFileName, buildArenaWorkbook } from "./arenaWorkbook.js";
 import "./arena.css";
 
 const pct = (x, d = 1) => (Number.isFinite(x) ? `${(x * 100).toFixed(d)}%` : "–");
@@ -234,7 +235,7 @@ function Setup({ arena, setArena, onAnswer, library, prices, onStart, starting, 
   const runs = A.maxRuns(arena);
   const finance = A.financingAllowed(arena);
   const minutes = (n) => duration((n * SECONDS_PER_RUN) / WORKERS);
-  const effort = A.analystEquivalent(runs, arena.analystDaysPerRun);
+  const effort = A.effortWords(runs, arena.analystDaysPerRun);
   const answered = A.QUESTIONS.every((q) => arena.answers[q.id]);
   return (
     <>
@@ -282,9 +283,10 @@ function Setup({ arena, setArena, onAnswer, library, prices, onStart, starting, 
             <div><small>Riders</small><strong data-testid="arena-riders">{riders}</strong><em>{arena.sites.filter((s) => s.on !== false).length} sites × {arena.scenarios.filter((s) => s.on).length} scenarios</em></div>
             <div><small>HiGHS runs</small><strong data-testid="arena-max-runs">{finance ? `up to ${runs}` : runs}</strong><em>{finance ? `${riders} plants, up to one re-size per rider and band` : "one plant per rider"}</em></div>
             <div><small>On this engine</small><strong>{finance ? `${minutes(riders)}–${minutes(runs)}` : `about ${minutes(runs)}`}</strong><em>{WORKERS} sizings at a time, ~{SECONDS_PER_RUN} s each</em></div>
-            <div className="arena-analyst"><small>By hand</small><strong data-testid="arena-analyst-months">{nf(effort.months, 1)} months</strong>
-              <em>{runs} sizing-and-model rounds × <Num value={arena.analystDaysPerRun} step={0.5} width={48} onChange={(v) => setArena((a) => ({ ...a, analystDaysPerRun: Math.max(0.25, v) }))} testid="arena-analyst-days" /> analyst-days each</em></div>
+            <div className="arena-analyst"><small>{effort.title}</small><strong data-testid="arena-effort-runs">{finance ? "up to " : ""}{effort.headline}</strong>
+              <em>by hand at <Num value={arena.analystDaysPerRun} step={0.5} width={48} onChange={(v) => setArena((a) => ({ ...a, analystDaysPerRun: Math.max(0.25, v) }))} testid="arena-analyst-days" /> analyst-days a plant: about <span data-testid="arena-analyst-months">{nf(effort.months, 1)}</span> months</em></div>
           </div>
+          <p className="rtc-note" data-testid="arena-effort">{effort.detail}</p>
           {issues.length > 0 && <ul className="arena-issues" data-testid="arena-issues">{issues.slice(0, 6).map((x) => <li key={x}>{x}</li>)}</ul>}
           {error && <div className="alert" role="alert">{error}</div>}
           <button type="button" className="primary arena-go" disabled={issues.length > 0 || starting || !prices} onClick={onStart} data-testid="arena-start">
@@ -309,13 +311,13 @@ function Scoreboard({ race, riders, progress, onStop, onNew, now }) {
   const elapsed = ((end ? Date.parse(end) : now) - Date.parse(race.startedAt)) / 1000;
   const eta = ((solving + queued) * per) / WORKERS;
   const finished = riders.filter((r) => progress[r.id]?.checkpoints?.length && progress[r.id].checkpoints.every((c) => c.status === "reached")).length;
-  const effort = A.analystEquivalent(done, race.analystDaysPerRun || 2);
+  const effort = A.effortWords(done, race.analystDaysPerRun || 2);
   return (
     <div className="arena-score" data-testid="arena-score">
       <div><small><Timer size={12} /> Race time</small><strong data-testid="arena-elapsed">{duration(elapsed)}</strong><em>{end ? (race.finishedAt ? "finished" : "stopped") : `≈ ${duration(eta)} for the runs queued`}</em></div>
       <div><small>HiGHS runs back</small><strong data-testid="arena-runs-done">{done} / {runs.length}</strong><em>{solving} solving, {queued} waiting{race.levers === "financing" && !end ? "; riders may ask for more" : ""}</em></div>
       <div><small><Trophy size={12} /> Over the finish</small><strong>{finished} / {riders.length}</strong><em>every band reached</em></div>
-      <div className="arena-analyst"><small><Users size={12} /> An analyst by hand</small><strong data-testid="arena-analyst">{nf(effort.months, 1)} months</strong><em>{done} rounds × {race.analystDaysPerRun || 2} days ({nf(effort.days, 0)} working days)</em></div>
+      <div className="arena-analyst" title={effort.detail}><small><Users size={12} /> {effort.title}</small><strong data-testid="arena-analyst">{effort.headline}</strong><em>by hand at {race.analystDaysPerRun || 2} analyst-days a plant: about {nf(effort.months, 1)} months</em></div>
       <div className="arena-score-actions">
         {!end && <button type="button" className="secondary" onClick={onStop} data-testid="arena-stop"><Square size={13} /> Stop</button>}
         <button type="button" className="secondary" onClick={onNew} data-testid="arena-new"><RotateCcw size={13} /> {end ? "New race" : "Back to setup"}</button>
@@ -420,13 +422,38 @@ function PlanCard({ rider, plan, band, race, onOpen }) {
 
 function Results({ race, riders, progress, onOpen, selectedCell, setSelectedCell }) {
   const rows = useMemo(() => A.standings(progress, riders), [progress, riders]);
+  const [busy, setBusy] = useState(false);
   const sites = race.sites;
   if (!rows.length) return null;
   const pick = selectedCell && rows.find((r) => r.band.id === selectedCell.band)?.plans.find((p) => p.rider.id === selectedCell.rider);
   const first = rows.find((r) => r.plans.length);
   const shown = pick ? { ...pick, band: rows.find((r) => r.band.id === selectedCell.band).band } : first ? { ...first.plans[0], band: first.band } : null;
+  const done = Boolean(race.finishedAt || race.stoppedAt);
+  async function download() {
+    setBusy(true);
+    try {
+      const ExcelJS = (await import("exceljs/dist/exceljs.min.js")).default;
+      const wb = buildArenaWorkbook(ExcelJS, { race, riders, progress });
+      const blob = new Blob([await wb.xlsx.writeBuffer()], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = arenaFileName(race);
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    } catch (err) {
+      window.alert(`The workbook could not be written: ${err.message}`);
+    } finally {
+      setBusy(false);
+    }
+  }
   return (
     <Section index="9.2" title="Results: the most feasible plan per band" note={`Least stretch first; ${race.reader === "cfo" ? "finance detail shown" : "bid manager's view"}`}>
+      <div className="arena-results-actions">
+        <button type="button" className="secondary" onClick={download} disabled={busy} data-testid="arena-download" title="Every plan, every miss and the assumptions each rider raced on, as an Excel workbook">
+          {busy ? <Loader2 size={13} className="spin" /> : <Download size={13} />} Download the results (Excel)
+        </button>
+        {!done && <small>The race is still running: the file holds the bands decided so far.</small>}
+      </div>
       <div className="arena-table-wrap">
         <table className="arena-table arena-matrix" data-testid="arena-matrix">
           <thead><tr><th>Tariff band</th>{sites.map((s) => <th key={s.id}><b className="arena-site-id">{s.id}</b> {s.name}</th>)}</tr></thead>

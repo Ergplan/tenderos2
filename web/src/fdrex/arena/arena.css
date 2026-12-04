@@ -49,6 +49,9 @@
 .arena-startstats small, .arena-score small { color: var(--muted); display: inline-flex; align-items: center; gap: 4px; }
 .arena-startstats strong, .arena-score strong { font-size: 20px; }
 .arena-startstats em, .arena-score em { color: var(--muted); font-style: normal; font-size: 12px; }
+.arena-results-actions { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+.arena-results-actions button { display: inline-flex; align-items: center; gap: 6px; }
+.arena-results-actions small { color: var(--muted); }
 .arena-analyst { border-color: var(--signal) !important; }
 .arena-analyst strong { color: var(--signal); }
 .arena-issues { margin: 0; padding-left: 18px; color: var(--warn); }

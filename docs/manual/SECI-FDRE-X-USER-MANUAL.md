@@ -208,7 +208,9 @@ DSCR at or above the hurdle, at a tariff inside the band.
    prices and lending terms; set the cheapest band, the band width and how many bands; with
    financing allowed, the most debt, the longest loan and the lowest rate the agents may use.
 3. **Start the race.** The start box shows the riders, the HiGHS runs, the time on this engine and
-   what the same work would take an analyst by hand (runs × the analyst-days per run you enter).
+   what a spreadsheet can't do: each run is a plant optimised hour by hour against the tender's
+   rules and put through the 25-year model; trying plants by hand instead is shown as an estimate
+   (runs × the analyst-days per run you enter).
    Each bike shows what its agent is doing: waiting for a solver, sizing with HiGHS, in the pit
    (new financing, re-sized by HiGHS), out at a band (with the tariff it needs) or over the finish
    with a trophy. Over each rider HiGHS is solving, a callout scrolls its solves as code: the
@@ -222,7 +224,11 @@ DSCR at or above the hurdle, at a tariff inside the band.
    needs and the quote, the equity IRR and lowest DSCR at the quote, the financing the agent
    changed, and for a CFO the project IRR, average DSCR, project cost, debt and equity and the
    stretch by assumption. *Open this plan in the bid* puts that plan in the bid and opens the
-   Financial model.
+   Financial model. *Download the results (Excel)* writes the race for an investment-committee
+   pack: a Read me with the hurdles and cautions, the results table, every plan, every band
+   missed and why, and the assumptions each rider raced on. Sites on TenderOS's typical shapes
+   are flagged: treat them as indicative until you race your own site profiles, and check a plan
+   on the Financial model step before you quote it.
 
 Every number comes from the sizing and the financial model, as on the Size and Financial model steps.
 With financing allowed, 3 sites × 4 scenarios × 5 bands can take up to 72 HiGHS runs, about one to
