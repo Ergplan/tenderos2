@@ -1,6 +1,6 @@
 {
  "note": "Open tenders at SECI and NHPC and what changed, read daily from their public tender lists and details pages without opening any document.",
- "scannedAt": "2026-12-06T01:48:42",
+ "scannedAt": "2026-12-07T01:49:08",
  "sources": [
   "https://www.seci.co.in/tenders",
   "https://www.seci.co.in/tenders/results",
@@ -45,7 +45,7 @@
    "firstSeen": "2026-07-16",
    "status": "open",
    "lastAmendment": "2026-11-18",
-   "daysToBid": -5
+   "daysToBid": -6
   },
   {
    "source": "SECI",
@@ -70,7 +70,7 @@
    "firstSeen": "2026-10-01",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": -5
+   "daysToBid": -6
   },
   {
    "source": "SECI",
@@ -104,7 +104,7 @@
    "firstSeen": "2026-10-07",
    "status": "amended",
    "lastAmendment": "2026-11-25",
-   "daysToBid": -2
+   "daysToBid": -3
   },
   {
    "source": "SECI",
@@ -152,7 +152,7 @@
    "firstSeen": "2026-04-19",
    "status": "open",
    "lastAmendment": "2026-11-05",
-   "daysToBid": 1
+   "daysToBid": 0
   },
   {
    "source": "SECI",
@@ -184,7 +184,7 @@
    "firstSeen": "2026-09-24",
    "status": "open",
    "lastAmendment": "2026-10-28",
-   "daysToBid": 1
+   "daysToBid": 0
   },
   {
    "source": "SECI",
@@ -216,7 +216,7 @@
    "firstSeen": "2026-10-07",
    "status": "open",
    "lastAmendment": "2026-10-29",
-   "daysToBid": 2
+   "daysToBid": 1
   },
   {
    "source": "SECI",
@@ -246,7 +246,7 @@
    "firstSeen": "2026-09-18",
    "status": "amended",
    "lastAmendment": "2026-12-03",
-   "daysToBid": 2
+   "daysToBid": 1
   },
   {
    "source": "SECI",
@@ -276,7 +276,7 @@
    "firstSeen": "2026-10-07",
    "status": "amended",
    "lastAmendment": "2026-12-01",
-   "daysToBid": 2
+   "daysToBid": 1
   },
   {
    "source": "SECI",
@@ -319,7 +319,7 @@
    "firstSeen": "2026-10-01",
    "status": "amended",
    "lastAmendment": "2026-12-04",
-   "daysToBid": 5
+   "daysToBid": 4
   },
   {
    "source": "SECI",
@@ -354,7 +354,7 @@
    "firstSeen": "2026-10-28",
    "status": "amended",
    "lastAmendment": "2026-12-02",
-   "daysToBid": 5
+   "daysToBid": 4
   },
   {
    "source": "SECI",
@@ -377,7 +377,7 @@
    "firstSeen": "2026-10-28",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 8
+   "daysToBid": 7
   },
   {
    "source": "NHPC",
@@ -402,7 +402,7 @@
    "firstSeen": "2026-11-04",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 9
+   "daysToBid": 8
   },
   {
    "source": "SECI",
@@ -427,7 +427,7 @@
    "firstSeen": "2026-09-30",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 12
+   "daysToBid": 11
   },
   {
    "source": "SECI",
@@ -450,7 +450,7 @@
    "firstSeen": "2026-11-21",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 12
+   "daysToBid": 11
   },
   {
    "source": "SECI",
@@ -484,7 +484,7 @@
    "firstSeen": "2026-09-03",
    "status": "open",
    "lastAmendment": "2026-10-13",
-   "daysToBid": 25
+   "daysToBid": 24
   },
   {
    "source": "SECI",
@@ -507,7 +507,7 @@
    "firstSeen": "2026-09-28",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 25
+   "daysToBid": 24
   },
   {
    "source": "SECI",
@@ -530,7 +530,7 @@
    "firstSeen": "2026-11-18",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 25
+   "daysToBid": 24
   }
  ],
  "results": [
@@ -1405,6 +1405,6 @@
   "ipp": 13,
   "seci": 16,
   "nhpc": 1,
-  "newToday": 1
+  "newToday": 0
  }
 }
