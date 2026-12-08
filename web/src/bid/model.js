@@ -542,6 +542,9 @@ export function modelInputs(state, terms) {
     blockPenaltyMultiple: Math.max(0, ...(terms?.rules || []).filter((r) => (r.basis === "block" || r.basis === "monthly") && r.penaltyMultiple != null).map((r) => r.penaltyMultiple)),
     // SECI-FDRE-X: the Payment Security Mechanism, a discount in Rs/kWh on every bill (0 when not taken)
     psmRsPerKwh: terms?.psmRsPerKwh || 0,
+    // SECI Peak Solar: Viability Gap Funding for the battery, a capital grant in instalments (null: none)
+    // (a tender without a VGF rule keeps a grant entered on the bid's finance, as the workbook checks do)
+    vgf: typeof terms?.vgf === "function" ? (state.lp?.sizes ? terms.vgf(state.lp.sizes) : null) : (state.fin?.vgf?.totalCr > 0 ? state.fin.vgf : null),
     windDegradation: 0,
   };
   const duration = s.bess.duration === "free" ? null : Number(s.bess.duration) || null;

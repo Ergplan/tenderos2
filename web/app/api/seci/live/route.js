@@ -6,6 +6,7 @@ import { logEvent } from "@/lib/activity";
 import { LIVE_MODEL, liveSessionConfig } from "@/src/seci/agent";
 import { liveSessionConfig as cfdSessionConfig, CFD_GREETING } from "@/src/cfd/agent";
 import { liveSessionConfig as fdrexSessionConfig, GREETING as FDREX_GREETING } from "@/src/fdrex/bidAgent";
+import { liveSessionConfig as peakSessionConfig, GREETING as PEAK_GREETING } from "@/src/peak/bidAgent";
 import { getSecret } from "@/lib/secrets";
 
 export const dynamic = "force-dynamic";
@@ -28,7 +29,7 @@ const lastStart = new Map(); // user id -> time of the last session started (one
 async function allowed() {
   const user = await currentUserWithAccess();
   if (!user) throw new HttpError(401, "Sign in required.");
-  if (user.role !== "admin" && !user.allowedTabs?.includes("seciRtc") && !mayUseCfd(user) && !user.allowedTabs?.includes("fdrex")) throw new HttpError(403, "No access to the SECI RTC tender, CfD bid or FDRE-X bid tabs.");
+  if (user.role !== "admin" && !user.allowedTabs?.includes("seciRtc") && !mayUseCfd(user) && !user.allowedTabs?.includes("fdrex") && !user.allowedTabs?.includes("peak")) throw new HttpError(403, "No access to the SECI RTC tender, CfD bid, FDRE-X bid or Peak Solar bid tabs.");
   return user;
 }
 
@@ -48,8 +49,10 @@ export const POST = handler(async (req) => {
   // which tab's agent: the SECI RTC tender (default) or the CfD bid, each with its own instructions and tools
   const cfd = body?.tab === "cfd";
   const fdrex = body?.tab === "fdrex"; // the SECI-FDRE-X bid (web/src/fdrex/bidAgent.js, on the FDRE-X Bid tab)
-  const greeting = fdrex ? FDREX_GREETING : cfd ? CFD_GREETING : GREETING;
-  const sessionOf = fdrex ? fdrexSessionConfig : cfd ? cfdSessionConfig : liveSessionConfig;
+  const peak = body?.tab === "peak"; // the SECI Peak Solar bid (web/src/peak/bidAgent.js, on the Peak Solar Bid tab)
+  if (peak && user.role !== "admin" && !user.allowedTabs?.includes("peak")) throw new HttpError(403, "No access to the Peak Solar Bid tab.");
+  const greeting = peak ? PEAK_GREETING : fdrex ? FDREX_GREETING : cfd ? CFD_GREETING : GREETING;
+  const sessionOf = peak ? peakSessionConfig : fdrex ? fdrexSessionConfig : cfd ? cfdSessionConfig : liveSessionConfig;
   if (typeof sdp !== "string" || !sdp.startsWith("v=0") || sdp.length > 65536) throw new HttpError(400, "A WebRTC offer (SDP) is required.");
   const key = user.id || user.email;
   if (Date.now() - (lastStart.get(key) || 0) < 10_000) throw new HttpError(429, "A voice session was started a moment ago; wait a few seconds.");
@@ -68,6 +71,6 @@ export const POST = handler(async (req) => {
     throw new HttpError(res.status === 401 || res.status === 403 ? 502 : res.status >= 400 && res.status < 600 ? res.status : 502,
       `The voice service did not start the session (${res.status}${data?.error?.message ? `: ${String(data.error.message).slice(0, 200)}` : ""}).`);
   }
-  await logEvent({ user, kind: "voice", detail: { what: fdrex ? "fdrex-live-session" : cfd ? "cfd-live-session" : "seci-live-session", session: data.session?.id || null, backend: BACKEND() }, req });
+  await logEvent({ user, kind: "voice", detail: { what: peak ? "peak-live-session" : fdrex ? "fdrex-live-session" : cfd ? "cfd-live-session" : "seci-live-session", session: data.session?.id || null, backend: BACKEND() }, req });
   return NextResponse.json({ session: { id: data.session?.id || null }, transport: { type: "webrtc", sdp: data.transport.sdp }, greeting }, { status: 201 });
 });

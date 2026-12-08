@@ -17,6 +17,7 @@ import { DSM_DEFAULTS, dsmLines } from "../dsm/dsm.js";
 import { genSource } from "../model/generation.js";
 import { costliestHours } from "../seci/peakPrices.js";
 import { fdrexTerms } from "../fdrex/bidTerms.js";
+import { peakTerms } from "../peak/bidTerms.js";
 
 export const WHATIF_NOTE = "Rule-based dispatch (battery held for the Peak Hours): an instant check of a size, not the HiGHS optimum.";
 
@@ -66,8 +67,10 @@ export function defaultWhatIf() {
   };
 }
 
-/** A case of the FDRE-X Bid tab (SECI-FDRE-X: the buyer's 4 hours, the monthly rule, bought power). */
-export const isFdrex = (input) => input?.tender === "fdrex";
+/** A case of the FDRE-X or the Peak Solar Bid tab (the buyer's 4 hours, the monthly rule, bought power). */
+export const isFdrex = (input) => input?.tender === "fdrex" || input?.tender === "peak";
+/** A case of the Peak Solar Bid tab (solar with a battery, VGF on the battery). */
+export const isPeak = (input) => input?.tender === "peak";
 
 /**
  * The tender's rules this run checks: SECI FDRE-RTC-V, under the bidder's profile, peak plan and
@@ -75,6 +78,7 @@ export const isFdrex = (input) => input?.tender === "fdrex";
  * the buyer's 4 hours of the "costliest hours" plan).
  */
 export function whatIfTerms(input, prices = null) {
+  if (isPeak(input)) return peakTerms(input.fdrex, prices);
   if (isFdrex(input)) return fdrexTerms(input.fdrex, prices);
   return seciTerms({ peakPlan: input.peakPlan, shortfall: input.shortfall, ppaDate: null, profile: input.profile === "amd1" ? "amd1" : "amd3", solarHours: input.solarHours || null });
 }
@@ -495,6 +499,8 @@ export function runWhatIf(raw, { prices = null } = {}) {
   const sizes = sizesOf(input);
   const costs = costsOf(input);
   if (fdrex && typeof terms.otherCapexCr === "function") costs.otherCapexCr = terms.otherCapexCr(sizes, input.contractedMw);
+  // SECI Peak Solar: the battery's VGF, a capital grant in instalments
+  if (fdrex && typeof terms.vgf === "function") fin.vgf = terms.vgf(sizes);
   const years = fin.years;
   const ops = [];
   let year1 = null;
@@ -614,7 +620,7 @@ function fdrexResult({ input, terms, prof, sizes, costs, fin, bess, ops, year1, 
 function liveRequest(input, terms, sizes, costs, fin, bess, ops, finance, prof) {
   const pick = (o, keys) => Object.fromEntries(keys.map((k) => [k, o[k]]));
   return {
-    title: `What-if · ${input.contractedMw} MW ${isFdrex(input) ? "SECI-FDRE-X" : "SECI FDRE-RTC-V"} at ₹${fin.tariff.toFixed(3)}/kWh`,
+    title: `What-if · ${input.contractedMw} MW ${isPeak(input) ? "SECI Peak Solar" : isFdrex(input) ? "SECI-FDRE-X" : "SECI FDRE-RTC-V"} at ₹${fin.tariff.toFixed(3)}/kWh`,
     engine: "simulation",
     sourceAll: "What-if tab",
     tariff: fin.tariff,
@@ -687,6 +693,6 @@ export function whatIfFromBid(state, terms) {
     },
     fromBid: { sizes: sz, tariff: lp.tariff, years: terms?.years || 25 },
     // the FDRE-X Bid tab: its tender and settings (the buyer's 4 hours, the shortfall plan, bought power, the sale, the PSM)
-    ...(state.fdrex ? { tender: "fdrex", fdrex: { ...state.fdrex }, buyEscalation: state.market?.escalation || 0, saleMarket: state.market?.sell && state.market.source !== "flat" ? state.market.source : null } : {}),
+    ...(state.fdrex ? { tender: state.tenderKind === "peak" ? "peak" : "fdrex", fdrex: { ...state.fdrex }, buyEscalation: state.market?.escalation || 0, saleMarket: state.market?.sell && state.market.source !== "flat" ? state.market.source : null } : {}),
   };
 }

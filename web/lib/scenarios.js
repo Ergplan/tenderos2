@@ -8,7 +8,7 @@ export function assertId(id) {
   if (!UUID.test(String(id))) throw new HttpError(404, "Scenario not found.");
 }
 
-const MODULES = new Set(["rtc", "bess", "seci", "cfd", "cfdOwnSolar", "fdrex"]);
+const MODULES = new Set(["rtc", "bess", "seci", "cfd", "cfdOwnSolar", "fdrex", "peak"]);
 
 /**
  * Only bids the viewer's workspace may see (lib/workspace.js): 404 for one of another workspace,

@@ -251,7 +251,8 @@ export function letterFrom(state, format, template, values) {
     title: format.title,
     pages: format.pages,
     paper: format.paper,
-    letterhead: /letter\s*head/i.test(format.paper || ""),
+    // the bidder's letterhead, not another party's (the connectivity applicant's, the statutory auditor's)
+    letterhead: /letter\s*head/i.test(format.paper || "") && !/connectivity applicant|auditor/i.test(format.paper || ""),
     bidder: f.bidder || "",
     address: f.address || "",
     blocks,

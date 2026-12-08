@@ -242,6 +242,16 @@ const CASES = [
     ...V3,
     bess: { augmentation: "byYear", augmentationPct: Object.assign(new Array(13).fill(0), { 4: 0.06, 8: 0.08, 12: 0.02 }), augmentationCr: Object.assign(new Array(13).fill(0), { 8: 40 }), costDeclinePct: 0.03 },
   })],
+  // a capital grant for the battery (the Peak Solar tender's VGF at ₹12 lakh/MWh): 30% at commissioning
+  // replacing equity, 18/18/18/16% in years 1 to 4 to equity, off the depreciable cost; and with WDV tax
+  ["capital grant (VGF) for the battery: 30% at commissioning, 18/18/18/16% after, off the depreciable cost and the battery's gross block", bid({
+    ...V3,
+    fin: { vgf: { totalCr: 192, shares: [0.3, 0.18, 0.18, 0.18, 0.16] } },
+  })],
+  ["capital grant (VGF) with WDV tax and book WDV", bid({
+    ...V3,
+    fin: { vgf: { totalCr: 192, shares: [0.3, 0.18, 0.18, 0.18, 0.16] }, taxDepreciation: "wdv", bookDepreciation: "wdv" },
+  })],
   // the top-up at the refinancing: 5% of the balance refinanced after year 2, with a fee and a prepayment penalty
   ["refinancing after year 2 with a 5% top-up of the balance, a 0.5% fee and a 1% prepayment penalty", bid({
     ...V3,
@@ -260,10 +270,13 @@ const CASES = [
     return c;
   })()],
 ];
-const FDREX = CASES.length - 4;
-const BY_YEAR = CASES.length - 3;
-const REFI_TOP = CASES.length - 2;
-const LATE_RE = CASES.length - 1;
+// the cases named below, found by the start of their names (not by position: cases are added in between)
+const caseAt = (start) => { const i = CASES.findIndex(([n]) => n.startsWith(start)); assert.ok(i >= 0, `the case "${start}"`); return i; };
+const FDREX = caseAt("SECI-FDRE-X:");
+const BY_YEAR = caseAt("battery augmentation year by year");
+const REFI_TOP = caseAt("refinancing after year 2 with a 5% top-up");
+const LATE_RE = caseAt("own RE commissioned");
+const VGF = caseAt("capital grant (VGF) for the battery");
 // the second bid uses a one-time augmentation in year 10, with the battery price falling 3% a year
 {
   const c = CASES[1][1];
@@ -376,6 +389,13 @@ assert.ok(CASES[8][1].finance.rows.every((r) => r.dscr === null), "no debt: no D
   }
   const t = CASES[REFI_TOP][1].finance;
   assert.ok(t.rows[1].topUpCr > 0 && Math.abs(t.rows[1].topUpCr - 0.05 * (t.rows[1].closingDebt - t.rows[1].topUpCr)) < 1e-9 && t.rows.filter((r) => r.topUpCr > 0).length === 1 && t.rows[1].refiFee > 0, "the top-up at the refinancing: 5% of the balance, in year 2 only");
+  {
+    // the capital grant reaches the model: ₹192 cr, 30% at commissioning, and a lower tariff than without it
+    const g = CASES[VGF][1];
+    const none = g.run({ fin: { ...g.m.fin, vgf: null } });
+    assert.ok(Math.abs(g.finance.vgf.total - 192) < 1e-9 && Math.abs(g.finance.vgf.at[0] - 57.6) < 1e-9 && g.finance.tariff < none.tariff - 0.01
+      && Math.abs(none.rows[0].grossBlock - g.finance.rows[0].grossBlock - 192) < 1e-6, `the grant in the model: tariff ₹${g.finance.tariff.toFixed(3)} against ₹${none.tariff.toFixed(3)} without it`);
+  }
 }
 {
   // the finance team's branches each case was meant to reach
@@ -567,7 +587,7 @@ for (const [name, c] of CASES) {
     const want = cell.result;
     if (typeof want === "number") {
       assert.ok(typeof got === "number" && close(got, want, cell.address.startsWith("C") && /IRR/.test(v.formula) ? 1e-6 : 1e-7),
-        `${name}: ${cell.address} ${v.formula}: LibreOffice ${got}, carried ${want}`);
+        `${name}: ${sheetName} ${cell.address} ${v.formula}: LibreOffice ${got}, carried ${want}`);
     } else if (want !== undefined) {
       assert.equal(got ?? "", want, `${name}: ${sheetName} ${cell.address} ${v.formula}`);
     }

@@ -14,13 +14,13 @@ const BUDGET_MS = 350; // work out riders' progress for at most this long per po
 const TERMINAL = new Set(["done", "failed", "cancelled"]);
 const MAX_EVENTS = 80;
 
-let session = null; // survives switching dashboard tabs
+const sessions = new Map(); // storage key -> the arena: survives switching dashboard tabs
 const profileCache = new Map(); // id or seed key -> 8760 values
 
-function load() {
-  if (session) return session;
+function load(storageKey) {
+  if (sessions.has(storageKey)) return sessions.get(storageKey);
   try {
-    const raw = window.localStorage.getItem(A.ARENA_STORAGE_KEY);
+    const raw = window.localStorage.getItem(storageKey);
     return A.mergeArena(raw ? JSON.parse(raw) : null);
   } catch {
     return A.defaultArena();
@@ -86,8 +86,22 @@ const finChange = (scenario, fin) => A.SCENARIO_FIELDS.filter((f) => f.fin && fi
   .map((f) => (f.key === "debtFraction" ? `debt ${Math.round(fin[f.key] * 100)}%` : f.key === "tenorYears" ? `${fin[f.key]}-year loan` : `interest ${(fin[f.key] * 100).toFixed(2)}%`))
   .join(", ");
 
-export default function useArena({ bid, prices }) {
-  const [arena, setArenaState] = useState(load);
+/**
+ * termsOf: the tab's terms from its settings (fdrexTerms for FDRE-X, peakTerms for Peak Solar);
+ * storageKey: where this tab's Arena is kept; wind: false where the tender permits no wind (the
+ * riders size solar and storage only, the sites have no wind profile).
+ */
+export default function useArena({ bid, prices, termsOf = fdrexTerms, storageKey = A.ARENA_STORAGE_KEY, wind = true }) {
+  const [arena, setArenaState] = useState(() => {
+    const a = { ...load(storageKey), noWind: !wind };
+    if (wind) return a;
+    // without wind: a built-in site keeps its solar and takes the solar name (Ghatnandur wind is no site here)
+    const named = Object.fromEntries(A.builtinSites(true).map((s) => [s.id, s.name]));
+    const builtinName = Object.fromEntries(A.BUILTIN_SITES.map((s) => [s.id, s.name]));
+    return { ...a, sites: (a.sites || []).map((s) => (builtinName[s.id] === s.name ? { ...s, name: named[s.id] } : s)) };
+  });
+  const termsOfRef = useRef(termsOf);
+  termsOfRef.current = termsOf;
   const arenaRef = useRef(arena);
   arenaRef.current = arena;
   const [progress, setProgress] = useState({});
@@ -104,19 +118,19 @@ export default function useArena({ bid, prices }) {
 
   // keep it: this session and this browser
   useEffect(() => {
-    session = arena;
+    sessions.set(storageKey, arena);
     const id = setTimeout(() => {
-      try { window.localStorage.setItem(A.ARENA_STORAGE_KEY, JSON.stringify(arena)); } catch { /* storage full or blocked */ }
+      try { window.localStorage.setItem(storageKey, JSON.stringify(arena)); } catch { /* storage full or blocked */ }
     }, 500);
     return () => clearTimeout(id);
-  }, [arena]);
+  }, [arena, storageKey]);
 
   const setArena = useCallback((fn) => setArenaState((a) => (typeof fn === "function" ? fn(a) : { ...a, ...fn })), []);
   const setRace = useCallback((fn) => setArenaState((a) => (a.race ? { ...a, race: fn(a.race) } : a)), []);
 
   const race = arena.race;
   const riders = useMemo(() => (race ? A.ridersOf({ sites: race.sites, scenarios: race.scenarios }) : []), [race?.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  const terms = useMemo(() => (race ? fdrexTerms(race.bid.fdrex, prices) : null), [race?.id, prices]); // eslint-disable-line react-hooks/exhaustive-deps
+  const terms = useMemo(() => (race ? termsOfRef.current(race.bid.fdrex, prices) : null), [race?.id, prices]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const ctxOf = useCallback((r, t) => ({
     terms: t,
@@ -134,7 +148,7 @@ export default function useArena({ bid, prices }) {
 
   /** Submit one sizing for a rider (its scenario's financing, or `fin`). */
   const submit = useCallback(async (r, rider, fin, label) => {
-    const t = fdrexTerms(r.bid.fdrex, pricesRef.current);
+    const t = termsOfRef.current(r.bid.fdrex, pricesRef.current);
     const st = A.riderState(r.bid, t, rider.site, rider.scenario, r.hurdles, await riderProfiles(rider), fin);
     const payload = A.riderPayload(st, t, pricesRef.current);
     const { id } = await api("/api/rtc/arena/runs", { method: "POST", body: JSON.stringify({ payload, label }) });
@@ -153,7 +167,7 @@ export default function useArena({ bid, prices }) {
     const events = [];
     const now = () => new Date().toISOString();
     try {
-      const t = fdrexTerms(r0.bid.fdrex, pricesRef.current);
+      const t = termsOfRef.current(r0.bid.fdrex, pricesRef.current);
       const allRiders = A.ridersOf({ sites: r0.sites, scenarios: r0.scenarios });
       const byId = Object.fromEntries(allRiders.map((x) => [x.id, x]));
       // 1. the engine's view of the runs still under way
@@ -351,7 +365,7 @@ export default function useArena({ bid, prices }) {
   /** The bid of a plan (its site, scenario and financing), with the profiles, for "Open in the bid". */
   const planBid = useCallback(async (rider, plan) => {
     const r = arenaRef.current.race;
-    const t = fdrexTerms(r.bid.fdrex, pricesRef.current);
+    const t = termsOfRef.current(r.bid.fdrex, pricesRef.current);
     return A.riderState(r.bid, t, rider.site, rider.scenario, r.hurdles, await riderProfiles(rider), plan.fin);
   }, []);
 

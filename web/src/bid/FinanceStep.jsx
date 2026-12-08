@@ -137,6 +137,10 @@ export default function FinanceStep({ state, patch, set, lockProps, goto, terms,
             <SourceChip source={prov.pbg} />
           </div>
           <Stat label="Equity" trace={{ key: "equity" }} value={`₹${nf(finance.equity, 0)} cr`} detail={`debt ₹${nf(finance.debt, 0)} cr`} />
+          {finance.vgf?.total > 0 && (
+            <Stat label="Viability Gap Funding" value={`₹${nf(finance.vgf.total, 1)} cr`}
+              detail={`${finance.vgf.at.slice(0, 5).map((v) => nf(v, 1)).join(" · ")} cr from commissioning; off the battery's cost and depreciation`} />
+          )}
           <Stat label="Equity payback" trace={{ key: "payback" }} value={finance.payback ? `year ${finance.payback}` : "beyond term"} />
         </div>
       </Section>

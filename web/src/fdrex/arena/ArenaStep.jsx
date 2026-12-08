@@ -123,7 +123,7 @@ function Lane({ rider, prog, run, climb, onPick, selected, race, now, expectedS,
 function Questions({ arena, onAnswer }) {
   return (
     <div className="arena-questions">
-      {A.QUESTIONS.map((q, qi) => (
+      {A.questionsFor(arena).map((q, qi) => (
         <fieldset key={q.id} className={`arena-question ${arena.answers[q.id] ? "answered" : ""}`} data-testid={`arena-q-${q.id}`}>
           <legend><span>{qi + 1}</span>{q.title}</legend>
           {q.options.map((o) => (
@@ -172,14 +172,14 @@ function Sites({ arena, setArena, library, own }) {
   return (
     <div className="arena-table-wrap">
       <table className="arena-table" data-testid="arena-sites">
-        <thead><tr><th /><th>Site</th><th>Solar profile</th><th>Wind profile</th><th /></tr></thead>
+        <thead><tr><th /><th>Site</th><th>Solar profile</th>{!arena.noWind && <th>Wind profile</th>}<th /></tr></thead>
         <tbody>
           {arena.sites.map((s) => (
             <tr key={s.id} className={s.on === false ? "off" : ""}>
               <td><input type="checkbox" checked={s.on !== false} onChange={(e) => update(s.id, { on: e.target.checked })} aria-label={`Race ${s.name}`} /></td>
               <td><b className="arena-site-id">{s.id}</b><input className="arena-text" value={s.name} onChange={(e) => update(s.id, { name: e.target.value })} data-testid={`arena-site-${s.id}-name`} /></td>
               <td><ProfilePick site={s} kind="solar" library={library} own={own} onChange={(p) => update(s.id, { solar: p })} /></td>
-              <td><ProfilePick site={s} kind="wind" library={library} own={own} onChange={(p) => update(s.id, { wind: p })} /></td>
+              {!arena.noWind && <td><ProfilePick site={s} kind="wind" library={library} own={own} onChange={(p) => update(s.id, { wind: p })} /></td>}
               <td>{arena.sites.length > 1 && <button type="button" className="icon-btn" onClick={() => setArena((a) => ({ ...a, sites: a.sites.filter((x) => x.id !== s.id) }))} aria-label={`Remove ${s.name}`}><Trash2 size={13} /></button>}</td>
             </tr>
           ))}
@@ -210,7 +210,7 @@ function Scenarios({ arena, setArena }) {
           </tr>
         </thead>
         <tbody>
-          {A.SCENARIO_FIELDS.map((f) => (
+          {A.scenarioFields(arena).map((f) => (
             <tr key={f.key}>
               <th>{f.label} <small>{f.unit}</small></th>
               {arena.scenarios.map((s) => (
@@ -220,7 +220,7 @@ function Scenarios({ arena, setArena }) {
           ))}
           <tr className="arena-basis">
             <th>Basis</th>
-            {arena.scenarios.map((s) => <td key={s.id}><small>{s.basis}</small></td>)}
+            {arena.scenarios.map((s) => <td key={s.id}><small>{arena.noWind ? A.noWindWords(s.basis) : s.basis}</small></td>)}
           </tr>
         </tbody>
       </table>
@@ -251,7 +251,7 @@ function Setup({ arena, setArena, onAnswer, library, prices, onStart, starting, 
 
       {answered && (
         <>
-          <Section index="9.2" title="Sites" note={arena.answers.profiles === "own" ? "Your sites' solar and wind profiles from the library" : "TenderOS's three sites; names and CUFs can be changed"}>
+          <Section index="9.2" title="Sites" note={arena.answers.profiles === "own" ? `Your sites' ${arena.noWind ? "solar profiles" : "solar and wind profiles"} from the library` : "TenderOS's three sites; names and CUFs can be changed"}>
             <Sites arena={arena} setArena={setArena} library={library} own={arena.answers.profiles === "own"} />
           </Section>
           <Section index="9.3" title="Scenarios" note="Each rider takes one site and one scenario: its equipment prices and the lending terms it starts from">
@@ -378,7 +378,7 @@ function Commentary({ events }) {
 function StretchBars({ plan }) {
   return (
     <div className="arena-stretch">
-      {A.SCENARIO_FIELDS.map((f) => {
+      {A.SCENARIO_FIELDS.filter((f) => f.key in plan.stretch.parts).map((f) => {
         const v = plan.stretch.parts[f.key] || 0;
         return (
           <div key={f.key} className="arena-stretch-row">
@@ -408,7 +408,7 @@ function PlanCard({ rider, plan, band, race, onOpen }) {
       <p className="arena-plan-words" data-testid="arena-plan-words">{A.planWords(rider, plan, race.hurdles)}</p>
       <div className="arena-plan-grid">
         <div><small>Solar</small><strong>{nf(s.solarMw, 0)} MW</strong></div>
-        <div><small>Wind</small><strong>{nf(s.windMw, 0)} MW</strong></div>
+        {(s.windMw || 0) > 0.5 && <div><small>Wind</small><strong>{nf(s.windMw, 0)} MW</strong></div>}
         <div><small>Storage</small><strong>{nf(s.bessMw, 0)} MW / {nf(s.bessMwh, 0)} MWh</strong></div>
         <div><small>Equity IRR at the quote</small><strong>{pct(at.equityIrr)}</strong></div>
         <div><small>Lowest DSCR</small><strong>{Number.isFinite(at.minDscr) ? at.minDscr.toFixed(2) : "–"}</strong></div>
@@ -521,7 +521,7 @@ export default function ArenaStep({ arenaRace, prices, onOpenPlan }) {
     if (qid === "profiles" && value !== a.answers.profiles) {
       next.sites = value === "own"
         ? ["A", "B", "C"].map((id) => ({ id, name: `Site ${id}`, on: true, solar: { source: "library", name: "", cuf: 0.27 }, wind: { source: "library", name: "", cuf: 0.32 } }))
-        : A.BUILTIN_SITES.map((s) => ({ ...s, solar: { ...s.solar }, wind: { ...s.wind } }));
+        : A.builtinSites(a.noWind);
     }
     return next;
   });

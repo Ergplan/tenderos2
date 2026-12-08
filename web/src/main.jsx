@@ -4,7 +4,7 @@
 // signs out. The legacy FDRE tabs (yield assessment, EYA report, custom dispatch and the
 // rest) are not part of this application.
 import React, { useEffect, useMemo, useState } from "react";
-import { Activity, ArrowLeftRight, BatteryCharging, Clock3, FileStack, FlaskConical, FolderOpen, Gavel, Inbox as InboxIcon, KeyRound, Newspaper, Lock, LogOut, Radar, Scale, Sun, MoonStar, UserRound, UserCog, Users, ClipboardList, MessageSquarePlus } from "lucide-react";
+import { Activity, ArrowLeftRight, BatteryCharging, Clock3, FileStack, FlaskConical, FolderOpen, Gavel, Inbox as InboxIcon, KeyRound, Newspaper, Lock, LogOut, Radar, Scale, Sun, SunMoon, MoonStar, UserRound, UserCog, Users, ClipboardList, MessageSquarePlus } from "lucide-react";
 import { flushActivity, startActivityTracker, trackEvent } from "./activity";
 import "./styles.css";
 import "./chartTheme";
@@ -14,6 +14,7 @@ import BidTab from "./bid/BidTab";
 import SeciTab from "./seci/SeciTab";
 import CfdTab from "./cfd/CfdTab.jsx";
 import FdrexTab from "./fdrex/FdrexBidTab.jsx";
+import PeakTab from "./peak/PeakBidTab.jsx";
 import WhatIfTab from "./whatif/WhatIfTab";
 import RecentTendersTab from "./market/RecentTendersTab";
 import NewTendersTab from "./market/NewTendersTab.jsx";
@@ -39,6 +40,7 @@ const TABS = [
   ["cfd", Scale, "CfD Bid"],
   ["cfdOwnSolar", Sun, "CfD Own Solar"],
   ["fdrex", MoonStar, "FDRE-X Bid"],
+  ["peak", SunMoon, "Peak Solar Bid"],
   ["whatIf", FlaskConical, "What-if analysis"],
   ["newTenders", Radar, "New tenders"],
   ["recentTenders", Newspaper, "Recent tenders"],
@@ -181,7 +183,7 @@ export function BetaBar({ user }) {
   );
 }
 
-const MODULE_TAB = { rtc: "rtc", bess: "bessTender", seci: "seciRtc", cfd: "cfd", cfdOwnSolar: "cfdOwnSolar", fdrex: "fdrex" };
+const MODULE_TAB = { rtc: "rtc", bess: "bessTender", seci: "seciRtc", cfd: "cfd", cfdOwnSolar: "cfdOwnSolar", fdrex: "fdrex", peak: "peak" };
 
 export default function App({ user = null, initialScenario = null }) {
   const allowed = useMemo(() => new Set(user?.allowedTabs ?? ALL_TAB_IDS), [user]);
@@ -214,6 +216,7 @@ export default function App({ user = null, initialScenario = null }) {
         {canView && activeTab === "cfd" && <CfdTab key="cfd" initialScenario={opened("cfd")} />}
         {canView && activeTab === "cfdOwnSolar" && <CfdTab key="cfdOwnSolar" variant="ownSolar" initialScenario={opened("cfdOwnSolar")} />}
         {canView && activeTab === "fdrex" && <FdrexTab initialScenario={opened("fdrex")} />}
+        {canView && activeTab === "peak" && <PeakTab initialScenario={opened("peak")} />}
         {canView && activeTab === "whatIf" && <WhatIfTab />}
         {canView && activeTab === "newTenders" && <NewTendersTab />}
         {canView && activeTab === "recentTenders" && <RecentTendersTab />}

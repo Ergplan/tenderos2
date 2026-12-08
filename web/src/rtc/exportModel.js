@@ -13,7 +13,7 @@ export const LIVE_FIN_KEYS = [
   "tenorYears", "repayment", "targetEquityIrr", "discountRate", "taxRate", "taxDepreciation", "wdvRate", "bookLifeYears", "salvagePct", "receivableDays",
   "graceYears", "paymentsPerYear", "targetDscr", "balloonPct", "stepUpPct", "refiYear", "refiRate", "refiTenorYears", "refiFeePct", "omStockMonths", "sparesPctOm", "wcInterestRate", "dsraMonths",
   // the finance team's inputs (docs/dev/FINANCE-V3-SPEC.md) and the solar degradation the extension's fade falls back to
-  ...E.FINANCE_V3_KEYS.fin, "solarDegradation",
+  ...E.FINANCE_V3_KEYS.fin, "solarDegradation", "vgf",
 ];
 /** The cost keys the Live model reads (the construction schedule with them). */
 export const LIVE_COST_KEYS = ["solarCrPerMw", "windCrPerMw", "bessCrPerMwh", "bessPcsCrPerMw", "biomassCrPerMw", "evacuationCr", "preopPct", "constructionMonths", "drawdown", "drawOrder", ...E.FINANCE_V3_KEYS.costs];

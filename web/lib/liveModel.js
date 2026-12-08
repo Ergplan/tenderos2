@@ -120,6 +120,7 @@ export const MEZZ_REPAY_LIST = ["equal", "bullet"];
 export const REFI_REPAY_LIST = ["same", ...REPAYMENT_LIST];
 const SLOTS = 6; // rows in each input table (parts, wind O&M components, other fixed lines, guarantees, augmentation years)
 const PHASED = ["solar", "wind", "bess", "evac", "other"]; // the hard-cost parts that can have their own spend window
+const VGF_YEARS = [0, 1, 2, 3, 4]; // a capital grant's instalments: at commissioning, then 1 to 4 years after it
 const REGISTER = ["solar", "wind", "bess", "pcs", "evac", "other", "preop", "idc", "fees"]; // the asset register's components
 const INT_LAPSE_YEARS = 8; // disallowed interest (thin capitalisation) lapses after eight years
 
@@ -518,6 +519,12 @@ function addConstructionSheet(wb, sheets, S, { base, months, profile, order, deb
 export function addLiveModel(wb, m, { dispatchRows = true, sensitivity = true, blocks = null } = {}) {
   const NP = m.ops.length; // the PPA years (the energy given year by year)
   const fi = m.fin;
+  const vgfOn = fi.vgf?.totalCr > 0;
+  const vgfShareSum = vgfOn ? VGF_YEARS.reduce((a, y) => a + (fi.vgf.shares[y] || 0), 0) : 0;
+  const vgfAt = (y) => (vgfOn && y < VGF_YEARS.length && vgfShareSum > 0 ? (fi.vgf.totalCr * (fi.vgf.shares[y] || 0)) / vgfShareSum : 0);
+  const vgfTotal = vgfOn && vgfShareSum > 0 ? fi.vgf.totalCr : 0;
+  // the formula of the grant paid in year y (the shares scaled to sum to 1, as the engine does)
+  const vgfF = (y) => `${S.s("vgfTotal")}*${S.s(`vgfShare_${y}`)}/SUM(${VGF_YEARS.map((k) => S.s(`vgfShare_${k}`)).join(",")})`;
   const EXT = Math.max(0, Math.round(fi.extension?.years || 0));
   const N = NP + EXT; // the model's years
   const sheets = new Map();
@@ -872,6 +879,12 @@ export function addLiveModel(wb, m, { dispatchRows = true, sensitivity = true, b
   inp("bookWdvRateU", "Book WDV rate used", "%/yr", { f: `IF(ISNUMBER(${S.s("bookWdvRateIn")}),${S.s("bookWdvRateIn")},${S.s("wdvRate")})`, v: fi.bookWdvRate ?? fi.wdvRate, fmt: "pct" });
   inp("bookLife", "Book life", "years", { v: fi.bookLifeYears, kind: "input", fmt: "int", source: src("fin.bookLifeYears", "Model default") });
   inp("salvage", "Salvage value", "% of project cost", { v: fi.salvagePct, kind: "input", fmt: "pct", source: src("fin.salvagePct", "Model default") });
+  // a capital grant for the battery (Viability Gap Funding), paid in instalments from commissioning
+  if (vgfOn) {
+    I.section("Capital grant (Viability Gap Funding)");
+    inp("vgfTotal", "Capital grant (VGF) for the battery", "₹ cr", { v: fi.vgf.totalCr, kind: "input", fmt: "cr", source: src("fin.vgf", "Given"), note: m.vgfNote || "Comes off the depreciable cost and the battery's gross block; the share at commissioning replaces equity, the later shares are cash to equity" });
+    VGF_YEARS.forEach((y) => inp(`vgfShare_${y}`, y === 0 ? "Share paid at commissioning" : `Share paid ${y} year${y > 1 ? "s" : ""} after commissioning`, "% of the grant", { v: fi.vgf.shares[y] || 0, kind: "input", fmt: "pct", source: src("fin.vgf", "Given") }));
+  }
   const lives = fi.lives || null;
   inp("livesOn", "Book lives by component", "Yes / No", { v: lives ? "Yes" : "No", kind: "input", list: ["Yes", "No"], source: src("fin.lives", "Model default"), note: "Yes: each component of the hard cost is written off straight line over its own life (blank: the book life), the whole depreciable value spread over them pro rata" });
   const lifeLabel = { solar: "Solar", wind: "Wind", bess: "Battery (energy and power conversion)", evac: "Transmission / evacuation", other: "Other project cost" };
@@ -1073,8 +1086,9 @@ export function addLiveModel(wb, m, { dispatchRows = true, sensitivity = true, b
   S.one("quasiIn", "Quasi-equity", "₹ cr", { f: S.s("quasi0"), v: S.v("quasi0"), fmt: "cr" });
   const mezz0 = S.v("mezz0");
   const quasi0 = S.v("quasi0");
-  const equity0 = total - debt0 - mezz0 - quasi0;
-  S.one("equity", "Equity", "₹ cr", { f: `${S.s("total")}-${S.s("debt")}-${S.s("mezzIn")}-${S.s("quasiIn")}`, v: equity0, fmt: "cr", note: "What the senior debt, the mezzanine and the quasi-equity leave" });
+  if (vgfOn) S.one("vgf0", "Capital grant (VGF) paid at commissioning", "₹ cr", { f: vgfF(0), v: vgfAt(0), fmt: "cr", note: "Funds the project cost in place of equity" });
+  const equity0 = total - debt0 - mezz0 - quasi0 - vgfAt(0);
+  S.one("equity", "Equity", "₹ cr", { f: `${S.s("total")}-${S.s("debt")}-${S.s("mezzIn")}-${S.s("quasiIn")}${vgfOn ? `-${S.s("vgf0")}` : ""}`, v: equity0, fmt: "cr", note: vgfOn ? "What the senior debt, the mezzanine, the quasi-equity and the grant paid at commissioning leave" : "What the senior debt, the mezzanine and the quasi-equity leave" });
   S.one("years", "Model years", "years", { f: `COUNT(${S.col(1)}${yearRow}:${S.last}${yearRow})`, v: N, fmt: "int", note: "The PPA term the optimiser dispatched plus the life extension; one column per year" });
   const tenorUsed = Math.min(NP, Math.max(1, Math.round(S.v("tenor"))));
   S.one("tenorUsed", "Loan tenor used", "years", { f: `MIN(${S.s("ppaYears")},MAX(1,ROUND(${S.s("tenor")},0)))`, v: tenorUsed, fmt: "int", note: "Within the PPA years" });
@@ -1089,8 +1103,9 @@ export function addLiveModel(wb, m, { dispatchRows = true, sensitivity = true, b
   S.one("refiEnd", "Last year of the refinanced debt", "year", { f: `IF(${S.s("refiOn")}=1,MIN(${S.s("ppaYears")},${S.s("refiYear")}+MAX(1,ROUND(${S.s("refiTenor")},0))),${S.s("tenorUsed")})`, v: refiEnd, fmt: "int" });
   const balloonShare = S.v("repay") === "bullet" ? 1 : Math.min(1, Math.max(0, S.v("balloonPct")));
   S.one("balloonShare", "Share repaid in the last year", "% of the debt", { f: `IF(${S.s("repay")}="bullet",1,MIN(1,MAX(0,${S.s("balloonPct")})))`, v: balloonShare, fmt: "pct", note: "balloon: the balloon share; bullet: all of it (by the repayment method before any refinancing)" });
-  const bookBase = total * (1 - S.v("salvage"));
-  S.one("bookBase", "Depreciable value (less salvage)", "₹ cr", { f: `${S.s("total")}*(1-${S.s("salvage")})`, v: bookBase, fmt: "cr" });
+  const bookBase = (total - vgfTotal) * (1 - S.v("salvage"));
+  S.one("bookBase", vgfOn ? "Depreciable value (less the grant and salvage)" : "Depreciable value (less salvage)", "₹ cr", { f: vgfOn ? `(${S.s("total")}-${S.s("vgfTotal")})*(1-${S.s("salvage")})` : `${S.s("total")}*(1-${S.s("salvage")})`, v: bookBase, fmt: "cr" });
+  const costLessGrantF = vgfOn ? `${S.s("total")}-${S.s("vgfTotal")}` : S.s("total");
   S.one("bookDepYr", "Book depreciation a year (one life)", "₹ cr/yr", { f: `${S.s("bookBase")}/${S.s("bookLife")}`, v: bookBase / S.v("bookLife"), fmt: "cr" });
   const livesOn = S.v("livesOn") === "Yes";
   const lifeU = {};
@@ -1620,13 +1635,13 @@ export function addLiveModel(wb, m, { dispatchRows = true, sensitivity = true, b
   S.series("bookWdvDep", "Book depreciation, written down", "₹ cr", { v: () => null, total: true, bold: true, note: "(opening + the year's capital spend) × the book WDV rate" });
   S.series("bookWdvClose", "Book block, closing (written down)", "₹ cr", { v: () => null });
   {
-    let block = total;
+    let block = total - vgfTotal;
     for (let y = 1; y <= N; y += 1) {
       const open = block;
       block += S.v("capexOps", y);
       const dep = block * S.v("bookWdvRateU");
       block -= dep;
-      S.fill("bookWdvOpen", y, { f: y === 1 ? S.s("total") : S.at("bookWdvClose", y - 1), v: open });
+      S.fill("bookWdvOpen", y, { f: y === 1 ? costLessGrantF : S.at("bookWdvClose", y - 1), v: open });
       S.fill("bookWdvDep", y, { f: `(${S.at("bookWdvOpen", y)}+${S.at("capexOps", y)})*${S.s("bookWdvRateU")}`, v: dep, bold: true });
       S.fill("bookWdvClose", y, { f: `${S.at("bookWdvOpen", y)}+${S.at("capexOps", y)}-${S.at("bookWdvDep", y)}`, v: block });
     }
@@ -1638,8 +1653,8 @@ export function addLiveModel(wb, m, { dispatchRows = true, sensitivity = true, b
   // ---- the asset register: the gross block, the accumulated depreciation and the net block by component
   S.section("Asset register (gross block, accumulated depreciation and net block by component)");
   const regLabelAll = { ...regLabel, preop: "Pre-operative cost", idc: "Interest during construction", fees: "Fees capitalised (bridge, guarantees, mezzanine)" };
-  const gross0 = { solar: regCost.solar.v, wind: regCost.wind.v, bess: regCost.bess.v, pcs: regCost.pcs.v, evac: regCost.evac.v, other: regCost.other.v, preop: hard * S.v("preop"), idc: cons.idc, fees: fees + cons.bridgeFee };
-  const gross0F = { solar: S.s("reg_solar"), wind: S.s("reg_wind"), bess: S.s("reg_bess"), pcs: S.s("reg_pcs"), evac: S.s("reg_evac"), other: S.s("reg_other"), preop: S.s("preopCost"), idc: S.s("idc"), fees: `${S.s("fees")}+${S.s("bridgeFeeCr")}` };
+  const gross0 = { solar: regCost.solar.v, wind: regCost.wind.v, bess: regCost.bess.v - vgfTotal, pcs: regCost.pcs.v, evac: regCost.evac.v, other: regCost.other.v, preop: hard * S.v("preop"), idc: cons.idc, fees: fees + cons.bridgeFee };
+  const gross0F = { solar: S.s("reg_solar"), wind: S.s("reg_wind"), bess: vgfOn ? `${S.s("reg_bess")}-${S.s("vgfTotal")}` : S.s("reg_bess"), pcs: S.s("reg_pcs"), evac: S.s("reg_evac"), other: S.s("reg_other"), preop: S.s("preopCost"), idc: S.s("idc"), fees: `${S.s("fees")}+${S.s("bridgeFeeCr")}` };
   const addsOf = { bess: "aug", other: "extCapex", solar: "repower" };
   for (const k of REGISTER) {
     const add = addsOf[k];
@@ -1650,7 +1665,7 @@ export function addLiveModel(wb, m, { dispatchRows = true, sensitivity = true, b
     });
   }
   S.series("grossBlock", "Gross block", "₹ cr", {
-    y0: { f: REGISTER.map((k) => S.at(`gross_${k}`, 0)).join("+"), v: total },
+    y0: { f: REGISTER.map((k) => S.at(`gross_${k}`, 0)).join("+"), v: total - vgfTotal },
     f: (y) => REGISTER.map((k) => S.at(`gross_${k}`, y)).join("+"), v: (y) => REGISTER.reduce((a, k) => a + S.v(`gross_${k}`, y), 0), bold: true,
   });
   const extraDep = { bess: "augDep", other: "extDep", solar: "rpDep" };
@@ -1674,7 +1689,7 @@ export function addLiveModel(wb, m, { dispatchRows = true, sensitivity = true, b
   for (const k of REGISTER) {
     S.series(`net_${k}`, `${regLabelAll[k]}: net block`, "₹ cr", { y0: { f: S.at(`gross_${k}`, 0), v: gross0[k] }, f: (y) => `${S.at(`gross_${k}`, y)}-${S.at(`accDep_${k}`, y)}`, v: (y) => S.v(`gross_${k}`, y) - S.v(`accDep_${k}`, y) });
   }
-  S.series("netBlock", "Net block", "₹ cr", { y0: { f: S.at("grossBlock", 0), v: total }, f: (y) => `${S.at("grossBlock", y)}-${S.at("accDep", y)}`, v: (y) => S.v("grossBlock", y) - S.v("accDep", y), bold: true });
+  S.series("netBlock", "Net block", "₹ cr", { y0: { f: S.at("grossBlock", 0), v: total - vgfTotal }, f: (y) => `${S.at("grossBlock", y)}-${S.at("accDep", y)}`, v: (y) => S.v("grossBlock", y) - S.v("accDep", y), bold: true });
 
   // ---- working capital (before the debt: the sculpted principal reads the cash flow)
   S.section("Working capital");
@@ -1697,14 +1712,14 @@ export function addLiveModel(wb, m, { dispatchRows = true, sensitivity = true, b
   S.series("taxDepSlm", "Tax depreciation, straight line (the book straight line)", "₹ cr", { f: (y) => S.at("bookDepSlm", y), v: (y) => S.v("bookDepSlm", y), total: true });
   S.series("taxDep", "Tax depreciation", "₹ cr", { v: () => null, total: true, bold: true });
   {
-    let block = total;
+    let block = total - vgfTotal;
     const wdv = S.v("taxMethod") === "wdv";
     for (let y = 1; y <= N; y += 1) {
       const open = block;
       block += S.v("capexOps", y);
       const depW = block * S.v("wdvRate");
       block -= depW;
-      S.fill("wdvOpen", y, { f: y === 1 ? S.s("total") : S.at("wdvClose", y - 1), v: open });
+      S.fill("wdvOpen", y, { f: y === 1 ? costLessGrantF : S.at("wdvClose", y - 1), v: open });
       S.fill("taxDepWdv", y, { f: `(${S.at("wdvOpen", y)}+${S.at("wdvAdd", y)})*${S.s("wdvRate")}`, v: depW });
       S.fill("wdvClose", y, { f: `${S.at("wdvOpen", y)}+${S.at("wdvAdd", y)}-${S.at("taxDepWdv", y)}`, v: block });
       S.fill("taxDep", y, { f: `IF(${S.s("taxMethod")}="wdv",${S.at("taxDepWdv", y)},${S.at("taxDepSlm", y)})`, v: wdv ? depW : S.v("taxDepSlm", y), bold: true });
@@ -2118,10 +2133,18 @@ export function addLiveModel(wb, m, { dispatchRows = true, sensitivity = true, b
   S.series("debtEnd", "Debt still owed, repaid in the final year", "₹ cr", {
     f: (y) => `IF(${S.yr(y)}=${S.s("years")},${S.at("closeDebt", y)},0)`, v: (y) => (y === N ? S.v("closeDebt", y) : 0), total: true,
   });
+  if (vgfOn) {
+    S.series("vgfIn", "Capital grant (VGF) received", "₹ cr", {
+      y0: { f: S.s("vgf0"), v: vgfAt(0) },
+      f: (y) => (y < VGF_YEARS.length ? vgfF(y) : "0"), v: (y) => vgfAt(y), total: true,
+      note: "Cash in, not income: year 0 funds the project cost, the later instalments go to equity",
+    });
+  }
+  const vgfPlus = (y) => (vgfOn ? `+${S.at("vgfIn", y)}` : "");
   S.series("fcfe", "Equity cash flow (year 0: the equity put in)", "₹ cr", {
     y0: { f: `-${S.s("equity")}`, v: -equity0 },
-    f: (y) => `${S.at("cfads", y)}-${S.at("debtService", y)}-${S.at("refiFeeCr", y)}-${S.at("prepayFee", y)}-${S.at("sweep", y)}-${S.at("mezzService", y)}-${S.at("quasiInt", y)}-${S.at("quasiRepay", y)}+${S.at("topUp", y)}-${S.at("dMargin", y)}-${S.at("dDsra", y)}+${S.at("terminal", y)}-${S.at("debtEnd", y)}-${S.at("rpFund", y)}`,
-    v: (y) => S.v("cfads", y) - S.v("debtService", y) - S.v("refiFeeCr", y) - S.v("prepayFee", y) - S.v("sweep", y) - S.v("mezzService", y) - S.v("quasiInt", y) - S.v("quasiRepay", y) + S.v("topUp", y) - S.v("dMargin", y) - S.v("dDsra", y) + S.v("terminal", y) - S.v("debtEnd", y) - S.v("rpFund", y), total: true, bold: true,
+    f: (y) => `${S.at("cfads", y)}-${S.at("debtService", y)}-${S.at("refiFeeCr", y)}-${S.at("prepayFee", y)}-${S.at("sweep", y)}-${S.at("mezzService", y)}-${S.at("quasiInt", y)}-${S.at("quasiRepay", y)}+${S.at("topUp", y)}-${S.at("dMargin", y)}-${S.at("dDsra", y)}+${S.at("terminal", y)}-${S.at("debtEnd", y)}-${S.at("rpFund", y)}${vgfPlus(y)}`,
+    v: (y) => S.v("cfads", y) - S.v("debtService", y) - S.v("refiFeeCr", y) - S.v("prepayFee", y) - S.v("sweep", y) - S.v("mezzService", y) - S.v("quasiInt", y) - S.v("quasiRepay", y) + S.v("topUp", y) - S.v("dMargin", y) - S.v("dDsra", y) + S.v("terminal", y) - S.v("debtEnd", y) - S.v("rpFund", y) + vgfAt(y), total: true, bold: true,
     note: "CFADS − debt service − fees − sweep − mezzanine service − quasi-equity interest and repayment + top-up − margin money and reserve put aside + salvage and working capital released − debt still owed",
   });
   S.series("dividends", "Paid out to equity (the free cash)", "₹ cr", { f: (y) => S.at("fcfe", y), v: (y) => S.v("fcfe", y), total: true });
@@ -2140,12 +2163,12 @@ export function addLiveModel(wb, m, { dispatchRows = true, sensitivity = true, b
     note: "The project IRR's tax: no interest shield, no losses carried",
   });
   S.series("projCf", "Project cash flow (year 0: the project cost)", "₹ cr", {
-    y0: { f: `-${S.s("total")}`, v: -total },
-    f: (y) => `${S.at("ebitda", y)}-${S.at("projTax", y)}-${S.at("dWc", y)}-${S.at("aug", y)}-${S.at("extCapex", y)}-${S.at("repower", y)}+${S.at("otherIncome", y)}-${S.at("bgFees", y)}+${S.at("terminal", y)}`,
-    v: (y) => S.v("ebitda", y) - S.v("projTax", y) - S.v("dWc", y) - S.v("aug", y) - S.v("extCapex", y) - S.v("repower", y) + otherIncomeV(y) - S.v("bgFees", y) + S.v("terminal", y), total: true, bold: true,
+    y0: { f: vgfOn ? `-${S.s("total")}+${S.s("vgf0")}` : `-${S.s("total")}`, v: -total + vgfAt(0) },
+    f: (y) => `${S.at("ebitda", y)}-${S.at("projTax", y)}-${S.at("dWc", y)}-${S.at("aug", y)}-${S.at("extCapex", y)}-${S.at("repower", y)}+${S.at("otherIncome", y)}-${S.at("bgFees", y)}+${S.at("terminal", y)}${vgfPlus(y)}`,
+    v: (y) => S.v("ebitda", y) - S.v("projTax", y) - S.v("dWc", y) - S.v("aug", y) - S.v("extCapex", y) - S.v("repower", y) + otherIncomeV(y) - S.v("bgFees", y) + S.v("terminal", y) + vgfAt(y), total: true, bold: true,
   });
   S.series("preTaxEq", "Equity cash flow before tax", "₹ cr", { y0: { f: S.at("fcfe", 0), v: -equity0 }, f: (y) => `${S.at("fcfe", y)}+${S.at("tax", y)}`, v: (y) => S.v("fcfe", y) + S.v("tax", y), total: true });
-  S.series("preTaxProj", "Project cash flow before tax", "₹ cr", { y0: { f: S.at("projCf", 0), v: -total }, f: (y) => `${S.at("projCf", y)}+${S.at("projTax", y)}`, v: (y) => S.v("projCf", y) + S.v("projTax", y), total: true });
+  S.series("preTaxProj", "Project cash flow before tax", "₹ cr", { y0: { f: S.at("projCf", 0), v: -total + vgfAt(0) }, f: (y) => `${S.at("projCf", y)}+${S.at("projTax", y)}`, v: (y) => S.v("projCf", y) + S.v("projTax", y), total: true });
   S.series("holdcoCf", "Holding company cash flow (year 0: the equity and the quasi-equity put in)", "₹ cr", {
     y0: { f: `-(${S.s("equity")}+${S.s("quasi0")})`, v: -(equity0 + quasi0) },
     f: (y) => `${S.at("fcfe", y)}+${S.at("quasiInt", y)}+${S.at("quasiRepay", y)}-${S.s("holdcoExp")}`,
@@ -2187,10 +2210,19 @@ export function addLiveModel(wb, m, { dispatchRows = true, sensitivity = true, b
     y0: { f: "0", v: 0 }, f: (y) => `${S.at("retained", y - 1)}+${S.at("pat", y)}-${S.at("fcfe", y)}`, v: (y) => S.v("retained", y - 1) + S.v("pat", y) - S.v("fcfe", y),
     note: "Profit after tax less what is paid out (the free cash)",
   });
+  if (vgfOn) {
+    S.series("vgfRecv", "Capital grant (VGF) still to be received", "₹ cr", {
+      y0: { f: `${S.s("vgfTotal")}-${S.at("vgfIn", 0)}`, v: vgfTotal - vgfAt(0) },
+      f: (y) => `${S.at("vgfRecv", y - 1)}-${S.at("vgfIn", y)}`, v: (y) => S.v("vgfRecv", y - 1) - vgfAt(y),
+      note: "The grant comes off the gross block at commissioning; what is still to come is held as a receivable",
+    });
+  }
+  const recvF = (y) => (vgfOn ? `+${S.at("vgfRecv", y)}` : "");
+  const recvV = (y) => (vgfOn ? S.v("vgfRecv", y) : 0);
   S.series("cash", "Cash (the balancing figure)", "₹ cr", {
     y0: { f: "0", v: 0 },
-    f: (y) => `(${S.s("equity")}+${S.at("retained", y)}+${S.at("closeDebt", y)}+${S.at("mezzClose", y)}+${S.at("quasiClose", y)}+${S.at("quasiAccr", y)}+${S.at("sweepAccr", y)})-(${S.at("netBlock", y)}+${S.at("wcBal", y)}+${S.at("dsra", y)}+${S.at("marginBal", y)})`,
-    v: (y) => (equity0 + S.v("retained", y) + S.v("closeDebt", y) + S.v("mezzClose", y) + S.v("quasiClose", y) + S.v("quasiAccr", y) + S.v("sweepAccr", y)) - (S.v("netBlock", y) + S.v("wcBal", y) + S.v("dsra", y) + S.v("marginBal", y)),
+    f: (y) => `(${S.s("equity")}+${S.at("retained", y)}+${S.at("closeDebt", y)}+${S.at("mezzClose", y)}+${S.at("quasiClose", y)}+${S.at("quasiAccr", y)}+${S.at("sweepAccr", y)})-(${S.at("netBlock", y)}+${S.at("wcBal", y)}+${S.at("dsra", y)}+${S.at("marginBal", y)}${recvF(y)})`,
+    v: (y) => (equity0 + S.v("retained", y) + S.v("closeDebt", y) + S.v("mezzClose", y) + S.v("quasiClose", y) + S.v("quasiAccr", y) + S.v("sweepAccr", y)) - (S.v("netBlock", y) + S.v("wcBal", y) + S.v("dsra", y) + S.v("marginBal", y) + recvV(y)),
     note: "The free cash is paid out, so the cash is what the book and the cash timing leave between them (small; 0 when they agree)",
   });
 
@@ -2267,7 +2299,8 @@ export function addLiveModel(wb, m, { dispatchRows = true, sensitivity = true, b
     S.one(key, text, "", { f: `IF(${f},"OK","CHECK")`, v: ok ? "OK" : "CHECK" });
     checks.push(S.s(key));
   };
-  check("chkFunding", "Debt + mezzanine + quasi-equity + equity = project cost", `ABS(${S.s("debt")}+${S.s("mezzIn")}+${S.s("quasiIn")}+${S.s("equity")}-${S.s("total")})<0.001`, true);
+  check("chkFunding", vgfOn ? "Debt + mezzanine + quasi-equity + equity + the grant at commissioning = project cost" : "Debt + mezzanine + quasi-equity + equity = project cost",
+    `ABS(${S.s("debt")}+${S.s("mezzIn")}+${S.s("quasiIn")}+${S.s("equity")}${vgfOn ? `+${S.s("vgf0")}` : ""}-${S.s("total")})<0.001`, true);
   const closeAtTenor = S.v("closeDebt", refiEnd);
   check("chkDebt", "Debt repaid by its last year (unless topped up after it)", `OR(${S.s("topUpYear")}>=${S.s("refiEnd")},ABS(INDEX(${S.span("closeDebt")},1,${S.s("refiEnd")}))<0.01)`, S.v("topUpYear") >= refiEnd || Math.abs(closeAtTenor) < 0.01);
   const consOk = consM === 0 || Math.abs(cons.spent - base) < 0.01;
@@ -2518,6 +2551,8 @@ function addScheduleSheets(wb, sheets, S, { N, NP, yearRow, refiOn, tenorUsed, r
     own(T, "mezzIn", "Mezzanine drawn (year 0)", "₹ cr", { y0: { f: one("mezz0"), v: mezz0 }, f: () => "0", v: () => 0, total: true });
     own(T, "quasiInCf", "Quasi-equity put in (year 0)", "₹ cr", { y0: { f: one("quasi0"), v: quasi0 }, f: () => "0", v: () => 0, total: true });
     own(T, "equityIn", "Equity put in (year 0)", "₹ cr", { y0: { f: one("equity"), v: equity0 }, f: () => "0", v: () => 0, total: true });
+    const vgfCf = has("vgfIn");
+    if (vgfCf) own(T, "vgfCash", "Capital grant (VGF) received", "₹ cr", { y0: { f: link("vgfIn", 0), v: S.v("vgfIn", 0) }, f: (y) => link("vgfIn", y), v: (y) => S.v("vgfIn", y), total: true });
     neg(T, "interestCash", "interest", "Less: interest paid");
     neg(T, "principalCash", "principal", "Less: principal repaid");
     neg(T, "sweepCash", "sweep", "Less: cash sweep (principal prepaid)");
@@ -2531,9 +2566,9 @@ function addScheduleSheets(wb, sheets, S, { N, NP, yearRow, refiOn, tenorUsed, r
     neg(T, "quasiRepayCash", "quasiRepay", "Less: quasi-equity repaid");
     neg(T, "dsraCash", "dDsra", "Less: put into the debt service reserve (released: positive)");
     neg(T, "marginCash", "dMargin", "Less: margin money blocked (released: positive)");
-    const cffKeys = ["debtIn", "mezzIn", "quasiInCf", "equityIn", "interestCash", "principalCash", "sweepCash", "debtEndCash", "refiCash", "prepayCash", "topUpCash", "mezzIntCash", "mezzPrinCash", "quasiIntCash", "quasiRepayCash", "dsraCash", "marginCash"];
+    const cffKeys = ["debtIn", "mezzIn", "quasiInCf", "equityIn", ...(vgfCf ? ["vgfCash"] : []), "interestCash", "principalCash", "sweepCash", "debtEndCash", "refiCash", "prepayCash", "topUpCash", "mezzIntCash", "mezzPrinCash", "quasiIntCash", "quasiRepayCash", "dsraCash", "marginCash"];
     own(T, "cff", "Cash from financing (the equity put in included)", "₹ cr", {
-      y0: { f: cffKeys.slice(0, 4).map((k) => T.at(k, 0)).join("+"), v: debt0 + mezz0 + quasi0 + equity0 },
+      y0: { f: cffKeys.slice(0, vgfCf ? 5 : 4).map((k) => T.at(k, 0)).join("+"), v: debt0 + mezz0 + quasi0 + equity0 + (vgfCf ? S.v("vgfIn", 0) : 0) },
       f: (y) => cffKeys.map((k) => T.at(k, y)).join("+"),
       v: (y) => cffKeys.reduce((a, k) => a + T.v(k, y), 0), total: true, bold: true,
     });
@@ -2568,10 +2603,11 @@ function addScheduleSheets(wb, sheets, S, { N, NP, yearRow, refiOn, tenorUsed, r
     linked(T, "wcBal", "Working capital (receivables, O&M in hand, spares)", "₹ cr", { total: false, y0: { f: "0", v: 0 } });
     linked(T, "dsra", "Debt service reserve (cash held)", "₹ cr", { total: false, y0: { f: "0", v: 0 } });
     linked(T, "marginBal", "Margin money against the guarantees", "₹ cr", { total: false, y0: { f: "0", v: 0 } });
+    if (has("vgfRecv")) linked(T, "vgfRecv", "Capital grant (VGF) receivable", "₹ cr", { total: false });
     linked(T, "cash", "Cash", "₹ cr", { total: false });
-    const assetKeys = ["netBlock", "wcBal", "dsra", "marginBal", "cash"];
+    const assetKeys = ["netBlock", "wcBal", "dsra", "marginBal", ...(has("vgfRecv") ? ["vgfRecv"] : []), "cash"];
     own(T, "assets", "Total assets", "₹ cr", {
-      y0: { f: assetKeys.map((k) => T.at(k, 0)).join("+"), v: total },
+      y0: { f: assetKeys.map((k) => T.at(k, 0)).join("+"), v: assetKeys.reduce((a, k) => a + n0(T.v(k, 0)), 0) },
       f: (y) => assetKeys.map((k) => T.at(k, y)).join("+"), v: (y) => assetKeys.reduce((a, k) => a + n0(T.v(k, y)), 0), bold: true,
     });
     T.section("Equity and liabilities");
@@ -2585,14 +2621,14 @@ function addScheduleSheets(wb, sheets, S, { N, NP, yearRow, refiOn, tenorUsed, r
     linked(T, "sweepAccr", "Cash sweep accrued", "₹ cr", { total: false, y0: { f: "0", v: 0 } });
     const liabKeys = ["equityBs", "debtBs", "mezzBs", "quasiBs", "quasiAccr", "sweepAccr"];
     own(T, "liab", "Total equity and liabilities", "₹ cr", {
-      y0: { f: liabKeys.map((k) => T.at(k, 0)).join("+"), v: total },
+      y0: { f: liabKeys.map((k) => T.at(k, 0)).join("+"), v: liabKeys.reduce((a, k) => a + n0(T.v(k, 0)), 0) },
       f: (y) => liabKeys.map((k) => T.at(k, y)).join("+"), v: (y) => liabKeys.reduce((a, k) => a + n0(T.v(k, y)), 0), bold: true,
     });
     own(T, "bsCheck", "Check: assets − equity and liabilities (0 every year)", "₹ cr", {
       y0: { f: `${T.at("assets", 0)}-${T.at("liab", 0)}`, v: 0 }, f: (y) => `${T.at("assets", y)}-${T.at("liab", y)}`, v: (y) => T.v("assets", y) - T.v("liab", y),
     });
     own(T, "gearing", "Debt (senior and mezzanine), share of the balance sheet", "%", {
-      y0: { f: `IF(${T.at("liab", 0)}>0.000001,(${T.at("debtBs", 0)}+${T.at("mezzBs", 0)})/${T.at("liab", 0)},"")`, v: total > 1e-6 ? (debt0 + mezz0) / total : "" },
+      y0: { f: `IF(${T.at("liab", 0)}>0.000001,(${T.at("debtBs", 0)}+${T.at("mezzBs", 0)})/${T.at("liab", 0)},"")`, v: T.v("liab", 0) > 1e-6 ? (debt0 + mezz0) / T.v("liab", 0) : "" },
       f: (y) => `IF(${T.at("liab", y)}>0.000001,(${T.at("debtBs", y)}+${T.at("mezzBs", y)})/${T.at("liab", y)},"")`, v: (y) => (T.v("liab", y) > 1e-6 ? (S.v("closeDebt", y) + S.v("mezzClose", y)) / T.v("liab", y) : ""), fmt: "pct",
     });
     T.section("Realisation at the end of the term (final year)");
@@ -3179,6 +3215,7 @@ export function liveModelInput(raw) {
   return {
     title: String(raw.title || "").slice(0, 200),
     tariffLabel: typeof raw.tariffLabel === "string" ? raw.tariffLabel.replace(/[^\w ()·,.%/-]/g, "").slice(0, 40) : null,
+    vgfNote: typeof raw.vgfNote === "string" ? raw.vgfNote.replace(/[^\w ()·,.%/'×₹:;-]/g, "").slice(0, 200) : null,
     otherCapexLabel: typeof raw.otherCapexLabel === "string" ? raw.otherCapexLabel.replace(/[^\w ()·,.%/'-]/g, "").slice(0, 80) : null,
     repowerLabel: typeof raw.repowerLabel === "string" && raw.repowerLabel.trim() ? raw.repowerLabel.replace(/[^\w ()·,.%/'-]/g, "").slice(0, 60) : null,
     // a tender's own names for the bought-power, fee and penalty rows (SECI-FDRE-X): plain text only
@@ -3219,6 +3256,8 @@ export function liveModelInput(raw) {
       taxDepreciation: fin.taxDepreciation === "wdv" ? "wdv" : "slm",
       bookLifeYears: n(fin.bookLifeYears) > 0 ? fin.bookLifeYears : 25,
       tenorYears: n(fin.tenorYears) > 0 ? fin.tenorYears : 1,
+      // a capital grant for the battery (VGF): the total and its five instalments (at commissioning, years 1 to 4)
+      vgf: n(fin.vgf?.totalCr) > 0 ? { totalCr: n(fin.vgf.totalCr), shares: VGF_YEARS.map((i) => Math.max(0, n(Array.isArray(fin.vgf.shares) ? fin.vgf.shares[i] : 0))) } : null,
       // the finance team's inputs (docs/dev/FINANCE-V3-SPEC.md), each in its shape
       codDate: iso,
       parts: list(fin.parts).map((p) => ({ share: n(p.share), offsetMonths: Math.round(n(p.offsetMonths)) })),

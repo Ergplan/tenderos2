@@ -14,7 +14,8 @@ import { TraceButton, TraceProvider } from "../model/ModelExplorer";
 import SolarStudio from "../plant/SolarStudio";
 import WindStudio from "../plant/WindStudio";
 import { PEAK_PLANS, PROFILES, SHORTFALL_MODES } from "../seci/terms";
-import { DEFAULT_SETTINGS as FX_SETTINGS, PEAK_PLANS as FX_PEAK_PLANS, SHORTFALL_MODES as FX_SHORTFALL, TENDER as FX_TENDER } from "../fdrex/bidTerms";
+import { DEFAULT_SETTINGS as FX_SETTINGS, PEAK_PLANS as FX_PEAK_PLANS, SHORTFALL_MODES as FX_SHORTFALL, TENDER as FX_TENDER_FDREX } from "../fdrex/bidTerms";
+import { DEFAULT_SETTINGS as PK_SETTINGS, TENDER as PK_TENDER } from "../peak/bidTerms";
 import { SECI_LIMITS, WHATIF_NOTE, defaultWhatIf, runWhatIf } from "./model";
 import { loadMarketPrices } from "../bid/model";
 
@@ -128,15 +129,18 @@ export default function WhatIfTab({ seed = null, seedKey = "", embedded = false,
   const curve = useMemo(() => irrCurve(res), [res]);
   const week1 = useMemo(() => weekOption(res.year1, week, state.contractedMw), [res, week, state.contractedMw]);
   const f = res.finance;
-  const fx = state.tender === "fdrex";
+  const fx = state.tender === "fdrex" || state.tender === "peak";
+  const noWind = state.tender === "peak"; // SECI Peak Solar: solar with a battery only
+  const FX_TENDER = state.tender === "peak" ? PK_TENDER : FX_TENDER_FDREX;
   const V = (fx ? FX_VERDICT : VERDICT)[res.verdict];
   const VIcon = V.icon;
   const y1 = res.year1;
   // the blocks outside the Peak Hours: off-peak (Amendment-01), or Solar and Remaining (Amendment-03)
   const other = Object.entries(y1.rules).filter(([k]) => k !== "peak").reduce((a, [, r]) => ({ met: a.met + r.met, hours: a.hours + r.hours }), { met: 0, hours: 0 });
   other.share = other.hours ? other.met / other.hours : 1;
-  const fxs = fx ? { ...FX_SETTINGS, ...(state.fdrex || {}) } : null;
-  const setFx = (v) => setState((st) => ({ ...st, fdrex: { ...FX_SETTINGS, ...(st.fdrex || {}), ...v } }));
+  const FX_DEFAULTS = state.tender === "peak" ? PK_SETTINGS : FX_SETTINGS;
+  const fxs = fx ? { ...FX_DEFAULTS, ...(state.fdrex || {}) } : null;
+  const setFx = (v) => setState((st) => ({ ...st, fdrex: { ...FX_DEFAULTS, ...(st.fdrex || {}), ...v } }));
   const freeMonths = fx ? y1.months.filter((m) => m.free).length : 0;
   const capex = res.atBid.capex;
   const rows = res.atBid.rows;
@@ -159,7 +163,7 @@ export default function WhatIfTab({ seed = null, seedKey = "", embedded = false,
           <div className="whatif-seeded" data-testid="whatif-seeded">
             <div>
               <div className="eyebrow"><FlaskConical size={13} /> What-if on the sized bid</div>
-              <p>{seed ? `Starts from the plant HiGHS sized (${nf(seed.fromBid?.sizes?.solarMw || 0, 0)} MW solar, ${nf(seed.fromBid?.sizes?.windMw || 0, 0)} MW wind, ${nf(seed.fromBid?.sizes?.bessMw || 0, 0)} MW battery) and every input of the bid; the dispatch here is the instant rule-based one. Move a lever below and see the tariff you need; on bid day the levers table tells you which input to argue over.` : "Size the plant first: the What-if then starts from the sized bid."}</p>
+              <p>{seed ? `Starts from the plant HiGHS sized (${nf(seed.fromBid?.sizes?.solarMw || 0, 0)} MW solar, ${noWind ? "" : `${nf(seed.fromBid?.sizes?.windMw || 0, 0)} MW wind, `}${nf(seed.fromBid?.sizes?.bessMw || 0, 0)} MW battery) and every input of the bid; the dispatch here is the instant rule-based one. Move a lever below and see the tariff you need; on bid day the levers table tells you which input to argue over.` : "Size the plant first: the What-if then starts from the sized bid."}</p>
             </div>
             <div className="story-hero-tools">
               {seed && <button type="button" className="rtc-reset" onClick={() => setState(seed)} data-testid="whatif-reseed"><RotateCcw size={13} /> Back to the sized bid</button>}
@@ -209,7 +213,7 @@ export default function WhatIfTab({ seed = null, seedKey = "", embedded = false,
           </div>
         </Section>
 
-        <Section index="2" title="Tender compliance" note={fx ? "SECI-FDRE-X: the bid range, storage, the month's peak energy (10% free, 1.5 × tariff beyond), bought power within 5%, the sale outside the buyer's hours" : "SECI RTC-TM-V: the bid range, storage, and the floors in every Peak and off-peak block"}>
+        <Section index="2" title="Tender compliance" note={fx ? (state.tender === "peak" ? "SECI Peak Solar" : "SECI-FDRE-X") + ": the bid range, storage, the month's peak energy (10% free, 1.5 × tariff beyond), bought power within 5%, the sale outside the buyer's hours" : "SECI RTC-TM-V: the bid range, storage, and the floors in every Peak and off-peak block"}>
           {fx && res.pricesPending && <p className="rtc-note" data-testid="whatif-prices-pending">The IEX prices are still loading: until they are in, the buyer&apos;s hours are the evening ones and nothing is bought.</p>}
           <table className="studio-cost whatif-checks" data-testid="whatif-checks">
             <thead><tr><th /><th>Condition</th><th>This plant</th></tr></thead>
@@ -272,7 +276,7 @@ export default function WhatIfTab({ seed = null, seedKey = "", embedded = false,
               <div className="rtc-grid rtc-grid-2">
                 <Field label="Solar" unit="MWac" value={state.solarMwac} onChange={(v) => set({ solarMwac: v })} step={10} min={0} hint={`${nf(state.solarMwac * state.dcAc, 0)} MWp at DC:AC ${nf(state.dcAc, 2)}`} />
                 <Field label="DC:AC ratio" unit="MWp/MWac" value={state.dcAc} onChange={(v) => set({ dcAc: v })} step={0.05} min={1} max={2.5} />
-                <Field label="Wind" unit="MW" value={state.windMw} onChange={(v) => set({ windMw: v })} step={10} min={0} />
+                {!noWind && <Field label="Wind" unit="MW" value={state.windMw} onChange={(v) => set({ windMw: v })} step={10} min={0} />}
                 <Field label="Battery power" unit="MW" value={state.bessMw} onChange={(v) => set({ bessMw: v })} step={10} min={0} />
                 <Field label="Battery duration" unit="hours" value={state.bessHours} onChange={(v) => set({ bessHours: v })} step={0.5} min={0} max={10} hint={`${nf(state.bessMw * state.bessHours, 0)} MWh`} />
               </div>
@@ -281,7 +285,7 @@ export default function WhatIfTab({ seed = null, seedKey = "", embedded = false,
               <div className="rtc-subhead">Resource and losses</div>
               <div className="rtc-grid rtc-grid-2">
                 <Field label="Solar CUF (AC)" pct value={state.solarCuf} onChange={(v) => set({ solarCuf: v })} step={0.1} min={5} max={45} />
-                <Field label="Wind CUF" pct value={state.windCuf} onChange={(v) => set({ windCuf: v })} step={0.1} min={10} max={60} />
+                {!noWind && <Field label="Wind CUF" pct value={state.windCuf} onChange={(v) => set({ windCuf: v })} step={0.1} min={10} max={60} />}
                 <Field label="Power transformer loss" pct value={state.trafoLossPct} onChange={(v) => set({ trafoLossPct: v })} step={0.05} min={0} max={5} />
                 <Field label="Line loss to the meter" pct value={state.lineLossPct} onChange={(v) => set({ lineLossPct: v })} step={0.05} min={0} max={5} />
                 <Field label="Battery round-trip efficiency" pct value={state.bess.rte} onChange={(v) => setIn("bess", { rte: v })} step={0.5} min={50} max={100} />
@@ -291,17 +295,17 @@ export default function WhatIfTab({ seed = null, seedKey = "", embedded = false,
             <div className="whatif-group">
               <div className="rtc-subhead">Costs
                 <button type="button" className="secondary" onClick={() => setStudio("solar")} data-testid="whatif-solar-studio"><LayoutGrid size={12} /> Solar studio</button>
-                <button type="button" className="secondary" onClick={() => setStudio("wind")} data-testid="whatif-wind-studio"><LayoutGrid size={12} /> Wind studio</button>
+                {!noWind && <button type="button" className="secondary" onClick={() => setStudio("wind")} data-testid="whatif-wind-studio"><LayoutGrid size={12} /> Wind studio</button>}
               </div>
               <div className="rtc-grid rtc-grid-2">
                 <Field label="Solar capex" unit="₹ cr/MWac" value={state.costs.solarCrPerMwac} onChange={(v) => setIn("costs", { solarCrPerMwac: v })} step={0.05} min={0} hint={`= ₹${nf(state.costs.solarCrPerMwac / state.dcAc, 3)} cr/MWp`} />
-                <Field label="Wind capex" unit="₹ cr/MW" value={state.costs.windCrPerMw} onChange={(v) => setIn("costs", { windCrPerMw: v })} step={0.05} min={0} />
+                {!noWind && <Field label="Wind capex" unit="₹ cr/MW" value={state.costs.windCrPerMw} onChange={(v) => setIn("costs", { windCrPerMw: v })} step={0.05} min={0} />}
                 <Field label="Battery energy" unit="₹ cr/MWh" value={state.costs.bessCrPerMwh} onChange={(v) => setIn("costs", { bessCrPerMwh: v })} step={0.05} min={0} />
                 <Field label="Battery power conversion" unit="₹ cr/MW" value={state.costs.bessPcsCrPerMw} onChange={(v) => setIn("costs", { bessPcsCrPerMw: v })} step={0.05} min={0} hint="0 when in the energy price" />
                 <Field label="Evacuation / pooling" unit="₹ cr" value={state.costs.evacuationCr} onChange={(v) => setIn("costs", { evacuationCr: v })} step={5} min={0} />
                 <Field label="Pre-operative and IDC" pct value={state.costs.preopPct} onChange={(v) => setIn("costs", { preopPct: v })} step={0.5} min={0} max={30} />
                 <Field label="Solar O&M" unit="₹ lakh/MWac/yr" value={state.om.solarLakhPerMwac} onChange={(v) => setIn("om", { solarLakhPerMwac: v })} step={0.1} min={0} />
-                <Field label="Wind O&M" unit="₹ lakh/MW/yr" value={state.om.windLakhPerMw} onChange={(v) => setIn("om", { windLakhPerMw: v })} step={0.1} min={0} />
+                {!noWind && <Field label="Wind O&M" unit="₹ lakh/MW/yr" value={state.om.windLakhPerMw} onChange={(v) => setIn("om", { windLakhPerMw: v })} step={0.1} min={0} />}
                 <Field label="Battery O&M" unit="₹ lakh/MWh/yr" value={state.om.bessLakhPerMwh} onChange={(v) => setIn("om", { bessLakhPerMwh: v })} step={0.1} min={0} />
                 <Field label="O&M escalation" pct value={state.fin.omEscalation} onChange={(v) => setIn("fin", { omEscalation: v })} step={0.25} min={0} max={15} />
               </div>

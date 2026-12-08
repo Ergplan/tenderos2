@@ -1853,6 +1853,19 @@ function taxYear(fin, pools, y, { income, seniorInterest, otherInterest, fees, s
   };
 }
 
+/**
+ * A capital grant paid in instalments (₹ cr by model year, 0 = at commissioning): fin.vgf =
+ * { totalCr, shares: [at COD, year 1, ...] }. The shares are scaled to sum to 1.
+ */
+export function vgfSchedule(fin) {
+  const g = fin?.vgf;
+  const total = g && g.totalCr > 0 ? g.totalCr : 0;
+  const shares = total > 0 && Array.isArray(g.shares) && g.shares.length ? g.shares.map((v) => Math.max(0, Number(v) || 0)) : [];
+  const sum = shares.reduce((a, b) => a + b, 0);
+  const at = sum > 0 ? shares.map((v) => (total * v) / sum) : [0];
+  return { total: sum > 0 ? total : 0, at };
+}
+
 function cashflows(ops, sizes, costs, fin, bess, dfrTarget, tariff) {
   const years = fin.years || 25; // the PPA years
   const extYears = Math.max(0, Math.round(fin.extension?.years || 0));
@@ -1861,10 +1874,14 @@ function cashflows(ops, sizes, costs, fin, bess, dfrTarget, tariff) {
   const mezz0 = Math.max(0, fin.mezz?.amountCr || 0);
   const quasi0 = Math.max(0, fin.quasi?.amountCr || 0);
   const debt0 = capex.debt0 ?? (capex.total - capex.fees) * fin.debtFraction;
-  const equity0 = capex.total - debt0 - mezz0 - quasi0;
+  // a capital grant (Viability Gap Funding for the battery): the share paid at commissioning
+  // replaces equity, the later shares are cash to equity, and the grant comes off the cost the
+  // book and tax depreciation run on (and off the battery's gross block)
+  const vgf = vgfSchedule(fin);
+  const equity0 = capex.total - debt0 - mezz0 - quasi0 - vgf.at[0];
   const aug = augmentationScheduleCr(sizes, costs, bess, years);
   const dt = debtTerms(fin, years);
-  const bookBase = capex.total * (1 - fin.salvagePct);
+  const bookBase = (capex.total - vgf.total) * (1 - fin.salvagePct);
   const bookLife = fin.bookLifeYears;
   const cod = fin.codDate || null;
   const nominalCod = cod || "2028-01-01"; // the lender's dated flows when no COD is given
@@ -1907,13 +1924,14 @@ function cashflows(ops, sizes, costs, fin, bess, dfrTarget, tariff) {
   const lifeOf = (k) => (lives ? Math.max(1, Math.round(lives[k === "pcs" ? "bess" : k] || bookLife)) : bookLife);
   const gross = Object.fromEntries(regKeys.map((k) => [k, capex.byComponent[k]]));
   gross.preop = capex.preop; gross.idc = capex.idc; gross.fees = capex.fees + capex.bridgeFee;
+  gross.bess -= vgf.total;
   const accDepBy = Object.fromEntries(Object.keys(gross).map((k) => [k, 0]));
   // the extension capex depreciated straight line over the extension; the repowering over the book life left
   const rpBookYears = rp ? Math.max(1, bookLife - rp.year + 1) : 0;
   let augBookDep = 0;
   let extAugDep = 0; // depreciation of the extension capex
-  let bookWdvBlock = capex.total;
-  let taxWdvBlock = capex.total;
+  let bookWdvBlock = capex.total - vgf.total;
+  let taxWdvBlock = capex.total - vgf.total;
   let pools = { lossPool: [], depPool: 0, intPool: [] };
   let debt = debt0;
   let balloonBase = debt0; // the balance the balloon share applies to: the debt, or the balance refinanced
@@ -1928,9 +1946,9 @@ function cashflows(ops, sizes, costs, fin, bess, dfrTarget, tariff) {
   let payback = null;
   const rows = [];
   const equityFlows = [-equity0];
-  const projectFlows = [-capex.total];
+  const projectFlows = [-(capex.total - vgf.at[0])];
   const preTaxEquityFlows = [-equity0];
-  const preTaxProjectFlows = [-capex.total];
+  const preTaxProjectFlows = [-(capex.total - vgf.at[0])];
   const holdcoFlows = [-(equity0 + quasi0)];
   const lenderYearly = [-debt0];
   const lenderFlows = [];
@@ -1943,13 +1961,14 @@ function cashflows(ops, sizes, costs, fin, bess, dfrTarget, tariff) {
     rows.length = 0;
     equityFlows.length = 1; projectFlows.length = 1; preTaxEquityFlows.length = 1; preTaxProjectFlows.length = 1; holdcoFlows.length = 1; lenderYearly.length = 1;
     lenderFlows.length = capex.construction ? capex.construction.rows.filter((r) => r.debt > 0).length : 1;
-    augBookDep = 0; extAugDep = 0; bookWdvBlock = capex.total; taxWdvBlock = capex.total;
+    augBookDep = 0; extAugDep = 0; bookWdvBlock = capex.total - vgf.total; taxWdvBlock = capex.total - vgf.total;
     pools = { lossPool: [], depPool: 0, intPool: [] };
     debt = debt0; balloonBase = debt0; mezzBal = mezz0; quasiBal = quasi0; quasiAccrued = 0; sweepAccrued = 0;
     prevWc = 0; prevMargin = 0; retained = 0; cumEquity = -equity0; payback = null;
     for (const k of Object.keys(accDepBy)) accDepBy[k] = 0;
     // the asset register starts again each pass (the reserve's interest runs the years more than once)
     for (const k of regKeys) gross[k] = capex.byComponent[k];
+    gross.bess -= vgf.total; // the grant off the battery's gross block, as at the start
     let cumAug = 0;
     for (let y = 1; y <= T; y += 1) {
       const inPpa = y <= years;
@@ -2221,6 +2240,9 @@ function cashflows(ops, sizes, costs, fin, bess, dfrTarget, tariff) {
       const totalDscr = debtService + mezzService > 1e-9 ? cfads / (debtService + mezzService) : null;
       let fcfe = cfads - debtService - refiFee - prepaymentFee - sweepCr - mezzService - quasiInterestPaid - quasiRepaid + topUpCr - dMargin - fundedCapex;
       let projectCf = ebitda - Math.max(0, (ebitda - taxDep) * fin.taxRate) - dWc - augCapex - extensionCapex - repowerCapex + otherIncome - guaranteeFees;
+      const vgfIn = vgf.at[y] || 0; // the grant's instalment this year: cash in, not income
+      fcfe += vgfIn;
+      projectCf += vgfIn;
       if (y === T) {
         fcfe += terminal - debt;
         projectCf += terminal;
@@ -2349,6 +2371,7 @@ function cashflows(ops, sizes, costs, fin, bess, dfrTarget, tariff) {
         cumEquity,
         projectCf,
         preTaxEquityCf: fcfe + tax,
+        vgfIn,
         preTaxProjectCf: projectCf + Math.max(0, (ebitda - taxDep) * fin.taxRate),
         shareCapital: equity0,
         retained,
@@ -2395,8 +2418,10 @@ function cashflows(ops, sizes, costs, fin, bess, dfrTarget, tariff) {
     // the balance sheet: the free cash is paid out, so the cash is the balancing figure between the
     // book and the cash timing (small; 0 when the two agree)
     row.retained = (y > 1 ? rows[y - 2].retained : 0) + row.pat - row.fcfe;
+    // the grant still to come is a receivable (it came off the gross block at commissioning)
+    row.vgfReceivable = Math.max(0, vgf.total - vgf.at.slice(0, y + 1).reduce((a, b) => a + b, 0));
     row.cash = (row.shareCapital + row.retained + row.closingDebt + row.mezzClosing + row.quasiClosing + row.quasiAccrued + row.sweepAccrued)
-      - (row.netBlock + row.wcBalance + row.dsraBalance + row.marginBalance);
+      - (row.netBlock + row.wcBalance + row.dsraBalance + row.marginBalance + row.vgfReceivable);
     equityFlows.push(row.fcfe);
     projectFlows.push(row.projectCf);
     preTaxEquityFlows.push(row.preTaxEquityCf);
@@ -2428,7 +2453,7 @@ function cashflows(ops, sizes, costs, fin, bess, dfrTarget, tariff) {
   const promoterFlows = holdcoFlows.map((v) => v * promoterShare);
   return {
     rows, equityFlows, projectFlows, preTaxEquityFlows, preTaxProjectFlows, holdcoFlows, promoterFlows, lenderFlows, lenderYearly,
-    capex, debt0, equity0, mezz0, quasi0, payback, debtTerms: dt, years: T, ppaYears: years,
+    capex, debt0, equity0, mezz0, quasi0, vgf, payback, debtTerms: dt, years: T, ppaYears: years,
     timeline: cod ? { codDate: cod, constructionStart: shiftDate(cod, -(capex.construction?.months || 0)) } : null,
   };
 }
@@ -2502,6 +2527,7 @@ export function runFinancialModel(ctx, sizes, { costs, fin, bess, dfrTarget, tar
     timeline: cf.timeline,
     mezz: cf.mezz0,
     quasi: cf.quasi0,
+    vgf: cf.vgf, // the capital grant: { total, at[] } in ₹ cr by model year
     minFscr: minOf("fscr"),
     minLlcr: minOf("llcr"),
     minPlcr: minOf("plcr"),

@@ -32,6 +32,7 @@ the web app and is the only published service (`docs/DEPLOY.md`).
 | Round the clock | `rtc` | RTC and FDRE sizing and finance with your own inputs |
 | BESS tender | `bess` | Standalone battery tenders: reads the tender, sizes the battery and computes the finance |
 | CfD bid | none | SECI CfD-I strike price, computed in the browser (`docs/CFD.md`) |
+| Peak Solar Bid | `rtc`, `bid` | SECI assured peak supply from solar with BESS (24,000 MWh a day): the FDRE-X Bid tab's steps on this tender, solar and the battery only, the battery's Viability Gap Funding as a capital grant in the financial model and workbook (`docs/PEAK.md`) |
 
 An administrator grants tabs per user. The web proxy (`web/app/api/[...path]/route.js`) forwards
 `/api/<family>/…` to the engine only when one of the user's tabs needs that family

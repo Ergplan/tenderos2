@@ -157,7 +157,7 @@ for (const f of FORMATS) {
   assert.ok(!letter.blocks.some((b) => b.choose), `${f.id}: no alternative left to choose`);
   const payload = letterPayload(letter);
   assert.ok(payload.blocks.length >= 1 && payload.blocks.every((b) => b.type === "table" || Array.isArray(b.runs)), `${f.id}: Word payload`);
-  assert.equal(letter.letterhead, /letter\s*head/i.test(f.paper), `${f.id}: letterhead as the format's paper says`);
+  assert.equal(letter.letterhead, /letter\s*head/i.test(f.paper) && !/connectivity applicant|auditor/i.test(f.paper), `${f.id}: the bidder's letterhead where the paper is the bidder's, none on another party's`);
   if (f.id === "7.1") {
     const paras = letter.blocks.filter((b) => b.type === "para");
     assert.ok(paras.some((b) => b.struck && /Format 7.8A/.test(b.text)), "7.1: the 7.8A alternative is struck out for a bidder with no common shareholder");

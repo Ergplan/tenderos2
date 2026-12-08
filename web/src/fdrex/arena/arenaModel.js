@@ -78,6 +78,9 @@ export const SCENARIO_FIELDS = [
   { key: "tenorYears", label: "Loan tenor", unit: "years", step: 1, fin: true },
 ];
 
+/** The fields that matter to this arena: no wind price or CUF where the tender permits no wind (arena.noWind). */
+export const scenarioFields = (arena) => (arena?.noWind ? SCENARIO_FIELDS.filter((f) => !f.key.startsWith("wind")) : SCENARIO_FIELDS);
+
 /** How far the agents may take the financing (when allowed): the lenders' outer terms. */
 export const DEFAULT_LIMITS = { debtFraction: 0.8, tenorYears: 20, interestRate: 0.08 };
 
@@ -93,6 +96,27 @@ export const BUILTIN_SITES = [
     solar: { source: "typical", name: "Typical Indian solar shape", cuf: 0.26 },
     wind: { source: "typical", name: "Typical Indian wind shape", cuf: 0.36 } },
 ];
+
+/**
+ * A tender without wind (SECI Peak Solar, arena.noWind): the built-in sites differ only in their
+ * solar, and they are named for it (Beed keeps its name; the other two by their solar CUF).
+ */
+export function builtinSites(noWind = false) {
+  return BUILTIN_SITES.map((s) => ({ ...s, ...(noWind && s.id !== "A" ? { name: `Typical solar, ${Math.round(s.solar.cuf * 100)}% CUF` } : {}), solar: { ...s.solar }, wind: { ...s.wind } }));
+}
+
+/** The words of the setup for a tender without wind: the questions' and scenarios' texts without the wind. */
+export function noWindWords(text) {
+  return String(text || "")
+    .replace("Beed (PVsyst solar, measured wind), Ghatnandur wind, and a typical shape at the CUF you enter", "Beed (PVsyst solar) and a typical solar shape at two CUFs you enter")
+    .replace("each site's solar and wind profile", "each site's solar profile")
+    .replace("solar, wind and storage", "solar and the battery")
+    .replace("solar and wind at CERC-norm prices", "solar at CERC-norm prices")
+    .replace("new-generation wind turbines (4 points more CUF at ₹7.0 cr/MW) and debt at 8.5%", "solar at ₹3.8 cr/MWac and debt at 8.5%");
+}
+
+/** The setup questions as this arena shows them. */
+export const questionsFor = (arena) => (arena?.noWind ? QUESTIONS.map((q) => ({ ...q, options: q.options.map((o) => ({ ...o, detail: noWindWords(o.detail) })) })) : QUESTIONS);
 
 export const DEFAULT_BANDS = { from: 5.75, step: 0.25, count: 5 };
 
@@ -151,7 +175,7 @@ export function arenaIssues(arena) {
   const sites = arena.sites.filter((s) => s.on !== false);
   if (!sites.length) out.push("Keep at least one site");
   for (const s of sites) {
-    for (const k of ["solar", "wind"]) {
+    for (const k of arena.noWind ? ["solar"] : ["solar", "wind"]) {
       const p = s[k];
       if (!(p?.cuf > 0.05 && p.cuf < 0.7)) out.push(`${s.name}: ${k} CUF between 5% and 70%`);
       if (p?.source === "library" && !p.id && !p.seedKey) out.push(`${s.name}: pick a ${k} profile`);
@@ -173,19 +197,21 @@ export function arenaIssues(arena) {
 export function riderState(bid, terms, site, scenario, hurdles, profiles = {}, fin = null) {
   const s = fillBenchmarks(bid, terms);
   const optimise = { mode: "optimise", mw: null };
+  // a tender that permits no wind (Peak Solar) races solar and storage only
+  const windOn = terms?.permitted?.wind !== false;
   const src = {
     ...s.src,
     solar: { ...s.src.solar, capacity: optimise, cuf: site.solar.cuf, capex: scenario.solar },
-    wind: { ...s.src.wind, capacity: optimise, cuf: Math.min(0.65, site.wind.cuf + (scenario.windCufUplift || 0)), capex: scenario.wind },
+    wind: windOn ? { ...s.src.wind, capacity: optimise, cuf: Math.min(0.65, site.wind.cuf + (scenario.windCufUplift || 0)), capex: scenario.wind } : { ...s.src.wind, capacity: { mode: "fixed", mw: 0 } },
     bess: { ...s.src.bess, capacity: optimise, capex: scenario.bess },
   };
   const upload = (p, values) => (values ? { id: p.id || p.seedKey, source: "library", name: p.name, values } : null);
   return {
     ...s,
-    sources: { ...s.sources, solar: true, wind: true, bess: true, hydro: false, biomass: false, thermal: false },
+    sources: { ...s.sources, solar: true, wind: windOn, bess: true, hydro: false, biomass: false, thermal: false },
     src,
     solarUpload: site.solar.source === "library" ? upload(site.solar, profiles.solar) : null,
-    windUpload: site.wind.source === "library" ? upload(site.wind, profiles.wind) : null,
+    windUpload: windOn && site.wind?.source === "library" ? upload(site.wind, profiles.wind) : null,
     solarMonthScale: new Array(12).fill(1),
     windMonthScale: new Array(12).fill(1),
     sites: { ...s.sites, split: false },
@@ -281,7 +307,7 @@ export function stretchOf(values, arena) {
   const cheaper = (k) => (best[k] < base[k] ? best[k] : base[k] * 0.85);
   const far = { bess: cheaper("bess"), solar: cheaper("solar"), wind: cheaper("wind"), windCufUplift: Math.max(best.windCufUplift, 0.04), debtFraction: Math.max(L.debtFraction, best.debtFraction), interestRate: Math.min(L.interestRate, best.interestRate), tenorYears: Math.max(L.tenorYears, best.tenorYears) };
   const parts = {};
-  for (const f of SCENARIO_FIELDS) {
+  for (const f of scenarioFields(arena)) {
     const span = far[f.key] - base[f.key];
     if (Math.abs(span) < 1e-9) { parts[f.key] = values[f.key] === base[f.key] ? 0 : (f.cost ? Math.sign(base[f.key] - values[f.key]) : Math.sign(values[f.key] - base[f.key])); continue; }
     parts[f.key] = (values[f.key] - base[f.key]) / span;
@@ -566,7 +592,7 @@ const finWord = (c) => (c.key === "debtFraction" ? `debt ${pct(c.to, 0)} (was ${
 /** One plan in words, from its numbers. */
 export function planWords(rider, plan, hurdles) {
   const s = plan.lp.sizes || {};
-  const plant = `${Math.round(s.solarMw || 0)} MW solar, ${Math.round(s.windMw || 0)} MW wind and ${Math.round(s.bessMwh || 0)} MWh of storage`;
+  const plant = `${Math.round(s.solarMw || 0)} MW solar${s.windMw > 0.5 ? `, ${Math.round(s.windMw)} MW wind` : ""} and ${Math.round(s.bessMwh || 0)} MWh of storage`;
   const how = plan.changed.length ? `with ${plan.changed.map(finWord).join(", ")}, re-sized by HiGHS on that financing` : `on the ${rider.scenario.name} scenario as it is`;
   const need = `It needs ${rs(plan.required)}/kWh for ${pct(hurdles.equityIrr, 0)} equity IRR with the lowest DSCR at ${hurdles.minDscr.toFixed(2)} or more${plan.binding === "dscr" ? " (the DSCR is what sets it)" : ""}`;
   const quote = `quoted at ${rs(plan.quote)} it earns ${pct(plan.at.equityIrr)} equity IRR, lowest DSCR ${Number(plan.at.minDscr).toFixed(2)}`;
