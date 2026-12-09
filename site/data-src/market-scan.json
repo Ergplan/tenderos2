@@ -1,5 +1,5 @@
 {
- "scannedAt": "2026-12-08T01:48:54",
+ "scannedAt": "2026-12-09T01:48:49",
  "sources": [
   "https://www.seci.co.in/tenders",
   "https://www.seci.co.in/tenders/results",
@@ -44,32 +44,7 @@
    "firstSeen": "2026-07-16",
    "status": "open",
    "lastAmendment": "2026-11-18",
-   "daysToBid": -7
-  },
-  {
-   "source": "SECI",
-   "id": "SECI000285",
-   "ref": "SECI/C&P/IPP/11/0009/26-27",
-   "title": "Request for Selection (RfS Document) of Solar Power Developers for Setting up of 11,159 kW Grid-Connected Rooftop Solar PV Projects under RESCO Mode through Tariff-Based Competitive Bidding (RTSPV-Tranche-XIV)",
-   "url": "https://www.seci.co.in/tender-details/Ympy",
-   "published": "2026-10-01",
-   "bidDeadline": "2026-12-01",
-   "bidOpen": "2026-12-04",
-   "category": "rooftop",
-   "categoryLabel": "Rooftop solar (RESCO)",
-   "capacity": {
-    "kw": 11159.0
-   },
-   "scheme": "RTSPV-Tranche-XIV",
-   "ipp": true,
-   "summary": "Rooftop solar (RESCO), 11,159 kW (RTSPV-Tranche-XIV); for developers: a power-supply or tariff bid. Bids are due 1 Dec 2026, 18:00, already closed. Pre-bid meeting 7 Oct 2026, 14:30. Bids open 4 Dec 2026, 10:00.",
-   "documents": 4,
-   "amendments": [],
-   "fingerprint": "31670c7f5dfa6b77",
-   "firstSeen": "2026-10-01",
-   "status": "open",
-   "lastAmendment": null,
-   "daysToBid": -7
+   "daysToBid": -8
   },
   {
    "source": "SECI",
@@ -103,7 +78,7 @@
    "firstSeen": "2026-10-07",
    "status": "amended",
    "lastAmendment": "2026-11-25",
-   "daysToBid": -4
+   "daysToBid": -5
   },
   {
    "source": "SECI",
@@ -151,7 +126,7 @@
    "firstSeen": "2026-04-19",
    "status": "open",
    "lastAmendment": "2026-11-05",
-   "daysToBid": -1
+   "daysToBid": -2
   },
   {
    "source": "SECI",
@@ -171,7 +146,7 @@
    },
    "scheme": "SECI-FDRE-X",
    "ipp": true,
-   "summary": "Assured peak supply (FDRE), 1,200 MW / 4,800 MWh (SECI-FDRE-X); for developers: a power-supply or tariff bid. Bids are due 8 Dec 2026, 18:00. Pre-bid meeting 14 Oct 2026, 11:00. Bids open 11 Dec 2026, 10:00.",
+   "summary": "Assured peak supply (FDRE), 1,200 MW / 4,800 MWh (SECI-FDRE-X); for developers: a power-supply or tariff bid. Bids are due 8 Dec 2026, 18:00, already closed. Pre-bid meeting 14 Oct 2026, 11:00. Bids open 11 Dec 2026, 10:00.",
    "documents": 6,
    "amendments": [
     {
@@ -183,7 +158,7 @@
    "firstSeen": "2026-10-07",
    "status": "open",
    "lastAmendment": "2026-10-29",
-   "daysToBid": 0
+   "daysToBid": -1
   },
   {
    "source": "SECI",
@@ -201,7 +176,7 @@
    },
    "scheme": "RTSPV T-XIII",
    "ipp": true,
-   "summary": "Rooftop solar (RESCO), 4,083.75 kW (RTSPV T-XIII); for developers: a power-supply or tariff bid. Bids are due 8 Dec 2026, 18:00. Pre-bid meeting 30 Sep 2026, 14:30. Bids open 11 Dec 2026, 10:00.",
+   "summary": "Rooftop solar (RESCO), 4,083.75 kW (RTSPV T-XIII); for developers: a power-supply or tariff bid. Bids are due 8 Dec 2026, 18:00, already closed. Pre-bid meeting 30 Sep 2026, 14:30. Bids open 11 Dec 2026, 10:00.",
    "documents": 6,
    "amendments": [
     {
@@ -213,7 +188,7 @@
    "firstSeen": "2026-09-18",
    "status": "amended",
    "lastAmendment": "2026-12-03",
-   "daysToBid": 0
+   "daysToBid": -1
   },
   {
    "source": "SECI",
@@ -231,7 +206,7 @@
    },
    "scheme": "RTSPV T-XV",
    "ipp": true,
-   "summary": "Rooftop solar (RESCO), 3,680 kW (RTSPV T-XV); for developers: a power-supply or tariff bid. Bids are due 8 Dec 2026, 18:00. Pre-bid meeting 9 Nov 2026, 14:30. Bids open 11 Dec 2026, 10:00.",
+   "summary": "Rooftop solar (RESCO), 3,680 kW (RTSPV T-XV); for developers: a power-supply or tariff bid. Bids are due 8 Dec 2026, 18:00, already closed. Pre-bid meeting 9 Nov 2026, 14:30. Bids open 11 Dec 2026, 10:00.",
    "documents": 4,
    "amendments": [
     {
@@ -243,7 +218,7 @@
    "firstSeen": "2026-10-07",
    "status": "amended",
    "lastAmendment": "2026-12-01",
-   "daysToBid": 0
+   "daysToBid": -1
   },
   {
    "source": "SECI",
@@ -286,7 +261,7 @@
    "firstSeen": "2026-10-01",
    "status": "amended",
    "lastAmendment": "2026-12-04",
-   "daysToBid": 3
+   "daysToBid": 2
   },
   {
    "source": "SECI",
@@ -321,7 +296,7 @@
    "firstSeen": "2026-10-28",
    "status": "amended",
    "lastAmendment": "2026-12-02",
-   "daysToBid": 3
+   "daysToBid": 2
   },
   {
    "source": "SECI",
@@ -344,7 +319,7 @@
    "firstSeen": "2026-10-28",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 6
+   "daysToBid": 5
   },
   {
    "source": "SECI",
@@ -376,7 +351,7 @@
    "firstSeen": "2026-09-24",
    "status": "open",
    "lastAmendment": "2026-10-28",
-   "daysToBid": 6
+   "daysToBid": 5
   },
   {
    "source": "NHPC",
@@ -401,7 +376,37 @@
    "firstSeen": "2026-11-04",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 7
+   "daysToBid": 6
+  },
+  {
+   "source": "SECI",
+   "id": "SECI000285",
+   "ref": "SECI/C&P/IPP/11/0009/26-27",
+   "title": "Request for Selection (RfS Document) of Solar Power Developers for Setting up of 11,159 kW Grid-Connected Rooftop Solar PV Projects under RESCO Mode through Tariff-Based Competitive Bidding (RTSPV-Tranche-XIV)",
+   "url": "https://www.seci.co.in/tender-details/Ympy",
+   "published": "2026-10-01",
+   "bidDeadline": "2026-12-15",
+   "bidOpen": "2026-12-18",
+   "category": "rooftop",
+   "categoryLabel": "Rooftop solar (RESCO)",
+   "capacity": {
+    "kw": 11159.0
+   },
+   "scheme": "RTSPV-Tranche-XIV",
+   "ipp": true,
+   "summary": "Rooftop solar (RESCO), 11,159 kW (RTSPV-Tranche-XIV); for developers: a power-supply or tariff bid. Bids are due 15 Dec 2026, 18:00. Pre-bid meeting 7 Oct 2026, 14:30. Bids open 18 Dec 2026, 10:00.",
+   "documents": 5,
+   "amendments": [
+    {
+     "name": "Clarifications Amendments final",
+     "date": "2026-12-08"
+    }
+   ],
+   "fingerprint": "c4ea948d3f869d85",
+   "firstSeen": "2026-10-01",
+   "status": "amended",
+   "lastAmendment": "2026-12-08",
+   "daysToBid": 6
   },
   {
    "source": "SECI",
@@ -426,7 +431,7 @@
    "firstSeen": "2026-09-30",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 10
+   "daysToBid": 9
   },
   {
    "source": "SECI",
@@ -449,7 +454,7 @@
    "firstSeen": "2026-11-21",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 10
+   "daysToBid": 9
   },
   {
    "source": "SECI",
@@ -483,7 +488,7 @@
    "firstSeen": "2026-09-03",
    "status": "open",
    "lastAmendment": "2026-10-13",
-   "daysToBid": 23
+   "daysToBid": 22
   },
   {
    "source": "SECI",
@@ -506,7 +511,7 @@
    "firstSeen": "2026-09-28",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 23
+   "daysToBid": 22
   },
   {
    "source": "SECI",
@@ -529,7 +534,7 @@
    "firstSeen": "2026-11-18",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 23
+   "daysToBid": 22
   },
   {
    "source": "SECI",
@@ -550,11 +555,57 @@
    "summary": "Assured peak supply (FDRE), 24,000 MWh; for developers: a power-supply or tariff bid. Bids are due 7 Jan 2027, 18:00. Pre-bid meeting 16 Dec 2026, 14:30. Bids open 12 Jan 2027, 10:00.",
    "documents": 5,
    "amendments": [],
-   "fingerprint": "07a70752257d5b95",
+   "fingerprint": "8745abf49dae611a",
    "firstSeen": "2026-12-08",
    "status": "new",
    "lastAmendment": null,
-   "daysToBid": 30
+   "daysToBid": 29
+  },
+  {
+   "source": "SECI",
+   "id": "SECI000302",
+   "ref": "GEM/2026/B/8367895",
+   "title": "Notice Inviting Tender (NIT) Document for Renewal of 2 Nos of AutoCAD® and Procurement of 3 Nos of AutoCAD® LT 2027 Software Subscription Licenses",
+   "url": "https://www.seci.co.in/tender-details/Y2J1",
+   "published": "2026-12-08",
+   "bidDeadline": "2027-01-07",
+   "bidOpen": "2027-01-08",
+   "category": "other",
+   "categoryLabel": "Other",
+   "capacity": {},
+   "scheme": null,
+   "ipp": false,
+   "summary": "Other; not a power-supply bid. Bids are due 7 Jan 2027, 18:00. Pre-bid meeting 1 Jan 1970, 05:30. Bids open 8 Jan 2027, 18:00.",
+   "documents": 3,
+   "amendments": [],
+   "fingerprint": "4434990c11060dcc",
+   "firstSeen": "2026-12-09",
+   "status": "new",
+   "lastAmendment": null,
+   "daysToBid": 29
+  },
+  {
+   "source": "SECI",
+   "id": "SECI000303",
+   "ref": "GEM/2026/B/8368500",
+   "title": "Notice Inviting Tender (NIT) Document for The supply & installation of 55 Desktop Computers with 3-year comprehensive on-site warranty at SECI, New Delhi Office",
+   "url": "https://www.seci.co.in/tender-details/Y2J0",
+   "published": "2026-12-08",
+   "bidDeadline": "2027-01-07",
+   "bidOpen": "2027-01-08",
+   "category": "admin",
+   "categoryLabel": "Office, administration and other",
+   "capacity": {},
+   "scheme": null,
+   "ipp": false,
+   "summary": "Office, administration and other; not a power-supply bid. Bids are due 7 Jan 2027, 18:00. Pre-bid meeting 1 Jan 1970, 05:30. Bids open 8 Jan 2027, 18:00.",
+   "documents": 3,
+   "amendments": [],
+   "fingerprint": "5e682a4c89b9a713",
+   "firstSeen": "2026-12-09",
+   "status": "new",
+   "lastAmendment": null,
+   "daysToBid": 29
   },
   {
    "source": "SECI",
@@ -577,7 +628,7 @@
    "firstSeen": "2026-12-08",
    "status": "new",
    "lastAmendment": null,
-   "daysToBid": 41
+   "daysToBid": 40
   }
  ],
  "results": [
@@ -1123,6 +1174,42 @@
  ],
  "events": [
   {
+   "date": "2026-12-09",
+   "source": "SECI",
+   "id": "SECI000302",
+   "tender": "Notice Inviting Tender (NIT) Document for Renewal of 2 Nos of AutoCAD®…",
+   "kind": "new tender",
+   "detail": "Other; not a power-supply bid.",
+   "url": "https://www.seci.co.in/tender-details/Y2J1"
+  },
+  {
+   "date": "2026-12-09",
+   "source": "SECI",
+   "id": "SECI000303",
+   "tender": "Notice Inviting Tender (NIT) Document for The supply & installation of…",
+   "kind": "new tender",
+   "detail": "Office, administration and other; not a power-supply bid.",
+   "url": "https://www.seci.co.in/tender-details/Y2J0"
+  },
+  {
+   "date": "2026-12-09",
+   "source": "SECI",
+   "id": "SECI000285",
+   "tender": "RTSPV-Tranche-XIV",
+   "kind": "deadline moved",
+   "detail": "2026-12-01 → 2026-12-15",
+   "url": "https://www.seci.co.in/tender-details/Ympy"
+  },
+  {
+   "date": "2026-12-08",
+   "source": "SECI",
+   "id": "SECI000285",
+   "tender": "RTSPV-Tranche-XIV",
+   "kind": "amendment",
+   "detail": "Clarifications Amendments final",
+   "url": "https://www.seci.co.in/tender-details/Ympy"
+  },
+  {
    "date": "2026-12-08",
    "source": "SECI",
    "id": "SECI000300",
@@ -1475,9 +1562,9 @@
   }
  ],
  "counts": {
-  "tenders": 19,
+  "tenders": 21,
   "ipp": 14,
-  "seci": 18,
+  "seci": 20,
   "nhpc": 1,
   "newToday": 3
  }
