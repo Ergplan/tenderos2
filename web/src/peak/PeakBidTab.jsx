@@ -349,8 +349,8 @@ export default function PeakBidTab({ initialScenario = null }) {
         {step.id === "sources" && <SourcesStep {...props} startSizing={startWithTheatre} hourly={sizing.hourly} withFinance={false} />}
         {step.id === "financeInputs" && <FinanceInputsStep {...props} startSizing={startWithTheatre} />}
         {step.id === "size" && <SizeStep {...props} run={sizing.run} startSizing={startWithTheatre} stopSizing={sizing.stopSizing} hourly={sizing.hourly} startDispatch15={sizing.startDispatch15}
-          workbook={{ label: `Download ${TENDER.termYears}-year dispatch workbook (Excel)` }} />}
-        {step.id === "finance" && <FinanceStep {...props} traceRequest={traceAsk} quoteTariff={state.forms?.tariff ?? null} onQuoteTariff={(v) => setState((s) => ({ ...s, forms: { ...s.forms, tariff: v } }))} />}
+          keepDispatch15={sizing.keepDispatch15} workbook={{ label: `Download ${TENDER.termYears}-year dispatch workbook (Excel)` }} />}
+        {step.id === "finance" && <FinanceStep {...props} dispatch15Finance traceRequest={traceAsk} quoteTariff={state.forms?.tariff ?? null} onQuoteTariff={(v) => setState((s) => ({ ...s, forms: { ...s.forms, tariff: v } }))} />}
         {step.id === "finance" && <MarketCheck tariff={formsModel?.tariff ?? null} state={state} setState={setState} goto={goto} />}
         {step.id === "whatif" && (whatIfSeed
           ? <WhatIfTab embedded seed={whatIfSeed} seedKey={state.lp ? `${JSON.stringify(state.lp.sizes)}|${state.lp.tariff}|${JSON.stringify(state.fdrex)}` : ""} onBack={() => goto("finance")} />

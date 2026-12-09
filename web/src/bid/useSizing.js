@@ -3,7 +3,7 @@
 // and the hourly dispatch survive switching dashboard tabs through the caller's `session` object.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { trackEvent } from "../activity";
-import { dispatch15Request, hourlyAtMeter, loadMarketPrices, loadMarketPrices15, lpPayload, missingInputs, plantMw, resourceProfiles, runSizing, sizingSeedOf, keepDispatch, withPrices15 } from "./model";
+import { d15YearsOf, dispatch15Request, hourlyAtMeter, loadMarketPrices, loadMarketPrices15, lpPayload, missingInputs, plantMw, resourceProfiles, runSizing, sizingSeedOf, keepDispatch, withPrices15 } from "./model";
 import { getJson } from "./readTender";
 
 /**
@@ -80,6 +80,16 @@ export default function useSizing({ state, setState, terms, prices, session, mod
     setState((s) => (s.lp ? { ...s, lp: { ...s.lp, d15: { jobId, started: Date.now() } } } : s));
   }, [state, terms, marketPrices, setState, module]);
 
+  /**
+   * A finished 15-minute dispatch kept on the bid (state.lp.d15.years), so the financial model can
+   * take every year's energy from it (model.js opsFromLp). Only the run the bid points at is kept.
+   */
+  const keepDispatch15 = useCallback((jobId, years) => {
+    const kept = d15YearsOf(years);
+    if (!kept.length) return;
+    setState((s) => (s.lp?.d15?.jobId === jobId && !s.lp.d15.years ? { ...s, lp: { ...s.lp, d15: { ...s.lp.d15, years: kept, finished: Date.now() } } } : s));
+  }, [setState]);
+
   const stopSizing = useCallback(() => { abortRef.current?.abort(); }, []);
 
   const clear = useCallback(() => {
@@ -88,5 +98,5 @@ export default function useSizing({ state, setState, terms, prices, session, mod
     setRun(null);
   }, []);
 
-  return { hourly, setHourly, run, startSizing, stopSizing, startDispatch15, clear };
+  return { hourly, setHourly, run, startSizing, stopSizing, startDispatch15, keepDispatch15, clear };
 }

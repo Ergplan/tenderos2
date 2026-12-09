@@ -4,7 +4,7 @@ import * as E from "../rtc/engine";
 import { LiveChart } from "../rtc/charts";
 import { DATA_COLORS } from "../chartTheme";
 import { Section, Stat, nf, pf } from "../rtc/ui";
-import { SIZE_KEY, SOURCES, anyMask, energyMix, marketLabel, peakMask, plantMw, sizesAtMax } from "./model";
+import { SIZE_KEY, SOURCES, anyMask, energyMix, hasD15, marketLabel, peakMask, plantMw, sizesAtMax, usesD15 } from "./model";
 import { SOURCE_COLORS } from "./SourcesStep";
 import Checklist, { BidderInputs } from "./Checklist";
 import Dispatch15 from "./Dispatch15";
@@ -172,7 +172,7 @@ function SplitSites({ lp }) {
   );
 }
 
-export default function SizeStep({ state, terms, run, startSizing, stopSizing, startDispatch15, hourly, goto, prices, missing, dispatch15 = true, workbook = null }) {
+export default function SizeStep({ state, terms, run, startSizing, stopSizing, startDispatch15, hourly, goto, prices, missing, dispatch15 = true, workbook = null, keepDispatch15 = null }) {
   const lp = state.lp;
   const mix = useMemo(() => energyMix(hourly), [hourly]);
   const running = Boolean(run?.active);
@@ -258,7 +258,12 @@ export default function SizeStep({ state, terms, run, startSizing, stopSizing, s
           </Section>
         </>
       )}
-      {lp && !lp.sites?.split && dispatch15 && <Dispatch15 lp={lp} start={startDispatch15} workbook={workbook} />}
+      {lp && !lp.sites?.split && dispatch15 && <Dispatch15 lp={lp} start={startDispatch15} workbook={workbook} onDone={keepDispatch15} />}
+      {lp && keepDispatch15 && hasD15(lp) && (
+        <p className="rtc-note bid-hint" data-testid="bid-d15-kept">
+          The financial model {usesD15(lp) ? "takes" : "can take"} every year's supply, sale, bought power and shortfall from this 15-minute dispatch (Financial model step).
+        </p>
+      )}
       {lp?.sites?.split && <p className="rtc-note bid-hint" data-testid="bid-d15-split">The 15-minute dispatch models one battery site; it is not available yet for separate solar and wind sites. The hourly sizing above models both sites.</p>}
       {!lp && !running && <p className="rtc-note bid-hint">Size the plant to see the least-tariff design, the tender conditions it meets and the dispatch.</p>}
     </>

@@ -23,7 +23,7 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import * as E from "../web/src/rtc/engine.js";
-import { defaultBidState, modelInputs, opsFromLp } from "../web/src/bid/model.js";
+import { d15YearsOf, defaultBidState, modelInputs, opsFromLp, usesD15 } from "../web/src/bid/model.js";
 import { liveModelRequest } from "../web/src/bid/liveModelRequest.js";
 import { FORMULA_SHEETS, INPUTS_SHEET, LIVE_SHEET, addLiveModel, liveModelInput } from "../web/lib/liveModel.js";
 import { buildModelWorkbook } from "../web/lib/modelWorkbook.js";
@@ -252,6 +252,30 @@ const CASES = [
     ...V3,
     fin: { vgf: { totalCr: 192, shares: [0.3, 0.18, 0.18, 0.18, 0.16] }, taxDepreciation: "wdv", bookDepreciation: "wdv" },
   })],
+  // the Peak Solar bid on its 15-minute dispatch: the years' supply, market sale, bought power and
+  // penalised shortfall are the dispatch's (state.lp.d15.years), not the hourly sizing's, with the VGF
+  ["15-minute dispatch in the model: each year's supply, sale at market prices, bought power and penalised shortfall from it, with the VGF", (() => {
+    const hourly = yearsOf(25, () => ({ demandMwh: 219000, deliveredMwh: 213000, exportMwh: 70, exportRevenueCr: 0.05, purchaseMwh: 10950, purchaseCostCr: 1.64, blockShortfallMwh: 0 }));
+    const d15 = d15YearsOf(yearsOf(25, (y) => ({
+      demandMu: 219, deliveredMu: 205 - 0.2 * y, soldMu: 24 - 0.1 * y, toBuyerMu: 0, soldRevenueCr: (24 - 0.1 * y) * 0.262, boughtMu: 10.9, boughtCostCr: 3.1 + 0.02 * y,
+      penalisedMu: y > 20 ? 0.6 : 0, allMet: y <= 20, solarMu: 266, curtailedMu: 1.2, chargedMu: 250, dischargedMu: 205,
+      rules: [{ id: "peak", basis: "monthly", target: 1, tolerance: 0.1, achieved: y > 20 ? 0.88 : 0.93, penaltyMultiple: 1.5, penalisedMu: y > 20 ? 0.6 : 0 }],
+    })));
+    const c = bid({
+      sources: { solar: true, bess: true }, sizes: { solarMw: 106.5, windMw: 0, bessMw: 182.3, bessMwh: 729.2 }, lifetime: hourly,
+      market: { sell: true, source: "GDAM", escalation: 0, flatPrice: 0 }, costs: { evacuationCr: 0 },
+      fin: { vgf: { totalCr: 87.5, shares: [0.3, 0.18, 0.18, 0.18, 0.16] }, blockPenaltyMultiple: 1.5 }, lpExtra: { d15: { jobId: "check", years: d15 } },
+    });
+    assert.ok(usesD15(c.lp) && c.ops.every((o, i) => Math.abs(o.deliveredMWh - d15[i].deliveredMu * 1000) < 1e-9 && Math.abs(o.excessMWh - d15[i].soldMu * 1000) < 1e-9
+      && Math.abs(o.surplusRevenueCr - d15[i].soldRevenueCr) < 1e-12 && Math.abs(o.chargingCostCr - d15[i].boughtCostCr) < 1e-12 && Math.abs(o.blockShortfallMWh - d15[i].penalisedMu * 1000) < 1e-9), "the model's years are the 15-minute dispatch's");
+    // switched off, the model is back on the hourly sizing, and the tariff differs
+    const off = opsFromLp({ ...c.lp, d15: { ...c.lp.d15, use: false } }, c.m.fin, c.m.bess);
+    assert.ok(off.every((o) => o.deliveredMWh === 213000 && o.excessMWh === 70 && o.chargingCostCr === 1.64), "switched off: the hourly sizing");
+    const hourlyTariff = E.runFinancialModel(null, c.lp.sizes, { costs: c.m.costs, fin: c.m.fin, bess: c.m.bess, dfrTarget: c.dfrTarget, tariffLocked: false, ops: off, solveBy: "npv" }).tariff;
+    assert.ok(Math.abs(hourlyTariff - c.finance.tariff) > 0.01, `the basis moves the tariff: ₹${c.finance.tariff.toFixed(3)} on 15 minutes, ₹${hourlyTariff.toFixed(3)} hourly`);
+    c.req = liveModelRequest({ state: c.s, lp: c.lp, finance: c.finance, costs: c.m.costs, fin: c.m.fin, bess: c.m.bess, ops: c.ops, dfrTarget: c.dfrTarget, labels: { energySection: "Energy (the 15-minute dispatch of every year, summed by year)" } });
+    return c;
+  })()],
   // the top-up at the refinancing: 5% of the balance refinanced after year 2, with a fee and a prepayment penalty
   ["refinancing after year 2 with a 5% top-up of the balance, a 0.5% fee and a 1% prepayment penalty", bid({
     ...V3,

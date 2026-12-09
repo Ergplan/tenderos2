@@ -10,7 +10,7 @@
 import { readValue } from "../seci/agent.js";
 import { financeOf } from "../seci/voice.js";
 import { PEAK_BENCHMARKS, LATEST, MARKET_CASE, NOT_VERIFIED, RESULTS, againstMarket, applyMarketCase } from "./marketCase.js";
-import { BENCHMARKS, FINANCE_FIELDS, SOURCE_FIELDS, fillBenchmarks, missingInputs, modelInputs, opsFromLp, dsmFor } from "../bid/model.js";
+import { BENCHMARKS, FINANCE_FIELDS, SOURCE_FIELDS, fillBenchmarks, hasD15, missingInputs, modelInputs, opsFromLp, dsmFor, usesD15 } from "../bid/model.js";
 import { liveModelRequest } from "../bid/liveModelRequest.js";
 import { quotedReturns } from "../bid/quote.js";
 import { explainGeneration } from "../model/explainGeneration.js";
@@ -429,6 +429,8 @@ export function createToolRunner(ctx) {
         seciChargesInCostCr: r(seciChargesCr(s.lp.sizes, s.bid.baseMw), 2), interimChargingInCostCr: r(interimCostCr(s.fdrex, s.bid.baseMw, Number(s.src?.bess?.rte) || 0.87), 1),
         vgfCr: r(f.vgf?.total || 0, 1), vgfPaidCr: (f.vgf?.at || []).slice(0, 5).map((x) => r(x, 1)), powerBoughtOverTermCr: r(sum("charging"), 0), psmDiscountOverTermCr: r(sum("pxFees"), 1),
         penaltiesOverTermCr: r(f.totals?.penalty ?? sum("blockPenalty"), 1), year1SuppliedMu: r(f.rows[0].deliveredMu, 1), year1SaleRevenueCr: r(f.rows[0].surplusRevenue, 1),
+        // where the years' energy is from: the 15-minute dispatch once it has been run (Size step), else the hourly sizing
+        energyBasis: usesD15(s.lp) ? "the 15-minute dispatch of every year" : hasD15(s.lp) ? "the hourly sizing (the 15-minute dispatch has been run and is switched off on the Financial model step)" : "the hourly sizing (run the 15-minute dispatch on the Size step and the model takes its energy from it)",
       };
     },
     check_tariff: ({ tariff, record = false }) => {

@@ -37,8 +37,8 @@ step flags it as a query for SECI.
 | 03 Bid inputs | The contracted MW (50 to 3,000); the buyer's 4 hours; the shortfall plan; bought power; solar-hour connectivity; the PSM; 3.5 the dates and the solar plan (with the battery, or at month 18 with the interim charging price and its cost); 3.6 the VGF (claim, Annexure L points, commissioning date, months late, the rate, the total and the instalments); 3.7 money at stake | `BidInputs.jsx`, `bidTerms.js`, `rules.js` (`vgfFor`) |
 | 04 Design | Solar and the battery, each sized by the optimizer or fixed; wind, hydro, biomass and thermal shown as not allowed by the tender | `../bid/SourcesStep.jsx` |
 | 05 Finance inputs | As FDRE-X | `../bid/FinanceInputsStep.jsx` |
-| 06 Size | HiGHS on the Peak terms; the theatre draws a solar × battery tariff surface (`surface.js`) | `../bid/SizeStep.jsx` |
-| 07 Financial model | The tariff for the target equity IRR with the VGF as a capital grant (a "Viability Gap Funding" figure beside equity); against the market (`MarketCheck.jsx`, the earlier 4-hour assured-peak auctions, with their differences noted) | `../bid/FinanceStep.jsx`, `MarketCheck.jsx`, `marketCase.js` |
+| 06 Size | HiGHS on the Peak terms; the theatre draws a solar × battery tariff surface (`surface.js`); 4.5 the 15-minute dispatch of every PPA year, kept on the bid when it finishes | `../bid/SizeStep.jsx`, `../bid/Dispatch15.jsx` |
+| 07 Financial model | The tariff for the target equity IRR with the VGF as a capital grant (a "Viability Gap Funding" figure beside equity), on the 15-minute dispatch once it has been run; against the market (`MarketCheck.jsx`, the earlier 4-hour assured-peak auctions, with their differences noted) | `../bid/FinanceStep.jsx`, `MarketCheck.jsx`, `marketCase.js` |
 | 08 What-if | The instant What-if on `tender: "peak"` (no wind) | `../whatif/model.js` |
 | 09 Arena | The FDRE-X Arena with `wind: false`: wind columns and scenarios hidden, riders size solar and the battery; its own saved race (`tenderos.peak.arena.v1`) | `../fdrex/arena/` |
 | 10 Bid forms | Section 7's formats, Annexures A, C, H and K, and Annexure M's three VGF formats (M1 and M2 when the VGF is claimed, M3 when it is not), filled from the bid | `BidForms.jsx`, `forms.js`, `formats.js`, `formatsData.js`, `letters/` |
@@ -62,6 +62,33 @@ the shared Arena and What-if read) with `tenderKind: "peak"`.
 `runFinancialModel` returns `vgf: { total, at[] }`. With the solar at month 18, the six months'
 charging power (`interimCostCr`: 4 MWh/MW a day through the battery's round trip at the entered
 price) is capitalised with SECI's charges.
+
+## The 15-minute dispatch in the financial model
+
+The sizing works hour by hour, on a few modelled years with the years between interpolated. The
+Size step's 15-minute dispatch (`engine/sizing/dispatch15.py`, an engine job of about a minute for
+25 years) takes the sized plant through every PPA year in 96 blocks a day on the same rules, with
+sales and purchases at the exchange's 15-minute prices.
+
+In this tab the finished run is kept on the bid (`state.lp.d15.years`, `useSizing.keepDispatch15`,
+`model.js d15YearsOf`): each year's contracted and supplied energy, the market sale and its revenue
+(`soldRevenueCr`), the power bought and its cost, the energy penalised beyond the monthly 10%, and
+the worst month. `opsFromLp` then gives the financial model those years in place of the hourly
+sizing's (`hasD15`, `usesD15`), so the bid tariff, the workbook, the agent's `get_financials` and
+the bid forms' tariff are on the 15-minute dispatch.
+
+* The Financial model step shows **Energy in the model**: the 15-minute dispatch or the hourly
+  sizing, a switch between them (`lp.d15.use`), and the tariff on the other basis. Before a run it
+  points to the Size step.
+* A new sizing or a new 15-minute run drops the kept years; a run that is unfinished, short of the
+  PPA years or without the sale's revenue is not used.
+* The workbook says so on its cover, heads the Live model's energy "the 15-minute dispatch of
+  every year", and adds the sheet **15-minute dispatch**: every year beside the hourly sizing.
+
+On the 150 MW bid of 9 December 2026 (solar ₹3.70 cr/MWac at 29% CUF, battery ₹0.78 cr/MWh, 70%
+debt at 8.75%, 16% equity IRR): ₹7.573/kWh on the 15-minute dispatch against ₹7.613 on the hourly
+sizing (the interpolated years overstate the late shortfall); with sales in the solar hours and
+256 MWac of solar, ₹6.344 against ₹6.286 (the 15-minute prices pay about 1% less for the sale).
 
 ## A benchmark bid (8 December 2026)
 
@@ -98,8 +125,11 @@ forms' Word and PDF), and `/api/seci/live` with `tab: "peak"` for the voice agen
   the VGF (the grant lowers the tariff, is paid in full, 30% at commissioning, off the gross block
   in every year; the workbook carries it); the dates, the money at stake, the forms' view, a saved
   bid; the tariff surface; the What-if; the voice agent's tools.
-* `tools/check_live_model.mjs`: two VGF cases (SLM and WDV) where the workbook's every value
-  equals the app's.
+* `tools/check_live_model.mjs`: two VGF cases (SLM and WDV) and a case on the 15-minute dispatch
+  (with the VGF and a market-priced sale) where the workbook's every value equals the app's.
+* `tools/check_peak_bid.mjs` 4b and `tests/engine/test_fdrex_dispatch15.py`: the kept run's years
+  in the model, the fall-backs, the switch, the agent's basis; the sale revenue of the 15-minute
+  blocks.
 * `tools/check_peak_forms.mjs`: the 26 formats and letters (M1 and M2 with the VGF claimed, M3
   without), the EMD, PBG and Success Charges in them, and 513 stretches of the letters' wording
   found on the RfS pages.

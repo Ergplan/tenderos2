@@ -1252,7 +1252,7 @@ export function addLiveModel(wb, m, { dispatchRows = true, sensitivity = true, b
   };
 
   // ---- energy from the optimiser: the dispatch's figures (green), then the model's energy after the operating factors
-  S.section(blocks ? "Energy (the 15-minute dispatch of every day, summed by year)" : sim ? "Energy (the hourly simulation of each year, summed)" : "Energy (the optimiser's hourly dispatch, summed by year)");
+  S.section(blocks ? "Energy (the 15-minute dispatch of every day, summed by year)" : m.labels?.energySection ? m.labels.energySection : sim ? "Energy (the hourly simulation of each year, summed)" : "Energy (the optimiser's hourly dispatch, summed by year)");
   // a year's energy from the 15-minute backup sheets (the years of the term; null beyond them)
   const backed = (key, y) => (blocks && key ? blocks.ref(key, y) : null);
   const op = (y) => m.ops[y - 1];
@@ -3190,7 +3190,7 @@ function dispatchInput(d, years) {
  * Returns null when there is no year to model.
  */
 /** The rows a request may name for its tender (m.labels). */
-const LABEL_KEYS = ["boughtGroup", "charging", "chargingNote", "chargingCost", "pxFees", "pxFeesNote", "pxFeeCost", "blockShort", "blockShortNote", "blockMult", "blockMultNote", "blockPen", "blockPenNote"];
+const LABEL_KEYS = ["energySection", "boughtGroup", "charging", "chargingNote", "chargingCost", "pxFees", "pxFeesNote", "pxFeeCost", "blockShort", "blockShortNote", "blockMult", "blockMultNote", "blockPen", "blockPenNote"];
 
 export function liveModelInput(raw) {
   if (!raw || typeof raw !== "object" || !Array.isArray(raw.ops) || !raw.ops.length) return null;

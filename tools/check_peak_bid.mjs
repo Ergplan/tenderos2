@@ -11,7 +11,7 @@ import * as E from "../web/src/rtc/engine.js";
 import { DEFAULT_SETTINGS, TENDER, interimCostCr, keyDates, moneyAtStake, nonSolarMask, peakTerms, seciChargesCr, vgfOf } from "../web/src/peak/bidTerms.js";
 import { vgfFor } from "../web/src/peak/rules.js";
 import { STEP_IDS, defaultPeakBidState, formsView, fromSaved } from "../web/src/peak/bidState.js";
-import { dsmFor, fillBenchmarks, lpPayload, missingInputs, modelInputs, opsFromLp, resourceProfiles } from "../web/src/bid/model.js";
+import { d15YearsOf, dsmFor, fillBenchmarks, hasD15, lpPayload, missingInputs, modelInputs, opsFromLp, resourceProfiles, usesD15 } from "../web/src/bid/model.js";
 import { liveModelRequest } from "../web/src/bid/liveModelRequest.js";
 import { surfaceAxes, surfaceCell, surfaceSeed } from "../web/src/peak/surface.js";
 import { AGENT_TOOLS, GREETING, STEPS, createToolRunner, liveSessionConfig, tenderBrief } from "../web/src/peak/bidAgent.js";
@@ -127,6 +127,44 @@ const base = () => {
   console.log(`ok   finance ₹${off.f.tariff.toFixed(3)}/kWh without the VGF, ₹${on.f.tariff.toFixed(3)} with ₹${on.f.vgf.total.toFixed(1)} cr of it; SECI's charges ₹${off.costs.otherCapexCr.toFixed(2)} cr; interim charging capitalised`);
 }
 
+// ---- 4b. the 15-minute dispatch in the financial model: a finished run kept on the bid replaces the hourly sizing's years
+{
+  const st = base();
+  const sizes = { solarMw: 330, windMw: 0, bessMw: 105, bessMwh: 440 };
+  const life = Array.from({ length: 25 }, (_, k) => ({ year: k + 1, demandMwh: 146000, deliveredMwh: 140000, exportMwh: 90000, exportRevenueCr: 40, purchaseMwh: 2000, purchaseCostCr: 1.2, blockShortfallMwh: 0 }));
+  // the engine job's years (engine/sizing/dispatch15.py): a little less supplied and sold than the hourly sizing, a shortfall late in the term
+  const job = Array.from({ length: 25 }, (_, k) => ({
+    year: k + 1, demandMu: 146, deliveredMu: 139 - 0.1 * k, soldMu: 88, toBuyerMu: 0, soldRevenueCr: 38.5, boughtMu: 2.1, boughtCostCr: 1.3, curtailedMu: 0.4, solarMu: 700, chargedMu: 160, dischargedMu: 139,
+    ...(k > 20 ? { penalisedMu: 0.5 } : { penalisedMu: 0 }), allMet: k <= 20,
+    rules: [{ id: "peak", basis: "monthly", target: 1, tolerance: 0.1, achieved: k > 20 ? 0.88 : 0.95, penaltyMultiple: 1.5, penalisedMu: k > 20 ? 0.5 : 0 }],
+  }));
+  const kept = d15YearsOf(job);
+  assert.equal(kept.length, 25);
+  assert.deepEqual({ d: kept[0].deliveredMu, s: kept[0].soldMu, r: kept[0].soldRevenueCr, b: kept[0].boughtCostCr, w: kept[0].worstMonth, p: kept[24].penalisedMu }, { d: 139, s: 88, r: 38.5, b: 1.3, w: 0.95, p: 0.5 });
+  const lpH = { sizes, tariff: 5, lifetime: life, perYear: [{ year: 1, minMonthlyDfr: 0.95 }], market: "GDAM" };
+  assert.ok(!hasD15(lpH) && !usesD15(lpH), "no run: the hourly sizing");
+  assert.ok(!hasD15({ ...lpH, d15: { jobId: "j" } }), "a run still going is not used");
+  assert.ok(!hasD15({ ...lpH, d15: { jobId: "j", years: kept.slice(0, 10) } }), "nor a run short of the PPA years");
+  assert.ok(!hasD15({ ...lpH, d15: { jobId: "j", years: kept.map((y) => ({ ...y, soldRevenueCr: null })) } }), "nor one without the sale's revenue when the sale is at market prices");
+  const lp15 = { ...lpH, d15: { jobId: "j", years: kept } };
+  assert.ok(hasD15(lp15) && usesD15(lp15) && hasD15({ ...lp15, d15: { ...lp15.d15, use: false } }) && !usesD15({ ...lp15, d15: { ...lp15.d15, use: false } }));
+  const s2 = { ...st, lp: lp15, fdrex: { ...st.fdrex, vgfClaim: true, vgfPoints: 20 } };
+  const t = peakTerms(s2.fdrex, prices);
+  const { costs, fin, bess } = modelInputs(s2, t);
+  const price = (lp) => { const ops = opsFromLp(lp, fin, bess, dsmFor(s2)); return { ops, f: E.runFinancialModel(null, sizes, { costs, fin, bess, dfrTarget: 0, tariffLocked: false, ops, solveBy: "npv" }) }; };
+  const on = price(lp15), off = price({ ...lp15, d15: { ...lp15.d15, use: false } }), none = price(lpH);
+  assert.ok(on.ops.every((o, k) => close(o.deliveredMWh, (139 - 0.1 * k) * 1000) && close(o.excessMWh, 88000) && close(o.surplusRevenueCr, 38.5) && close(o.chargingCostCr, 1.3)
+    && close(o.blockShortfallMWh, k > 20 ? 500 : 0) && close(o.minMonthlyDfr, k > 20 ? 0.88 : 0.95)), "every year of the model is the 15-minute dispatch's");
+  assert.ok(close(off.f.tariff, none.f.tariff) && off.ops.every((o) => o.deliveredMWh === 140000 && o.surplusRevenueCr === 40), "switched off: the hourly sizing, to the paisa");
+  assert.ok(on.f.tariff > none.f.tariff + 0.01, `less supplied and sold in 15-minute blocks: ₹${on.f.tariff.toFixed(3)} against ₹${none.f.tariff.toFixed(3)} hourly`);
+  assert.ok(Math.abs(on.f.equityIrr - fin.targetEquityIrr) < 1e-6 && close(on.f.vgf.total, 12 * 440 / 100), "solved for the target IRR, the VGF in it");
+  const y22 = on.f.rows[21];
+  assert.ok(Math.abs(y22.penalty - 500 * 1.5 * y22.tariff * 1e-4) < 1e-6, "the 15-minute shortfall beyond 10% at 1.5 × the tariff");
+  const live = liveModelRequest({ state: s2, lp: lp15, finance: on.f, costs, fin, bess, ops: on.ops, dfrTarget: 0, labels: { ...t.workbookLabels, energySection: "Energy (the 15-minute dispatch of every year, summed by year)" } });
+  assert.ok(close(live.ops[0].deliveredMWh, 139000) && /15-minute/.test(live.labels.energySection), "the workbook's years are the 15-minute dispatch's, and say so");
+  console.log(`ok   15 min  the kept run's years in the model (supply, sale, bought power, shortfall, worst month): ₹${on.f.tariff.toFixed(3)}/kWh against ₹${none.f.tariff.toFixed(3)} on the hourly sizing; off, unfinished or short runs fall back`);
+}
+
 // ---- 5. dates, money, the forms' view, a saved bid
 {
   assert.deepEqual(keyDates("2027-03-01"), { ppa: "2027-03-01", financialClosure: "2027-09-01", scsd: "2028-03-01", solar: "2028-09-01", latestStart: "2028-09-01" });
@@ -221,6 +259,11 @@ const base = () => {
   assert.ok(r.vgf && r.vgf.totalCr > 0, "the results name the VGF");
   const fin = await run("get_financials", {});
   assert.ok(fin.vgfCr > 0 && Number.isFinite(fin.bidTariff) && fin.vgfPaidCr.length === 5, "the financials carry the grant");
+  assert.match(fin.energyBasis, /hourly sizing \(run the 15-minute dispatch/, "the agent says the model is on the hourly sizing until the 15-minute dispatch is run");
+  // with a finished 15-minute dispatch on the bid, the agent's financials are on it
+  state = { ...state, lp: { ...state.lp, d15: { jobId: "j", years: d15YearsOf(state.lp.lifetime.map((row) => ({ year: row.year, demandMu: 146, deliveredMu: 138, soldMu: 85, soldRevenueCr: 37, boughtMu: 2, boughtCostCr: 1.2, rules: [] }))) } } };
+  const fin15 = await run("get_financials", {});
+  assert.ok(/15-minute dispatch of every year/.test(fin15.energyBasis) && fin15.year1SuppliedMu === 138 && fin15.bidTariff > fin.bidTariff, "and on the 15-minute dispatch once it is kept");
   console.log(`ok   agent   ${names.length} tools, Peak prompts, lookup with pages, inputs and limits, sizing, VGF ₹${r.vgf.totalCr.toFixed(1)} cr in the results`);
 }
 console.log("OK  Peak Solar Bid tab: the tender's terms, the VGF, the HiGHS request, the financial model, the surface, What-if and the agent");

@@ -828,9 +828,55 @@ export function fillBenchmarks(state, terms) {
 /** The DSM settings and sources of a bid state, for opsFromLp. */
 export const dsmFor = (state) => ({ settings: state.dsm || DSM_DEFAULTS, sources: state.sources });
 
+/**
+ * What the financial model needs of a finished 15-minute dispatch (the engine job's years): each
+ * PPA year's energy at the meter and its money. Kept on the bid as state.lp.d15.years.
+ */
+export function d15YearsOf(years) {
+  const num = (v) => (Number.isFinite(v) ? v : 0);
+  return (years || []).filter((y) => Number.isInteger(y?.year)).sort((a, b) => a.year - b.year).map((y) => {
+    const rules = y.rules || [];
+    // the energy that is penalised: beyond the monthly tolerance, and short of a priced time-block floor
+    const blockShort = rules.filter((r) => r.basis === "block" && r.penaltyMultiple != null).reduce((a, r) => a + num(r.shortfallMu), 0);
+    const monthly = rules.filter((r) => r.tolerance != null && Number.isFinite(r.achieved));
+    return {
+      year: y.year,
+      demandMu: num(y.demandMu),
+      deliveredMu: num(y.deliveredMu),
+      soldMu: Math.max(0, num(y.soldMu) - num(y.toBuyerMu)), // to the market
+      toBuyerMu: num(y.toBuyerMu),
+      soldRevenueCr: Number.isFinite(y.soldRevenueCr) ? y.soldRevenueCr : null,
+      boughtMu: num(y.boughtMu),
+      boughtCostCr: num(y.boughtCostCr),
+      penalisedMu: num(y.penalisedMu) + blockShort,
+      worstMonth: monthly.length ? Math.min(...monthly.map((r) => r.achieved)) : null,
+      allMet: Boolean(y.allMet),
+      solarMu: num(y.solarMu),
+      curtailedMu: num(y.curtailedMu),
+      chargedMu: num(y.chargedMu),
+      dischargedMu: num(y.dischargedMu),
+    };
+  });
+}
+
+/**
+ * Whether a bid's sizing carries a finished 15-minute dispatch the financial model can run on:
+ * every PPA year of the sizing, with the sale's revenue when the sale is at market prices.
+ */
+export function hasD15(lp) {
+  const years = lp?.d15?.years;
+  if (!Array.isArray(years) || !years.length || years.length < (lp.lifetime?.length || 1)) return false;
+  return !lp.market || years.every((y) => y.soldRevenueCr !== null && y.soldRevenueCr !== undefined);
+}
+/** The financial model takes its energy from the 15-minute dispatch: a finished run, unless switched off (lp.d15.use). */
+export const usesD15 = (lp) => hasD15(lp) && lp.d15.use !== false;
+
 export function opsFromLp(lp, fin, bess, dsm = null) {
   const years = fin.years || 25;
   const life = lp.lifetime || [];
+  // the 15-minute dispatch of every PPA year, when it was run and is kept on the bid: the year's
+  // supply, sale, bought power and penalised shortfall are then its figures, not the hourly sizing's
+  const d15 = usesD15(lp) ? lp.d15.years : null;
   // dsm: { settings, sources } → the DSM unit-charge line of every year (the charge itself is
   // worked out in the financial model from the year's tariff); none when not given
   const dsmYears = dsm ? dsmLines({ dsm: dsm.settings, sources: dsm.sources, years }) : null;
@@ -838,7 +884,15 @@ export function opsFromLp(lp, fin, bess, dsm = null) {
   const repFor = (y) => reps.filter((r) => r.year <= y).pop() || reps[0] || {};
   return Array.from({ length: years }, (_, i) => {
     const y = i + 1;
-    const row = life[Math.min(i, life.length - 1)] || {};
+    const hourly = life[Math.min(i, life.length - 1)] || {};
+    const q = d15 ? d15[Math.min(i, d15.length - 1)] : null;
+    // the year's energy and money: the 15-minute dispatch's, else the hourly sizing's
+    const row = q ? {
+      ...hourly,
+      demandMwh: q.demandMu * 1000, deliveredMwh: q.deliveredMu * 1000, exportMwh: q.soldMu * 1000, buyerExcessMwh: q.toBuyerMu * 1000,
+      blockShortfallMwh: q.penalisedMu * 1000, purchaseCostCr: q.boughtCostCr,
+      ...(q.soldRevenueCr !== null && q.soldRevenueCr !== undefined ? { exportRevenueCr: q.soldRevenueCr } : {}),
+    } : hourly;
     const f = E.yearFactors(y, fin, bess);
     const demandMWh = row.demandMwh || 0;
     const deliveredMWh = row.deliveredMwh || 0;
@@ -848,7 +902,7 @@ export function opsFromLp(lp, fin, bess, dsm = null) {
       demandMWh,
       deliveredMWh,
       dfr: demandMWh > 0 ? deliveredMWh / demandMWh : 1,
-      minMonthlyDfr: repFor(y).minMonthlyDfr ?? NaN,
+      minMonthlyDfr: (q ? q.worstMonth : null) ?? repFor(y).minMonthlyDfr ?? NaN,
       excessMWh: row.exportMwh || 0, // sold in the market
       // Amendment-03: the Solar Hours excess the buyer takes at a share of the tariff (its first right)
       buyerExcessMWh: row.buyerExcessMwh || 0,

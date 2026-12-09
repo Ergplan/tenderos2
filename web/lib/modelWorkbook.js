@@ -185,6 +185,59 @@ export async function buildModelWorkbook(body, { preparedBy, product, blockData 
   }
   pairs(model, (body.cover?.outputs || []).filter(([label]) => /IRR|DSCR|NPV|payback/i.test(label)));
 
+  // ---- the 15-minute dispatch the model's energy is from (SECI Peak Solar): each PPA year, beside the hourly sizing
+  if (body.dispatch15 && Array.isArray(body.dispatch15.years) && body.dispatch15.years.length) {
+    const d = body.dispatch15;
+    const ys = d.years.slice(0, 60);
+    const hourly = new Map((Array.isArray(d.hourly) ? d.hourly : []).map((h) => [num(h.year), h]));
+    const ws = wb.addWorksheet("15-minute dispatch", { properties: { tabColor: { argb: ACCENT } } });
+    ws.addRow(["The 15-minute dispatch behind the model's energy"]).font = { bold: true, size: 14 };
+    ws.addRow([`The sized plant dispatched in 15-minute time blocks (96 a day, 35,040 a year) for every PPA year, on the tender's rules${d.market ? `, with sales and purchases at IEX ${str(d.market, 20)} 15-minute prices` : ""}. The Live model's contracted, supplied, sold and bought energy and the penalised shortfall are these figures. The last columns are the hourly sizing's, for comparison.`]).font = { italic: true, color: { argb: "FF555555" } };
+    ws.addRow([]);
+    const COLS = [
+      ["Year", (y) => num(y.year), "int"],
+      ["Contracted (MU)", (y) => num(y.demandMu), "mu"],
+      ["Supplied (MU)", (y) => num(y.deliveredMu), "mu"],
+      ["Supplied ÷ contracted", (y) => (num(y.demandMu) > 0 ? num(y.deliveredMu) / num(y.demandMu) : null), "pct"],
+      ["Worst month ÷ its requirement", (y) => num(y.worstMonth), "pct"],
+      ["Penalised shortfall (MU)", (y) => num(y.penalisedMu), "mu"],
+      ["Sold in the market (MU)", (y) => num(y.soldMu), "mu"],
+      ["Market sale revenue (₹ cr)", (y) => num(y.soldRevenueCr), "cr"],
+      ["Average sale price (₹/kWh)", (y) => (num(y.soldMu) > 0 && num(y.soldRevenueCr) !== null ? (num(y.soldRevenueCr) * 10) / num(y.soldMu) : null), "tariff"],
+      ["Power bought (MU)", (y) => num(y.boughtMu), "mu"],
+      ["Power bought (₹ cr)", (y) => num(y.boughtCostCr), "cr"],
+      ["Solar generated (MU, at the bus)", (y) => num(y.solarMu), "mu"],
+      ["Curtailed (MU)", (y) => num(y.curtailedMu), "mu"],
+      ["Battery charged (MU)", (y) => num(y.chargedMu), "mu"],
+      ["Battery discharged (MU)", (y) => num(y.dischargedMu), "mu"],
+      ["Hourly sizing: supplied (MU)", (y) => num(hourly.get(num(y.year))?.deliveredMu), "mu"],
+      ["Hourly sizing: sold (MU)", (y) => num(hourly.get(num(y.year))?.soldMu), "mu"],
+      ["Hourly sizing: sale revenue (₹ cr)", (y) => num(hourly.get(num(y.year))?.soldRevenueCr), "cr"],
+      ["Hourly sizing: penalised shortfall (MU)", (y) => num(hourly.get(num(y.year))?.penalisedMu), "mu"],
+    ];
+    header(ws.addRow(COLS.map(([label]) => label)));
+    const first = ws.rowCount + 1;
+    for (const y of ys) {
+      const row = ws.addRow(COLS.map(([, get]) => get(y)));
+      row.eachCell((cell, col) => { cell.numFmt = FMT[COLS[col - 1][2]] || FMT.cr; });
+    }
+    const last = ws.rowCount;
+    // the totals as formulas on the years above (ratios and prices worked from the totals)
+    const L = (c) => ws.getColumn(c).letter;
+    const sumOf = (c) => ({ formula: `SUM(${L(c)}${first}:${L(c)}${last})`, result: ys.reduce((a, y) => a + (COLS[c - 1][1](y) || 0), 0) });
+    const total = ws.addRow(COLS.map(([, , fmt], k) => (k === 0 ? "Total" : fmt === "mu" || fmt === "cr" ? sumOf(k + 1) : null)));
+    const tr = total.number;
+    const sums = (c) => ys.reduce((a, y) => a + (COLS[c - 1][1](y) || 0), 0);
+    total.getCell(4).value = { formula: `IF(${L(2)}${tr}>0,${L(3)}${tr}/${L(2)}${tr},"")`, result: sums(2) > 0 ? sums(3) / sums(2) : "" };
+    total.getCell(9).value = { formula: `IF(${L(7)}${tr}>0,${L(8)}${tr}*10/${L(7)}${tr},"")`, result: sums(7) > 0 ? (sums(8) * 10) / sums(7) : "" };
+    total.font = { bold: true };
+    total.eachCell((cell, col) => { if (col > 1) cell.numFmt = FMT[COLS[col - 1][2]] || FMT.cr; });
+    ws.getColumn(1).width = 8;
+    for (let c = 2; c <= COLS.length; c += 1) ws.getColumn(c).width = 17;
+    ws.getRow(4).alignment = { wrapText: true, vertical: "top" };
+    ws.views = [{ state: "frozen", xSplit: 1, ySplit: 4 }];
+  }
+
   // ---- the What-if track (the CfD tab): the moves to the quote, their chances, the frozen levers
   if (body.whatIf && typeof body.whatIf === "object") {
     const w = body.whatIf;

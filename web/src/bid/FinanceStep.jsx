@@ -5,7 +5,7 @@ import FinanceView from "../rtc/FinanceView";
 import { LiveChart } from "../rtc/charts";
 import { DATA_COLORS } from "../chartTheme";
 import { Section, Stat, nf, pf } from "../rtc/ui";
-import { SOURCES, capexBySource, modelInputs, opsFromLp, plantMw, dsmFor } from "./model";
+import { SOURCES, capexBySource, hasD15, modelInputs, opsFromLp, plantMw, dsmFor, usesD15 } from "./model";
 import { SourceChip } from "./RequirementsStep";
 import Checklist from "./Checklist";
 import QuoteCheck from "./QuoteCheck";
@@ -49,7 +49,7 @@ function RevenueStack({ finance, saleLabel }) {
  * quoteTariff / onQuoteTariff: the tariff the bidder will quote (the SECI tab keeps it in its bid
  * forms); by default state.quoteTariff.
  */
-export default function FinanceStep({ state, patch, set, lockProps, goto, terms, prices, quoteTariff, onQuoteTariff, traceRequest = null }) {
+export default function FinanceStep({ state, patch, set, lockProps, goto, terms, prices, quoteTariff, onQuoteTariff, traceRequest = null, dispatch15Finance = false }) {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
   const { lp } = state;
@@ -62,6 +62,17 @@ export default function FinanceStep({ state, patch, set, lockProps, goto, terms,
     () => (lp ? E.runFinancialModel(null, sizes, { costs, fin, bess, dfrTarget: annualTarget, tariffLocked: state.tariffLocked, ops, solveBy: "npv" }) : null),
     [lp, sizes, costs, fin, bess, annualTarget, state.tariffLocked, ops],
   );
+  // the 15-minute dispatch in the model (dispatch15Finance: SECI Peak Solar): the tariff on the other
+  // basis, to show what the 15-minute blocks change
+  const d15Run = hasD15(lp);
+  const on15 = usesD15(lp);
+  const otherTariff = useMemo(() => {
+    if (!lp || !d15Run || state.tariffLocked) return null;
+    const other = { ...lp, d15: { ...lp.d15, use: !on15 } };
+    try {
+      return E.runFinancialModel(null, sizes, { costs, fin, bess, dfrTarget: annualTarget, tariffLocked: false, ops: opsFromLp(other, fin, bess, dsmFor(state)), solveBy: "npv" }).tariff;
+    } catch { return null; }
+  }, [lp, d15Run, on15, sizes, costs, fin, bess, annualTarget, state.tariffLocked, state.dsm, state.sources]);
   if (!lp || !finance) {
     return (
       <Section index="5" title="Financials">
@@ -101,8 +112,34 @@ export default function FinanceStep({ state, patch, set, lockProps, goto, terms,
         )}>
         {saveError && <div className="alert"><TriangleAlert size={14} /> {saveError}</div>}
         {termChanged && <div className="alert"><TriangleAlert size={14} /> The PPA term changed after sizing: size the plant again so every year is modelled.</div>}
+        {(d15Run || dispatch15Finance) && (
+          <div className="bid-mode bid-basis" data-testid="bid-finance-basis" data-basis={on15 ? "d15" : "hourly"}>
+            <div>
+              <strong>Energy in the model: {on15 ? "the 15-minute dispatch" : "the hourly sizing"}</strong>
+              {d15Run ? (
+                <>
+                  <div className="bid-choice" role="group" aria-label="Energy in the model">
+                    <button type="button" className={on15 ? "active" : ""} data-testid="bid-basis-d15" onClick={() => set("lp", { ...lp, d15: { ...lp.d15, use: true } })}>15-minute dispatch</button>
+                    <button type="button" className={on15 ? "" : "active"} data-testid="bid-basis-hourly" onClick={() => set("lp", { ...lp, d15: { ...lp.d15, use: false } })}>Hourly sizing</button>
+                  </div>
+                  <span>
+                    {on15
+                      ? `Every year's supply, market sale, bought power and penalised shortfall are from the 15-minute dispatch of the sized plant (96 blocks a day, ${lp.d15.years.length} years, sales and purchases at the exchange's 15-minute prices).`
+                      : "Every year's energy is from the hourly sizing; the 15-minute dispatch has been run and can be used instead."}
+                    {otherTariff !== null && ` On ${on15 ? "the hourly sizing" : "the 15-minute dispatch"} the tariff would be ₹${nf(otherTariff, 3)}/kWh (${otherTariff >= finance.tariff ? "+" : "−"}₹${nf(Math.abs(otherTariff - finance.tariff), 3)}).`}
+                  </span>
+                </>
+              ) : (
+                <span>
+                  The sizing works hour by hour. Run the 15-minute dispatch on the Size step and the model takes every year's supply, sale, bought power and shortfall from it.{" "}
+                  <button type="button" className="link" onClick={() => goto("size")} data-testid="bid-basis-run">Go to Size</button>
+                </span>
+              )}
+            </div>
+          </div>
+        )}
         <div className="rtc-grid rtc-grid-4" data-testid="bid-finance">
-          <Stat label={finance.tariffLocked ? "Tariff (fixed)" : "Bid tariff"} value={`₹${nf(finance.tariff, 3)}/kWh`} detail={`HiGHS screening ₹${nf(lp.tariff, 3)}`} trace={{ key: "tariff" }} />
+          <Stat label={finance.tariffLocked ? "Tariff (fixed)" : "Bid tariff"} value={`₹${nf(finance.tariff, 3)}/kWh`} detail={`HiGHS screening ₹${nf(lp.tariff, 3)}${on15 ? " · on the 15-minute dispatch" : ""}`} trace={{ key: "tariff" }} />
           <div className="bid-input-with-src">
             <Stat label="Ceiling tariff" value={ceiling ? `₹${nf(ceiling, 2)}/kWh` : "Not stated"} detail={headroom === null ? "" : headroom >= 0 ? `₹${nf(headroom, 3)} below the ceiling` : `₹${nf(-headroom, 3)} above the ceiling`} tone={headroom !== null && headroom < 0 ? "bad" : undefined} />
             <SourceChip source={prov.ceiling} />

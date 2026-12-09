@@ -111,6 +111,7 @@
 .bid-checklist-row > span:nth-child(2) { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .bid-inputs-row { grid-template-columns: minmax(150px, 0.8fr) minmax(220px, 2fr) minmax(160px, 1fr); }
 .bid-mode { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--line-2); background: var(--surface); font-size: 13px; line-height: 1.5; }
+.bid-basis > div { display: grid; gap: 8px; }
 .bid-mode.rules { border-color: color-mix(in srgb, var(--warn) 55%, transparent); color: var(--ink-2); }
 .bid-mode.rules svg { color: var(--warn); flex: 0 0 auto; margin-top: 2px; }
 .bid-check { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }

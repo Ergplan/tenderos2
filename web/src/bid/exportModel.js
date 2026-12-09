@@ -2,7 +2,7 @@
 // Everything comes from what the tab computed: the tender's terms, the bidder's inputs (each
 // marked as typed, benchmark or default), the sized plant and the financial model's years; and,
 // for the Live model sheet, the model's inputs and the optimiser's energy by year.
-import { BENCHMARK_NOTE, FINANCE_FIELDS, SOURCES, SOURCE_FIELDS, capacityPages, capacityWarnings, capexBySource, plantMw, solarMinMw } from "./model.js";
+import { BENCHMARK_NOTE, FINANCE_FIELDS, SOURCES, SOURCE_FIELDS, capacityPages, capacityWarnings, capexBySource, plantMw, solarMinMw, usesD15 } from "./model.js";
 import { buildChecklist } from "./Checklist.jsx";
 import { liveModelRequest } from "./liveModelRequest.js";
 
@@ -81,7 +81,10 @@ export function modelExport({ state, terms, finance, costs, fin, prices, bess, o
     ["Supply start", `${fmtDate(terms.supplyStart)}${terms.greenshoeStart ? `; greenshoe ${fmtDate(terms.greenshoeStart)}` : ""}`, "text"],
     ["Ceiling tariff", terms.ceiling ? `₹${terms.ceiling}/kWh` : "Not stated", "text"],
   ];
+  // the 15-minute dispatch behind the model's energy, when the bid keeps one and the model runs on it
+  const on15 = usesD15(lp);
   const notes = [
+    ...(on15 ? [`Energy from the 15-minute dispatch: every year's supply, market sale, bought power and penalised shortfall are the engine's 15-minute dispatch of the sized plant (96 blocks a day, ${lp.d15.years.length} years; sheet 15-minute dispatch), not the hourly sizing.`] : []),
     "Every tender condition comes from the tender reading, with its page and quote (sheet Tender conditions).",
     `Inputs marked "Industry benchmark" are ${BENCHMARK_NOTE.charAt(0).toLowerCase()}${BENCHMARK_NOTE.slice(1)}; the rest are the bidder's own (sheet Inputs).`,
     ...capacityWarnings(state, terms).map((w) => `${w}${capacityPages(terms).length ? ` (p. ${capacityPages(terms).join(", ")})` : ""}; this model is for ${state.bid.baseMw} MW.`),
@@ -161,7 +164,10 @@ export function modelExport({ state, terms, finance, costs, fin, prices, bess, o
     streams,
     statements,
     flows: { equity: finance.equityFlows, project: finance.projectFlows },
-    live: ops && bess ? liveModelRequest({ state, lp, finance, costs, fin, bess, ops, dfrTarget, sourceOf, labels: terms?.workbookLabels || null }) : null,
+    live: ops && bess ? liveModelRequest({ state, lp, finance, costs, fin, bess, ops, dfrTarget, sourceOf,
+      labels: on15 ? { ...(terms?.workbookLabels || {}), energySection: "Energy (the 15-minute dispatch of every year, summed by year)" } : terms?.workbookLabels || null }) : null,
+    // the 15-minute dispatch by year, beside the hourly sizing it replaces in the model (sheet 15-minute dispatch)
+    ...(on15 ? { dispatch15: { years: lp.d15.years, hourly: (lp.lifetime || []).map((r) => ({ year: r.year, deliveredMu: (r.deliveredMwh || 0) / 1000, soldMu: (r.exportMwh || 0) / 1000, soldRevenueCr: r.exportRevenueCr ?? null, boughtCostCr: r.purchaseCostCr ?? null, penalisedMu: (r.blockShortfallMwh || 0) / 1000 })), tariff: lp.tariff, market: lp.market || null } } : {}),
   };
 }
 

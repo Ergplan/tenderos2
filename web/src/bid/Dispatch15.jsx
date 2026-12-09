@@ -26,6 +26,8 @@ function sizingShort(lp, y1) {
  *
  * `workbook` ({ label }, FDRE-X): a button that downloads the workbook in one click, running the
  * dispatch first when it has not been run (the download starts when the last year is done).
+ * `onDone(jobId, years)` (SECI Peak Solar): called when every year is done, so the bid keeps the
+ * years and its financial model runs on them.
  */
 function saveLink(href) {
   const a = document.createElement("a");
@@ -36,7 +38,7 @@ function saveLink(href) {
   a.remove();
 }
 
-export default function Dispatch15({ lp, start, workbook = null }) {
+export default function Dispatch15({ lp, start, workbook = null, onDone = null }) {
   const jobId = lp?.d15?.jobId || null;
   const [job, setJob] = useState(null);
   const [error, setError] = useState("");
@@ -89,6 +91,12 @@ export default function Dispatch15({ lp, start, workbook = null }) {
   const buying = years.some((y) => y.boughtMu != null);
   const penalisedYears = monthly ? years.filter((y) => (y.penalisedMu || 0) > 0.0005) : [];
   const xlsxUrl = jobId ? `/api/bid/dispatch15/${jobId}/xlsx` : null;
+  // `onDone` (the tabs whose financial model runs on the 15-minute dispatch): the finished run's
+  // years are handed over once, to be kept on the bid
+  const kept = Boolean(lp?.d15?.years);
+  useEffect(() => {
+    if (onDone && done && jobId && !kept && years.length >= total) onDone(jobId, years);
+  }, [onDone, done, jobId, kept, years.length, total]);
   // the workbook asked for before the dispatch was run: saved as soon as the run is done
   useEffect(() => {
     if (!wantWorkbook) return;

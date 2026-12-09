@@ -60,6 +60,15 @@ def test_no_sale_in_the_solar_hours(penalty):
     assert sold[~NON_SOLAR_B].max() == pytest.approx(0, abs=0.01), "no sale without connectivity"
 
 
+def test_the_sale_revenue_is_the_blocks_sold_at_their_prices(penalty):
+    """The year's market sale revenue, for the financial model: each block sold at its price, at the meter."""
+    res, _ = penalty
+    s, summ = res["series"], res["summary"]
+    sold, price = np.asarray(s["sold"]), np.asarray(s["price"])
+    assert summ["soldRevenueCr"] == pytest.approx(float((sold * price).sum() * D.DT * 1e-4), rel=1e-9)
+    assert summ["soldRevenueCr"] > 0 and summ["toBuyerMu"] == 0
+
+
 def test_the_monthly_tolerance_and_the_penalty_beyond_it(penalty):
     res, _ = penalty
     s, summ = res["series"], res["summary"]

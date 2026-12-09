@@ -563,6 +563,10 @@ def _result(m: dict, x: np.ndarray, status: str, seconds: float) -> dict:
         summary["boughtCostCr"] = float((bought * price_buy).sum() * DT * 1e-4)  # MWh x Rs/kWh -> Rs crore
     if any("penalisedMu" in r for r in rules_out):
         summary["penalisedMu"] = float(sum(r.get("penalisedMu", 0.0) for r in rules_out))
+    if price_b is not None:
+        # what the market sale earns at each block's price (the year's escalation in it), at the
+        # meter; the sales the buyer takes at a share of the tariff are priced by the financial model
+        summary["soldRevenueCr"] = float(((ex - to_buyer) * price_b).sum() * DT * poi * 1e-4)  # MWh x Rs/kWh -> Rs crore
     series = {"demand": dem * poi, "solar": sgen, "wind": wgen, "biomass": biomass, **pgen, "charge": ch, "discharge": dis * poi,
               "soc": soc, "direct": direct * poi, "delivered": delivered * poi, "sold": ex * poi, "curtailed": curtail}
     if inp["buy"]:

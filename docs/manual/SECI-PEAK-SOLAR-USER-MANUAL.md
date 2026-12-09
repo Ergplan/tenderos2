@@ -74,12 +74,27 @@ Solar and the battery only. The wind card (and hydro, biomass and thermal) reads
 HiGHS sizes the solar and the battery for the least tariff. The animation's tariff surface runs
 over solar × battery MW (the best battery duration at each mix).
 
+**4.5 The 15-minute dispatch.** *Run the 15-minute dispatch* takes the sized plant through every
+PPA year in 15-minute blocks (about a minute). When it finishes, the Financial model uses it.
+
 ## Step 07 · Financial model
+
+**Energy in the model** at the top says where the years' energy is from:
+
+* *the hourly sizing*, until the 15-minute dispatch has been run (a link takes you to Size);
+* *the 15-minute dispatch*, once it has: every year's supply, market sale, bought power and
+  penalised shortfall are then from the 15-minute blocks, with sales and purchases at the
+  exchange's 15-minute prices. The line shows what the tariff would be on the other basis, and two
+  buttons switch between them.
+
+Run the 15-minute dispatch before you fix the tariff. A new sizing clears it; run it again.
+
 
 The VGF is in the model as a capital grant. The share at commissioning replaces equity, the later
 shares come in as cash, and the grant comes off the battery's depreciable cost. The step shows
 **Viability Gap Funding** beside the equity, and the downloaded workbook carries the grant's
-inputs and rows as formulas. **Against the market** compares your tariff with the earlier 4-hour
+inputs and rows as formulas. On the 15-minute dispatch the workbook also has a sheet
+**15-minute dispatch**: every year's figures beside the hourly sizing's. **Against the market** compares your tariff with the earlier 4-hour
 assured-peak auctions. Those allowed wind and paid no VGF, as the notes say.
 
 ## Step 08 · What-if and Step 09 · Arena
