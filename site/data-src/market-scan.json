@@ -1,5 +1,5 @@
 {
- "scannedAt": "2026-12-09T01:48:49",
+ "scannedAt": "2026-12-10T01:48:57",
  "sources": [
   "https://www.seci.co.in/tenders",
   "https://www.seci.co.in/tenders/results",
@@ -44,7 +44,7 @@
    "firstSeen": "2026-07-16",
    "status": "open",
    "lastAmendment": "2026-11-18",
-   "daysToBid": -8
+   "daysToBid": -9
   },
   {
    "source": "SECI",
@@ -76,9 +76,9 @@
    ],
    "fingerprint": "04ffc9172cca1095",
    "firstSeen": "2026-10-07",
-   "status": "amended",
+   "status": "open",
    "lastAmendment": "2026-11-25",
-   "daysToBid": -5
+   "daysToBid": -6
   },
   {
    "source": "SECI",
@@ -126,7 +126,7 @@
    "firstSeen": "2026-04-19",
    "status": "open",
    "lastAmendment": "2026-11-05",
-   "daysToBid": -2
+   "daysToBid": -3
   },
   {
    "source": "SECI",
@@ -158,7 +158,7 @@
    "firstSeen": "2026-10-07",
    "status": "open",
    "lastAmendment": "2026-10-29",
-   "daysToBid": -1
+   "daysToBid": -2
   },
   {
    "source": "SECI",
@@ -188,7 +188,7 @@
    "firstSeen": "2026-09-18",
    "status": "amended",
    "lastAmendment": "2026-12-03",
-   "daysToBid": -1
+   "daysToBid": -2
   },
   {
    "source": "SECI",
@@ -218,7 +218,7 @@
    "firstSeen": "2026-10-07",
    "status": "amended",
    "lastAmendment": "2026-12-01",
-   "daysToBid": -1
+   "daysToBid": -2
   },
   {
    "source": "SECI",
@@ -261,7 +261,7 @@
    "firstSeen": "2026-10-01",
    "status": "amended",
    "lastAmendment": "2026-12-04",
-   "daysToBid": 2
+   "daysToBid": 1
   },
   {
    "source": "SECI",
@@ -296,7 +296,7 @@
    "firstSeen": "2026-10-28",
    "status": "amended",
    "lastAmendment": "2026-12-02",
-   "daysToBid": 2
+   "daysToBid": 1
   },
   {
    "source": "SECI",
@@ -319,7 +319,7 @@
    "firstSeen": "2026-10-28",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 5
+   "daysToBid": 4
   },
   {
    "source": "SECI",
@@ -351,7 +351,7 @@
    "firstSeen": "2026-09-24",
    "status": "open",
    "lastAmendment": "2026-10-28",
-   "daysToBid": 5
+   "daysToBid": 4
   },
   {
    "source": "NHPC",
@@ -376,7 +376,7 @@
    "firstSeen": "2026-11-04",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 6
+   "daysToBid": 5
   },
   {
    "source": "SECI",
@@ -406,7 +406,7 @@
    "firstSeen": "2026-10-01",
    "status": "amended",
    "lastAmendment": "2026-12-08",
-   "daysToBid": 6
+   "daysToBid": 5
   },
   {
    "source": "SECI",
@@ -431,7 +431,7 @@
    "firstSeen": "2026-09-30",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 9
+   "daysToBid": 8
   },
   {
    "source": "SECI",
@@ -454,7 +454,7 @@
    "firstSeen": "2026-11-21",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 9
+   "daysToBid": 8
   },
   {
    "source": "SECI",
@@ -488,7 +488,7 @@
    "firstSeen": "2026-09-03",
    "status": "open",
    "lastAmendment": "2026-10-13",
-   "daysToBid": 22
+   "daysToBid": 21
   },
   {
    "source": "SECI",
@@ -511,7 +511,7 @@
    "firstSeen": "2026-09-28",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 22
+   "daysToBid": 21
   },
   {
    "source": "SECI",
@@ -534,7 +534,7 @@
    "firstSeen": "2026-11-18",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 22
+   "daysToBid": 21
   },
   {
    "source": "SECI",
@@ -559,7 +559,7 @@
    "firstSeen": "2026-12-08",
    "status": "new",
    "lastAmendment": null,
-   "daysToBid": 29
+   "daysToBid": 28
   },
   {
    "source": "SECI",
@@ -582,7 +582,7 @@
    "firstSeen": "2026-12-09",
    "status": "new",
    "lastAmendment": null,
-   "daysToBid": 29
+   "daysToBid": 28
   },
   {
    "source": "SECI",
@@ -605,7 +605,7 @@
    "firstSeen": "2026-12-09",
    "status": "new",
    "lastAmendment": null,
-   "daysToBid": 29
+   "daysToBid": 28
   },
   {
    "source": "SECI",
@@ -622,13 +622,13 @@
    "scheme": null,
    "ipp": false,
    "summary": "Other; not a power-supply bid. Bids are due 18 Jan 2027, 18:00. Pre-bid meeting 15 Dec 2026, 15:00. Bids open 19 Jan 2027, 18:00.",
-   "documents": 3,
+   "documents": 4,
    "amendments": [],
-   "fingerprint": "2b734a826a242ab6",
+   "fingerprint": "29837381ffaa3dac",
    "firstSeen": "2026-12-08",
    "status": "new",
    "lastAmendment": null,
-   "daysToBid": 40
+   "daysToBid": 39
   }
  ],
  "results": [
@@ -638,6 +638,13 @@
    "ref": "SECI/C&P/IPP/13/0006/26-27",
    "title": "RfS for assured Peak Supply of 6000 MWh (1500 MW x 4 Hrs.) from ISTS-Connected RE Projects (SECI-FDRE-IX)",
    "url": "https://www.seci.co.in/tender-details/Ymd_"
+  },
+  {
+   "source": "SECI",
+   "id": "SECI000256",
+   "ref": "SECI/C&P/IPP/11/0005/26-27",
+   "title": "RfS for setting up of 12250 kW Grid-Connected Rooftop Solar PV Projects on JNV Buildings (Phase-II) under RESCO Mode through Tenure-based Competitive Bidding (RTSPV-Tranche-XI)",
+   "url": "https://www.seci.co.in/tender-details/Ymdx"
   },
   {
    "source": "SECI",
@@ -1174,6 +1181,15 @@
  ],
  "events": [
   {
+   "date": "2026-12-10",
+   "source": "SECI",
+   "id": "SECI000256",
+   "tender": "RfS for setting up of 12250 kW Grid-Connected Rooftop Solar PV Projects on JNV Buildings (",
+   "kind": "result notice",
+   "detail": "result notice published",
+   "url": "https://www.seci.co.in/tender-details/Ymdx"
+  },
+  {
    "date": "2026-12-09",
    "source": "SECI",
    "id": "SECI000302",
@@ -1566,6 +1582,6 @@
   "ipp": 14,
   "seci": 20,
   "nhpc": 1,
-  "newToday": 3
+  "newToday": 1
  }
 }
