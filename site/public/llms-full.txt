@@ -20,7 +20,7 @@ Key facts:
 ## Data
 - [SECI auction results, CSV](https://tenderos.joulewise.tech/data/seci-results.csv): one row per bidder in eight SECI e-reverse auctions (May 2025 – Aug 2026), awarded or not, with bid MW, awarded MW and final tariff, and the SECI notice
 - [SECI auction results, JSON](https://tenderos.joulewise.tech/data/seci-results.json)
-- [Open tenders at SECI and NHPC and what changed, JSON](https://tenderos.joulewise.tech/data/market-scan.json): scanned daily, last on 10 Dec 2026
+- [Open tenders at SECI and NHPC and what changed, JSON](https://tenderos.joulewise.tech/data/market-scan.json): scanned daily, last on 11 Dec 2026
 - [CfD-I demo numbers, JSON](https://tenderos.joulewise.tech/data/cfd-demo.json): the amendments with diffs, the design surface, a day's dispatch, the levers and tracks, the Pool, the bid review
 
 ## Months of work in hours
@@ -223,7 +223,7 @@ Tracks: to ₹8.00: Battery capex (all-in) 0.85→0.78 (chance 100%); to ₹7.75
 | 2000 MW ISTS solar with 1000 MW / 4000 MWh ESS (SECI-ISTS-XX) | Solar + ESS | 2000 (4000 MWh) | 2000 | 2.86–2.87 | 2.862 | 2025-10-15 | Welspun Renewable Energy Private Limited 200 MW @ 2.86; MB Power (Madhya Pradesh) Limited 150 MW @ 2.86; Shivalaya Construction Limited 600 MW @ 2.86; Oswal Cables Limited 50 MW @ 2.86; Purvah Green Power Private Limited 300 MW @ 2.86; Banyan Insolation Private Limited 100 MW @ 2.86; LC Infra Projects Private Limited 50 MW @ 2.86; Stockwell Solar Services Private Limited 80 MW @ 2.86; SAEL Industries Limited 300 MW @ 2.87; GH2 Solar Limited 50 MW @ 2.87; Navayuga Green Energy Private Limited 120 MW @ 2.87 | https://www.seci.co.in/uploads/tenders/bidders/SECI_Solar_2000_MW_with_ESS_(ISTS-XX)_result_website_upload2.pdf |
 | 1200 MW RTC power from ISTS-connected RE projects (SECI-RTC-IV) | RTC (round-the-clock RE) | 1200 | 420 | 5.06–5.07 | 5.065 | 2025-05-26 | Hero Solar Energy Private Limited 120 MW @ 5.06; Hexa Climate Solutions Private Limited 100 MW @ 5.06; Sembcorp Green Infra Private Limited 50 MW @ 5.07; Jindal India Power Limited 150 MW @ 5.07 | https://www.seci.co.in/uploads/tenders/bidders/SECI_RTC-IV-_1200_MW_result_website_upload.pdf |
 
-## Open tenders at SECI and NHPC (scanned 2026-12-10T01:48:57, no documents opened)
+## Open tenders at SECI and NHPC (scanned 2026-12-11T01:51:46, no documents opened)
 - [SECI] RfS for Supply of Energy from 800 MW/ 3200 MWh Standalone Battery Energy Storage Systems in India (SECI-ESS-IV) (SECI/C&P/IPP/15/0010/26-27), bids due 2026-12-11, amended: Battery storage (standalone BESS), 800 MW / 3,200 MWh (SECI-ESS-IV); for developers: a power-supply or tariff bid. Bids are due 11 Dec 2026, 18:00. Pre-bid meeting 9 Oct 2026, 16:00. Bids open 16 Dec 2026, 10:00.
 - [SECI] Supply of Energy from 4000 MW/ 16000 MWh Standalone Battery Energy Storage Systems in Rajasthan and Gujarat (SECI/C&P/IPP/15/0013/26-27), bids due 2026-12-11, amended: Battery storage (standalone BESS), 4,000 MW / 16,000 MWh; for developers: a power-supply or tariff bid. Bids are due 11 Dec 2026, 18:00. Pre-bid meeting 6 Nov 2026, 14:30. Bids open 16 Dec 2026, 10:00.
 - [SECI] RfS for setting up Solar PV Power Project for NHAI (Phase-I) under Tariff-Based Competitive Bidding (SECI/C&P/PMC/11/07/2025-26), bids due 2026-12-14: Solar power; for developers: a power-supply or tariff bid. Bids are due 14 Dec 2026, 18:00. Pre-bid meeting 12 Nov 2026, 14:30. Bids open 17 Dec 2026, 10:00.
