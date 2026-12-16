@@ -80,7 +80,8 @@ const short = (rider) => `${rider.site.id} · ${rider.scenario.name}`;
 const rs = (x) => `₹${Number(x).toFixed(2)}`;
 const plantWords = (lp) => {
   const s = lp?.sizes || {};
-  return `${Math.round(s.solarMw || 0)} MW solar, ${Math.round(s.windMw || 0)} MW wind, ${Math.round(s.bessMwh || 0)} MWh storage`;
+  // no wind in the words where the plant has none (a tender that permits no wind, SECI Peak Solar)
+  return `${Math.round(s.solarMw || 0)} MW solar, ${(s.windMw || 0) > 0.5 ? `${Math.round(s.windMw)} MW wind, ` : ""}${Math.round(s.bessMwh || 0)} MWh storage`;
 };
 const finChange = (scenario, fin) => A.SCENARIO_FIELDS.filter((f) => f.fin && fin && Math.abs(fin[f.key] - scenario[f.key]) > 1e-9)
   .map((f) => (f.key === "debtFraction" ? `debt ${Math.round(fin[f.key] * 100)}%` : f.key === "tenorYears" ? `${fin[f.key]}-year loan` : `interest ${(fin[f.key] * 100).toFixed(2)}%`))

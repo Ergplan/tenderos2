@@ -483,7 +483,7 @@ export function riderTrace(rider, prog, race, nowMs = Date.now()) {
     }
     if (!run.lp) { lines.push({ kind: "out", text: `raise ${run.status === "failed" ? "LpError" : "Cancelled"}(${JSON.stringify(run.error || run.status)})` }); return false; }
     const z = run.lp.sizes || {};
-    lines.push({ kind: "ret", text: `# -> solar ${Math.round(z.solarMw || 0)} MW, wind ${Math.round(z.windMw || 0)} MW, storage ${Math.round(z.bessMw || 0)} MW / ${Math.round(z.bessMwh || 0)} MWh, screening ₹${f2(run.lp.tariff)}${run.lp.seconds ? ` in ${Math.round(run.lp.seconds)} s` : ""}` });
+    lines.push({ kind: "ret", text: `# -> solar ${Math.round(z.solarMw || 0)} MW, ${(z.windMw || 0) > 0.5 ? `wind ${Math.round(z.windMw)} MW, ` : ""}storage ${Math.round(z.bessMw || 0)} MW / ${Math.round(z.bessMwh || 0)} MWh, screening ₹${f2(run.lp.tariff)}${run.lp.seconds ? ` in ${Math.round(run.lp.seconds)} s` : ""}` });
     return true;
   };
   if (!sizing(`${rider.id}|design`, null)) return lines;
