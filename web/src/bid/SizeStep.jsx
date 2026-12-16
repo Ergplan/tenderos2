@@ -188,7 +188,7 @@ export default function SizeStep({ state, terms, run, startSizing, stopSizing, s
           <p>
             HiGHS sizes {on.map((s) => s.title.toLowerCase()).join(", ") || "nothing"} for {nf(total || 0, 0)} MW {terms.supplyLabel ? `of ${terms.supplyLabel}` : "round the clock"}, hour by hour over the PPA years,
             {terms.rules.length
-              ? <> so that {terms.rules.map((r) => (r.tolerance != null ? `${r.label.toLowerCase()} holds` : `${r.label.toLowerCase()} ≥ ${pf(r.target, 0)}`)).join(", ")}{terms.greenMin && state.sources.thermal ? ` and green share ≥ ${pf(terms.greenMin, 0)}` : ""} every year,</>
+              ? <> so that {terms.rules.map((r) => r.sizingText || (r.tolerance != null ? `${r.label.toLowerCase()} holds` : `${r.label.toLowerCase()} ≥ ${pf(r.target, 0)}`)).join(", ")}{terms.greenMin && state.sources.thermal ? ` and green share ≥ ${pf(terms.greenMin, 0)}` : ""} every year,</>
               : " once the tender's supply floor is known (this tender states none the sizing can use),"}
             {" "}at the lowest {terms.years || state.fin.years}-year tariff for a {pf(state.fin.targetEquityIrr || 0, 1)} equity IRR.
             {state.market.sell ? ` ${terms.sale === "mandated_solar" ? "Solar surplus" : "Surplus"} is sold at ${marketLabel(state, prices)} after the PPA.` : " Nothing is sold outside the PPA."}

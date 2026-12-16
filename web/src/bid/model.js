@@ -661,8 +661,9 @@ export function lpPayload(state, terms, { solarCf, windCf }, prices = null) {
   const payload = {
     ctx: {
       // round-the-clock supply at the contracted capacity (at the meter); SECI-FDRE-X: only in the hours
-      // the buyer takes (terms.supplyMask)
-      demand: terms.supplyMask ? Array.from(terms.supplyMask, (v) => (v ? m.plantMw : 0)) : new Array(E.HOURS).fill(m.plantMw),
+      // the buyer takes (terms.supplyMask); DMRC ORE/01: the buyer's own load, hour by hour in MW (terms.demand)
+      demand: terms.demand?.length === E.HOURS ? Array.from(terms.demand)
+        : terms.supplyMask ? Array.from(terms.supplyMask, (v) => (v ? m.plantMw : 0)) : new Array(E.HOURS).fill(m.plantMw),
       solarCf: round(Array.from(solarCf, (v) => v * lf.solar * solarScale), 6),
       windCf: round(Array.from(windCf, (v) => v * lf.wind), 6),
       plantMw: m.plantMw,

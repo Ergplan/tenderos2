@@ -75,9 +75,11 @@ export function buildChecklist(state, terms, lp, bidTariff = null) {
         status: worst === null ? "info" : free ? "met" : "info" });
       continue;
     }
-    add({ id: `rule.${rule.id}`, condition: rule.label, source: prov[`rule.${rule.id}`], tender: terms.supplyMask ? `The whole peak energy, ${where}` : `At least ${pf(rule.target, 0)} CUF, ${where}`,
-      result: worst === null ? pending : `${pf(worst, 1)} in the worst modelled year (years ${years.map((y) => y.year).join(", ")})`,
-      status: worst === null ? "info" : outcomes.every((o) => o.met) ? "met" : "failed" });
+    // a tender's own wording of the rule (DMRC ORE/01: energy to a load, not a CUF); a monthly floor
+    // with a penalty may fall short at its price
+    add({ id: `rule.${rule.id}`, condition: rule.label, source: prov[`rule.${rule.id}`], tender: rule.tenderText || (terms.supplyMask ? `The whole peak energy, ${where}` : `At least ${pf(rule.target, 0)} CUF, ${where}`),
+      result: worst === null ? pending : `${pf(worst, 1)} in the worst ${rule.basis === "monthly" ? "month" : "modelled year"} (years ${years.map((y) => y.year).join(", ")})${rule.penaltyMultiple != null && !outcomes.every((o) => o.met) ? `: the energy short is paid for at ${nf(rule.penaltyMultiple, 1)} × tariff` : ""}`,
+      status: worst === null ? "info" : outcomes.every((o) => o.met) ? "met" : rule.penaltyMultiple != null ? "info" : "failed" });
   }
   if (prov["peak.hours"]) {
     const picked = terms.peak?.picked;

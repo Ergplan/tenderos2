@@ -9,6 +9,7 @@ export const TAB_CATALOG = [
   { id: "cfdOwnSolar", label: "CfD Own Solar", engine: [] },
   { id: "fdrex", label: "FDRE-X Bid", engine: ["rtc", "bid"] }, // HiGHS sizing (rtc/lp) as the SECI RTC tab
   { id: "peak", label: "Peak Solar Bid", engine: ["rtc", "bid"] }, // the same sizing, solar and battery only
+  { id: "dmrc", label: "DMRC Bid", engine: ["rtc", "bid"] }, // the same sizing, to the buyer's hourly load
   { id: "whatIf", label: "What-if analysis", engine: [] },
   { id: "newTenders", label: "New tenders", engine: [] },
   { id: "recentTenders", label: "Recent tenders", engine: [] },
