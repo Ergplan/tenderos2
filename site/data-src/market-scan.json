@@ -1,5 +1,5 @@
 {
- "scannedAt": "2026-12-16T01:51:58",
+ "scannedAt": "2026-12-17T01:51:47",
  "sources": [
   "https://www.seci.co.in/tenders",
   "https://www.seci.co.in/tenders/results",
@@ -8,44 +8,6 @@
  "documentsOpened": 0,
  "errors": [],
  "tenders": [
-  {
-   "source": "SECI",
-   "id": "SECI000263",
-   "ref": "SECI/C&P/OP/11/0003/26-27",
-   "title": "Setting up of grid-connected 45.6 MW Wind Power Project (Package 2: Wind)",
-   "url": "https://www.seci.co.in/tender-details/YmR0",
-   "published": "2026-07-16",
-   "bidDeadline": "2026-12-01",
-   "bidOpen": "2026-12-02",
-   "category": "wind",
-   "categoryLabel": "Wind power",
-   "capacity": {
-    "mw": 45.6
-   },
-   "scheme": null,
-   "ipp": false,
-   "summary": "Wind power, 45.6 MW; for EPC contractors: build the plant for SECI. Bids are due 1 Dec 2026, 18:00, already closed. Pre-bid meeting 3 Aug 2026, 15:30. Bids open 2 Dec 2026, 10:00.",
-   "documents": 11,
-   "amendments": [
-    {
-     "name": "amended 3 Wind 18112026R",
-     "date": "2026-11-18"
-    },
-    {
-     "name": "amendment-2 28092026",
-     "date": "2026-09-28"
-    },
-    {
-     "name": "Amendment-1 Clarification-1 dwgFile KML File SA-A SA-B SA-C",
-     "date": "2026-09-10"
-    }
-   ],
-   "fingerprint": "bf5b0307b99758bc",
-   "firstSeen": "2026-07-16",
-   "status": "open",
-   "lastAmendment": "2026-11-18",
-   "daysToBid": -15
-  },
   {
    "source": "SECI",
    "id": "SECI000288",
@@ -78,7 +40,7 @@
    "firstSeen": "2026-10-07",
    "status": "open",
    "lastAmendment": "2026-11-25",
-   "daysToBid": -12
+   "daysToBid": -13
   },
   {
    "source": "SECI",
@@ -126,7 +88,7 @@
    "firstSeen": "2026-04-19",
    "status": "open",
    "lastAmendment": "2026-11-05",
-   "daysToBid": -9
+   "daysToBid": -10
   },
   {
    "source": "SECI",
@@ -158,7 +120,7 @@
    "firstSeen": "2026-10-07",
    "status": "open",
    "lastAmendment": "2026-10-29",
-   "daysToBid": -8
+   "daysToBid": -9
   },
   {
    "source": "SECI",
@@ -188,7 +150,7 @@
    "firstSeen": "2026-09-18",
    "status": "amended",
    "lastAmendment": "2026-12-03",
-   "daysToBid": -8
+   "daysToBid": -9
   },
   {
    "source": "SECI",
@@ -218,7 +180,7 @@
    "firstSeen": "2026-10-07",
    "status": "open",
    "lastAmendment": "2026-12-01",
-   "daysToBid": -8
+   "daysToBid": -9
   },
   {
    "source": "SECI",
@@ -261,7 +223,7 @@
    "firstSeen": "2026-10-01",
    "status": "amended",
    "lastAmendment": "2026-12-04",
-   "daysToBid": -5
+   "daysToBid": -6
   },
   {
    "source": "SECI",
@@ -293,30 +255,7 @@
    "firstSeen": "2026-09-24",
    "status": "open",
    "lastAmendment": "2026-10-28",
-   "daysToBid": -2
-  },
-  {
-   "source": "SECI",
-   "id": "SECI000295",
-   "ref": "SECI/C&P/PMC/11/07/2025-26",
-   "title": "RfS for setting up Solar PV Power Project for NHAI (Phase-I) under Tariff-Based Competitive Bidding",
-   "url": "https://www.seci.co.in/tender-details/Ymty",
-   "published": "2026-10-28",
-   "bidDeadline": "2026-12-14",
-   "bidOpen": "2026-12-17",
-   "category": "solar",
-   "categoryLabel": "Solar power",
-   "capacity": {},
-   "scheme": null,
-   "ipp": true,
-   "summary": "Solar power; for developers: a power-supply or tariff bid. Bids are due 14 Dec 2026, 18:00, already closed. Pre-bid meeting 12 Nov 2026, 14:30. Bids open 17 Dec 2026, 10:00.",
-   "documents": 6,
-   "amendments": [],
-   "fingerprint": "d94bcfbc0c29ccbf",
-   "firstSeen": "2026-10-28",
-   "status": "open",
-   "lastAmendment": null,
-   "daysToBid": -2
+   "daysToBid": -3
   },
   {
    "source": "SECI",
@@ -346,7 +285,7 @@
    "firstSeen": "2026-10-01",
    "status": "amended",
    "lastAmendment": "2026-12-08",
-   "daysToBid": -1
+   "daysToBid": -2
   },
   {
    "source": "SECI",
@@ -371,7 +310,7 @@
    "firstSeen": "2026-09-30",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 2
+   "daysToBid": 1
   },
   {
    "source": "SECI",
@@ -404,9 +343,9 @@
    ],
    "fingerprint": "c7c1a2ec3a7c4da0",
    "firstSeen": "2026-10-28",
-   "status": "amended",
+   "status": "open",
    "lastAmendment": "2026-12-02",
-   "daysToBid": 2
+   "daysToBid": 1
   },
   {
    "source": "SECI",
@@ -438,7 +377,53 @@
    "firstSeen": "2026-11-21",
    "status": "amended",
    "lastAmendment": "2026-12-14",
-   "daysToBid": 2
+   "daysToBid": 1
+  },
+  {
+   "source": "SECI",
+   "id": "SECI000295",
+   "ref": "SECI/C&P/PMC/11/07/2025-26",
+   "title": "RfS for setting up Solar PV Power Project for NHAI (Phase-I) under Tariff-Based Competitive Bidding",
+   "url": "https://www.seci.co.in/tender-details/Ymty",
+   "published": "2026-10-28",
+   "bidDeadline": "2026-12-28",
+   "bidOpen": "2026-12-31",
+   "category": "solar",
+   "categoryLabel": "Solar power",
+   "capacity": {},
+   "scheme": null,
+   "ipp": true,
+   "summary": "Solar power; for developers: a power-supply or tariff bid. Bids are due 28 Dec 2026, 18:00. Pre-bid meeting 12 Nov 2026, 14:30. Bids open 31 Dec 2026, 10:00.",
+   "documents": 6,
+   "amendments": [],
+   "fingerprint": "69e1d61deb0cd963",
+   "firstSeen": "2026-10-28",
+   "status": "open",
+   "lastAmendment": null,
+   "daysToBid": 11
+  },
+  {
+   "source": "SECI",
+   "id": "SECI000302",
+   "ref": "GEM/2026/B/8401826",
+   "title": "Notice Inviting Tender (NIT) Document for Renewal of 2 Nos of AutoCAD® and Procurement of 3 Nos of AutoCAD® LT 2027 Software Subscription Licenses",
+   "url": "https://www.seci.co.in/tender-details/Y2J1",
+   "published": "2026-12-16",
+   "bidDeadline": "2026-12-28",
+   "bidOpen": "2026-12-29",
+   "category": "other",
+   "categoryLabel": "Other",
+   "capacity": {},
+   "scheme": null,
+   "ipp": false,
+   "summary": "Other; not a power-supply bid. Bids are due 28 Dec 2026, 18:00. Pre-bid meeting 1 Jan 1970, 05:30. Bids open 29 Dec 2026, 18:00.",
+   "documents": 3,
+   "amendments": [],
+   "fingerprint": "c923f1bc8a3583c2",
+   "firstSeen": "2026-12-09",
+   "status": "new",
+   "lastAmendment": null,
+   "daysToBid": 11
   },
   {
    "source": "SECI",
@@ -472,7 +457,7 @@
    "firstSeen": "2026-09-03",
    "status": "open",
    "lastAmendment": "2026-10-13",
-   "daysToBid": 15
+   "daysToBid": 14
   },
   {
    "source": "SECI",
@@ -495,7 +480,7 @@
    "firstSeen": "2026-09-28",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 15
+   "daysToBid": 14
   },
   {
    "source": "SECI",
@@ -518,7 +503,7 @@
    "firstSeen": "2026-11-18",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 15
+   "daysToBid": 14
   },
   {
    "source": "SECI",
@@ -543,30 +528,7 @@
    "firstSeen": "2026-12-08",
    "status": "new",
    "lastAmendment": null,
-   "daysToBid": 22
-  },
-  {
-   "source": "SECI",
-   "id": "SECI000302",
-   "ref": "GEM/2026/B/8367895",
-   "title": "Notice Inviting Tender (NIT) Document for Renewal of 2 Nos of AutoCAD® and Procurement of 3 Nos of AutoCAD® LT 2027 Software Subscription Licenses",
-   "url": "https://www.seci.co.in/tender-details/Y2J1",
-   "published": "2026-12-08",
-   "bidDeadline": "2027-01-07",
-   "bidOpen": "2027-01-08",
-   "category": "other",
-   "categoryLabel": "Other",
-   "capacity": {},
-   "scheme": null,
-   "ipp": false,
-   "summary": "Other; not a power-supply bid. Bids are due 7 Jan 2027, 18:00. Pre-bid meeting 1 Jan 1970, 05:30. Bids open 8 Jan 2027, 18:00.",
-   "documents": 3,
-   "amendments": [],
-   "fingerprint": "4434990c11060dcc",
-   "firstSeen": "2026-12-09",
-   "status": "new",
-   "lastAmendment": null,
-   "daysToBid": 22
+   "daysToBid": 21
   },
   {
    "source": "SECI",
@@ -589,7 +551,7 @@
    "firstSeen": "2026-12-09",
    "status": "new",
    "lastAmendment": null,
-   "daysToBid": 22
+   "daysToBid": 21
   },
   {
    "source": "SECI",
@@ -615,7 +577,7 @@
    "firstSeen": "2026-12-15",
    "status": "new",
    "lastAmendment": null,
-   "daysToBid": 30
+   "daysToBid": 29
   },
   {
    "source": "SECI",
@@ -641,7 +603,7 @@
    "firstSeen": "2026-12-16",
    "status": "new",
    "lastAmendment": null,
-   "daysToBid": 30
+   "daysToBid": 29
   },
   {
    "source": "SECI",
@@ -664,7 +626,7 @@
    "firstSeen": "2026-12-08",
    "status": "new",
    "lastAmendment": null,
-   "daysToBid": 33
+   "daysToBid": 32
   }
  ],
  "results": [
@@ -1217,6 +1179,33 @@
  ],
  "events": [
   {
+   "date": "2026-12-17",
+   "source": "SECI",
+   "id": "SECI000295",
+   "tender": "RfS for setting up Solar PV Power Project for NHAI (Phase-I) under Tar…",
+   "kind": "deadline moved",
+   "detail": "2026-12-14 → 2026-12-28",
+   "url": "https://www.seci.co.in/tender-details/Ymty"
+  },
+  {
+   "date": "2026-12-17",
+   "source": "SECI",
+   "id": "SECI000302",
+   "tender": "Notice Inviting Tender (NIT) Document for Renewal of 2 Nos of AutoCAD®…",
+   "kind": "deadline moved",
+   "detail": "2027-01-07 → 2026-12-28",
+   "url": "https://www.seci.co.in/tender-details/Y2J1"
+  },
+  {
+   "date": "2026-12-17",
+   "source": "SECI",
+   "id": "SECI000263",
+   "tender": "Setting up of grid-connected 45.6 MW Wind Power Project (Package 2: Wi…",
+   "kind": "closed",
+   "detail": "no longer on the list of open tenders",
+   "url": "https://www.seci.co.in/tender-details/YmR0"
+  },
+  {
    "date": "2026-12-16",
    "source": "SECI",
    "id": "SECI000305",
@@ -1668,10 +1657,10 @@
   }
  ],
  "counts": {
-  "tenders": 22,
+  "tenders": 21,
   "ipp": 15,
-  "seci": 22,
+  "seci": 21,
   "nhpc": 0,
-  "newToday": 1
+  "newToday": 3
  }
 }
