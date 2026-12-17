@@ -36,6 +36,7 @@ function RevenueStack({ finance, saleLabel }) {
       series: [
         { name: "PPA supply", type: "bar", stack: "rev", data: rows.map((r) => r1(r.energyRevenue)), itemStyle: { color: "#d4ff3f" } },
         { name: saleLabel, type: "bar", stack: "rev", data: rows.map((r) => r1(r.surplusRevenue)), itemStyle: { color: DATA_COLORS.surplus } },
+        ...(rows.some((r) => (r.buyerRevenue || 0) > 0) ? [{ name: "Excess sold to the buyer", type: "bar", stack: "rev", data: rows.map((r) => r1(r.buyerRevenue || 0)), itemStyle: { color: "#4fd1c5" } }] : []),
         { name: "Shortfall penalty", type: "bar", stack: "rev", data: rows.map((r) => r1(-r.penalty)), itemStyle: { color: "#ff6b5f" } },
         { name: "Operating cost", type: "line", data: rows.map((r) => r1(r.opex)), symbol: "none", lineStyle: { color: "#f4f4f1", type: "dashed", width: 1 }, itemStyle: { color: "#f4f4f1" } },
       ],
@@ -185,7 +186,12 @@ export default function FinanceStep({ state, patch, set, lockProps, goto, terms,
       <Section index="5.3" title="Revenue stack" note={`PPA supply revenue and ${saleLabel.toLowerCase()} revenue, year by year`}>
         <div className="rtc-grid rtc-grid-4" data-testid="bid-revenue">
           <Stat label="PPA supply, year 1" trace={{ line: "ppaRev", year: 1 }} value={`₹${nf(y1.energyRevenue, 0)} cr`} detail={`${nf(y1.deliveredMu, 0)} MU at ₹${nf(y1.tariff, 3)}/kWh`} />
-          <Stat label={`${saleLabel}, year 1`} value={`₹${nf(y1.surplusRevenue, 0)} cr`} detail={y1.excessMu > 0 ? `${nf(y1.excessMu, 0)} MU at ₹${nf((y1.surplusRevenue * 1e4) / (y1.excessMu * 1000), 2)}/kWh realised` : "nothing sold"} />
+          {/* the energy sold in the market is what the buyer did not take at its share of the tariff (SECI Amendment-03, DMRC ORE/01) */}
+          <Stat label={`${saleLabel}, year 1`} value={`₹${nf(y1.surplusRevenue, 0)} cr`} detail={y1.excessMu - (y1.buyerExcessMu || 0) > 0.0005 ? `${nf(y1.excessMu - (y1.buyerExcessMu || 0), 0)} MU at ₹${nf((y1.surplusRevenue * 1e4) / ((y1.excessMu - (y1.buyerExcessMu || 0)) * 1000), 2)}/kWh realised` : "nothing sold"} />
+          {finance.rows.some((r) => (r.buyerExcessMu || 0) > 0) && (
+            <Stat label={`${terms?.workbookLabels?.buyerRev || "Excess sold to the buyer"}, year 1`} value={`₹${nf(y1.buyerRevenue || 0, 0)} cr`}
+              detail={`${nf(y1.buyerExcessMu || 0, 0)} MU at ₹${nf(y1.buyerExcessMu > 0 ? ((y1.buyerRevenue || 0) * 1e4) / (y1.buyerExcessMu * 1000) : 0, 2)}/kWh · ₹${nf(finance.rows.reduce((a, r) => a + (r.buyerRevenue || 0), 0), 0)} cr over ${fin.years} years`} />
+          )}
           <Stat label={`${saleLabel}, ${fin.years} years`} value={`₹${nf(finance.rows.reduce((a, r) => a + r.surplusRevenue, 0), 0)} cr`} detail={`${pf(finance.rows.reduce((a, r) => a + r.surplusRevenue, 0) / Math.max(1e-9, finance.totals.revenue), 1)} of all revenue`} />
           <Stat trace={{ key: "revenueTotal" }} label={`Total revenue, ${fin.years} years`} value={`₹${nf(finance.totals.revenue, 0)} cr`} detail={`penalties ₹${nf(finance.totals.penalty, 0)} cr`} />
         </div>

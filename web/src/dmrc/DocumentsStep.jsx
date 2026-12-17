@@ -1,6 +1,6 @@
 // DMRC ORE/01: the Tender & documents step. The RfS (and the two parts of it that are separate
 // documents and have not been provided), the dates of the Bid Information Sheet, how the bid goes,
-// the bid formats of Section 9 with their pages, and the points to raise with DMRC. It reads
+// the bid formats of Section 9 with their pages (the Bid forms step fills them), and the points to raise with DMRC. It reads
 // ./pack.js. Class names are those of the Peak Solar step (../peak/DocumentsStep.jsx).
 import React from "react";
 import { CalendarDays, FileText, MessageCircleQuestion } from "lucide-react";
@@ -100,7 +100,7 @@ export default function DocumentsStep() {
         </table>
         <p className="rtc-note">
           The financial bid itself is the BOQ of Section 8, an Excel sheet on the portal. Annexures C, D and E (p. 216 to 223) are filled after the award: the installation report, the monthly progress report and the checklist for signing the PPA.
-          This tab does not fill the formats yet.
+          The Bid forms step fills them from the bid and your particulars, as letters in the RfS's wording.
         </p>
       </Section>
 

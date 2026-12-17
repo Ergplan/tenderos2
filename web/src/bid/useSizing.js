@@ -50,7 +50,8 @@ export default function useSizing({ state, setState, terms, prices, session, mod
       const { hourly: h, log, dispatch, ...summary } = result;
       setHourly(h ? hourlyAtMeter(h, summary.evacuationEfficiency) : null);
       const used = payload.ctx.surplusPrice ? state.market.source : null;
-      const lp = { ...summary, market: used, flatPrice: used ? null : (payload.ctx.sellSurplus ? payload.fin.surplusPrice : null) };
+      const buyerOnly = payload.saleTariffShare != null && terms.saleToBuyerOnly; // every sale to the buyer at its share of the tariff: no market price
+      const lp = { ...summary, market: used, flatPrice: used || buyerOnly ? null : (payload.ctx.sellSurplus ? payload.fin.surplusPrice : null) };
       keepDispatch(lp, dispatch);
       // remembered for the next sizing's start, even after an input change clears the result
       setState((s) => ({ ...s, lp, sizingSeed: sizingSeedOf(lp, payload.ctx.plantMw) || s.sizingSeed || null }));

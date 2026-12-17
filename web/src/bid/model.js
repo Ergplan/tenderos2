@@ -403,10 +403,36 @@ export function resourceProfiles(state) {
   const flat = () => new Float64Array(E.HOURS);
   const solarShape = state.solarUpload ? Float64Array.from(state.solarUpload.values) : (isNum(solar.cuf) ? E.synthSolarCf({ targetCuf: solar.cuf, dcAc: solar.dcAc || 1 }) : flat());
   const windShape = state.windUpload ? Float64Array.from(state.windUpload.values) : (isNum(wind.cuf) ? E.synthWindCf({ targetCuf: wind.cuf }) : flat());
+  let solarCf = isNum(solar.cuf) ? scaleToCuf(E.applyMonthlyScale(solarShape, state.solarMonthScale), solar.cuf) : flat();
+  // a second solar location (DMRC ORE/01: at most two, each 40% to 60% of the capacity): its own CUF
+  // and its own weather (a typical profile with other cloudy days), blended by the capacity at each
+  const second = solarSecondOf(state);
+  if (second && isNum(solar.cuf)) {
+    const shape2 = E.synthSolarCf({ targetCuf: second.cuf, dcAc: solar.dcAc || 1, seed: SECOND_SITE_SEED });
+    const cf2 = scaleToCuf(E.applyMonthlyScale(shape2, state.solarMonthScale), second.cuf);
+    solarCf = solarCf.map((v, t) => second.share * v + (1 - second.share) * cf2[t]);
+  }
   return {
-    solarCf: isNum(solar.cuf) ? scaleToCuf(E.applyMonthlyScale(solarShape, state.solarMonthScale), solar.cuf) : flat(),
+    solarCf,
     windCf: isNum(wind.cuf) ? scaleToCuf(E.applyMonthlyScale(windShape, state.windMonthScale), wind.cuf) : flat(),
   };
+}
+
+const SECOND_SITE_SEED = 29; // the second location's weather: another draw of the typical year than the first's (seed 11)
+
+/** The second solar location of a bid, or null: { share (of the capacity at the first location), cuf (the second's) }. */
+export function solarSecondOf(state) {
+  const s = state.solarSecond;
+  if (!s?.on || !isNum(s.share) || !(s.share > 0 && s.share < 1)) return null;
+  const cuf = isNum(s.cuf) && s.cuf > 0 ? s.cuf : state.src?.solar?.cuf;
+  return isNum(cuf) ? { share: s.share, cuf } : null;
+}
+
+/** The solar CUF of the whole plant: the first location's, or the two locations' by their shares. */
+export function blendedSolarCuf(state) {
+  const cuf = state.src?.solar?.cuf;
+  const second = solarSecondOf(state);
+  return second && isNum(cuf) ? second.share * cuf + (1 - second.share) * second.cuf : cuf;
 }
 
 // ---------------------------------------------------------------- IEX market prices
@@ -547,6 +573,15 @@ export function modelInputs(state, terms) {
     vgf: typeof terms?.vgf === "function" ? (state.lp?.sizes ? terms.vgf(state.lp.sizes) : null) : (state.fin?.vgf?.totalCr > 0 ? state.fin.vgf : null),
     windDegradation: 0,
   };
+  // yearly costs the tender itself brings (DMRC ORE/01: the Contract Bank Guarantee's commission), as
+  // lines of the model's other fixed cost beside the bidder's own; the sizing LP reads the one figure
+  const tenderLines = typeof terms?.fixedCostLines === "function" ? (terms.fixedCostLines(state) || []).filter((l) => l.crPerYear > 0) : [];
+  if (tenderLines.length) {
+    const own = (state.fin.otherFixedLines || []).filter((l) => (l.crPerYear || 0) > 0);
+    const base = own.length ? own : (state.fin.otherFixedCr > 0 ? [{ label: "Other fixed cost", crPerYear: state.fin.otherFixedCr, escalation: null }] : []);
+    fin.otherFixedLines = [...base, ...tenderLines];
+    fin.otherFixedCr = (state.fin.otherFixedCr || 0) + tenderLines.reduce((a, l) => a + l.crPerYear, 0);
+  }
   const duration = s.bess.duration === "free" ? null : Number(s.bess.duration) || null;
   const bess = {
     ...E.DEFAULT_BESS,
@@ -647,6 +682,9 @@ export function seedFor(state, terms, plant, years) {
   };
 }
 
+/** ₹/kWh: the stand-in market price when the buyer takes every sale at its share of the tariff (never paid: the share is always the lower). */
+export const BUYER_ONLY_PRICE = 1000;
+
 export function lpPayload(state, terms, { solarCf, windCf }, prices = null) {
   const m = modelInputs(state, terms);
   const rules = terms.rules || [];
@@ -699,7 +737,13 @@ export function lpPayload(state, terms, { solarCf, windCf }, prices = null) {
   if (m.plants.length) payload.plants = m.plants;
   // the tender's least green share applies once a non-RE source supplies
   if (m.plants.some((pl) => !pl.green)) payload.greenShareMin = terms.greenMin ?? 0;
-  const series = selling ? marketSeries(state, prices) : null;
+  // DMRC ORE/01: the buyer has the first right to every sale at a share of the tariff
+  // (terms.saleTariffShare): a sale earns the lower of that and the market's price. When the bid
+  // plans on the buyer taking all of it (terms.saleToBuyerOnly) no market is priced: a market price
+  // far above any tariff makes the buyer's share the lower in every hour
+  if (selling && terms.saleTariffShare != null) payload.saleTariffShare = terms.saleTariffShare;
+  if (selling && terms.saleTariffShare != null && terms.saleToBuyerOnly) payload.fin.surplusPrice = BUYER_ONLY_PRICE;
+  const series = selling && !(terms.saleTariffShare != null && terms.saleToBuyerOnly) ? marketSeries(state, prices) : null;
   if (series) {
     payload.ctx.surplusPrice = series.map((v) => Math.round(v * 1000) / 1000);
     payload.fin.surplusEscalation = state.market.escalation || 0;

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowRight, ChevronLeft, CircleDollarSign, FileStack, FolderOpen, Landmark, Layers, ListChecks, RotateCcw, Save, Scale, TrainFront, Users, Zap } from "lucide-react";
+import { ArrowRight, ChevronLeft, CircleDollarSign, ClipboardCheck, FileStack, FolderOpen, Landmark, Layers, ListChecks, RotateCcw, Save, Scale, TrainFront, Users, Zap } from "lucide-react";
 import SaveDialog from "../scenarios/SaveDialog";
 import BidFileTools from "../cfd/BidFileTools.jsx";
 import { scenarioApi } from "../scenarios/client";
@@ -7,7 +7,8 @@ import useTeam, { TeamContext } from "../team/useTeam";
 import TeamPanel from "../team/TeamPanel";
 import { applyAnswer } from "../team/apply";
 import { nf } from "../rtc/ui";
-import { loadMarketPrices, missingInputs } from "../bid/model";
+import { dsmFor, loadMarketPrices, missingInputs, modelInputs, opsFromLp } from "../bid/model";
+import * as E from "../rtc/engine";
 import useSizing from "../bid/useSizing";
 import SourcesStep from "../bid/SourcesStep";
 import SizeStep from "../bid/SizeStep";
@@ -21,6 +22,7 @@ import { PACK } from "./pack.js";
 import DocumentsStep from "./DocumentsStep.jsx";
 import ConditionsStep from "./ConditionsStep.jsx";
 import BidInputs from "./BidInputs.jsx";
+import BidForms, { formIssues, formatsSummary } from "./BidForms.jsx";
 import "../seci.css";
 import "./dmrc.css";
 
@@ -36,6 +38,7 @@ export const DMRC_STEPS = [
   { id: "financeInputs", title: "Finance inputs", icon: Landmark, color: "#9ad7a0", team: "Finance" },
   { id: "size", title: "Size", icon: Zap, color: "#f5b83d", team: "Projects" },
   { id: "finance", title: "Financial model", icon: CircleDollarSign, color: "#7ddc9a", team: "Finance" },
+  { id: "forms", title: "Bid forms", icon: ClipboardCheck, color: "#a98bff", team: "Tender / Legal" },
 ];
 
 function loadState() {
@@ -57,10 +60,12 @@ const sizingSession = { hourly: null, run: null };
  * ISTS-connected solar plant with a co-located battery, 500 MU a year for 25 years at one fixed
  * tariff. The tender's document and dates, the bid conditions with their pages, what the bid plans on
  * (DMRC's hourly load of Annexure F, the battery's hours, the shortfall plan, the dates from the
- * Letter of Award), the solar and the battery each sized by the optimizer or fixed, the HiGHS sizing
- * against the tender's constraints, and the financial model with its formula workbook. Built as the
- * Peak Solar tab (../peak/PeakBidTab.jsx), whose Design, Finance inputs, Size and Financial model
- * steps it shares; the bid forms, the voice agent, the What-if and the Arena are not in this tab yet.
+ * Letter of Award, what happens to the surplus, GST on the penalty, the guarantees' commission, one
+ * location or two), the solar and the battery each sized by the optimizer or fixed, the HiGHS sizing
+ * against the tender's constraints with its 15-minute dispatch, the financial model with its formula
+ * workbook, and the bid forms (the 24 formats of Section 9 as letters). Built as the Peak Solar tab
+ * (../peak/PeakBidTab.jsx), whose Design, Finance inputs, Size and Financial model steps it shares;
+ * the voice agent, the What-if and the Arena are not in this tab yet.
  */
 export default function DmrcBidTab({ initialScenario = null }) {
   const opened = initialScenario?.current?.inputs?.state;
@@ -129,15 +134,29 @@ export default function DmrcBidTab({ initialScenario = null }) {
     sizing.clear();
     setState(fromSaved(saved));
     setLinked(null);
-    setSaveMessage(saved?.version === 4 && saved?.tenderKind === "dmrc" ? `Loaded the bid file “${name}”: every input and the sizing.` : `“${name}” is not a DMRC bid file: it opens as a new bid.`);
+    setSaveMessage(saved?.version === 4 && saved?.tenderKind === "dmrc" ? `Loaded the bid file “${name}”: every input, the sizing, the forms and letters.` : `“${name}” is not a DMRC bid file: it opens as a new bid.`);
   }
 
   function resetAll() {
-    if (!window.confirm("Clear your bid inputs, design, costs and sizing in this tab?")) return;
+    if (!window.confirm("Clear your bid inputs, design, costs, sizing and bid forms in this tab?")) return;
     sizing.clear();
     setState(defaultDmrcBidState());
   }
 
+  // the tariff the target equity IRR needs, from the Financial model (as its step prices the sized
+  // plant), not HiGHS's screening tariff: the bid forms check the quote against it
+  const formsModel = useMemo(() => {
+    if (!state.lp?.sizes) return null;
+    try {
+      const { costs, fin, bess } = modelInputs(state, terms);
+      const ops = opsFromLp(state.lp, fin, bess, dsmFor(state));
+      const f = E.runFinancialModel(null, state.lp.sizes, { costs, fin, bess, dfrTarget: 0, tariffLocked: false, ops, solveBy: "npv" });
+      return Number.isFinite(f?.tariff) ? { bid: Math.ceil(f.tariff * 100 - 1e-9) / 100, tariff: f.tariff, screening: state.lp.tariff } : null;
+    } catch {
+      return null;
+    }
+  }, [state, terms]);
+  const formsSummary = useMemo(() => formatsSummary(state), [state]);
   const designMissing = missing.filter((m) => !m.startsWith("Financing"));
   const financeMissing = missing.filter((m) => m.startsWith("Financing"));
   const done = {
@@ -148,6 +167,7 @@ export default function DmrcBidTab({ initialScenario = null }) {
     financeInputs: missing.length === 0,
     size: Boolean(state.lp),
     finance: Boolean(state.lp),
+    forms: Boolean(state.lp) && formIssues(state).length === 0 && formsSummary.reviewed === formsSummary.needed,
   };
   const summary = {
     documents: `${DOCUMENTS.length} document, ${PACK.formats.length} formats`,
@@ -157,6 +177,7 @@ export default function DmrcBidTab({ initialScenario = null }) {
     financeInputs: financeMissing.length ? `${financeMissing.length} input${financeMissing.length > 1 ? "s" : ""} needed` : missing.length ? "Design inputs pending" : "Ready to size",
     size: state.lp ? `₹${nf(state.lp.tariff, 3)}/kWh` : "Not sized",
     finance: state.lp ? "Tariff and returns" : "After sizing",
+    forms: `${formsSummary.reviewed} of ${formsSummary.needed} formats reviewed`,
   };
   const index = DMRC_STEPS.findIndex((s) => s.id === state.step);
   const step = DMRC_STEPS[Math.max(0, index)];
@@ -171,7 +192,7 @@ export default function DmrcBidTab({ initialScenario = null }) {
         <div>
           <div className="eyebrow"><TrainFront size={13} /> Delhi Metro Rail Corporation · Contract {RFS.number} · RfS dated {RFS.date}</div>
           <h1 data-testid="dmrc-title">DMRC solar + battery bid</h1>
-          <p>Supply of 500 MU of renewable power a year to Delhi Metro for 25 years, at one fixed tariff, from an ISTS-connected solar plant with a co-located battery: 250 MU in the solar hours against DMRC's hourly load and 250 MU after 17:00 through the battery (685 MWh a day, up to 150 MW). The RfS and its dates, the conditions with their pages, what you plan on, your solar and battery sized by HiGHS against the tender's guarantees (475 MU a year, 1.5 × the tariff on a shortfall), and the financial model with its formula workbook.</p>
+          <p>Supply of 500 MU of renewable power a year to Delhi Metro for 25 years, at one fixed tariff, from an ISTS-connected solar plant with a co-located battery: 250 MU in the solar hours against DMRC's hourly load and 250 MU after 17:00 through the battery (685 MWh a day, up to 150 MW). The RfS and its dates, the conditions with their pages, what you plan on (the load, the battery's hours, the surplus, one location or two), your solar and battery sized by HiGHS against the tender's guarantees (475 MU a year, 1.5 × the tariff on a shortfall) and dispatched in 15-minute blocks, the financial model with its formula workbook, and the RfS's 24 bid formats filled as letters.</p>
         </div>
         <div className="story-hero-tools">
           {linked && <span className="rtc-live" data-testid="dmrc-linked">{linked.name} · v{linked.version}</span>}
@@ -213,9 +234,10 @@ export default function DmrcBidTab({ initialScenario = null }) {
         {step.id === "bid" && <BidInputs {...props} />}
         {step.id === "sources" && <SourcesStep {...props} startSizing={sizing.startSizing} hourly={sizing.hourly} withFinance={false} />}
         {step.id === "financeInputs" && <FinanceInputsStep {...props} startSizing={sizing.startSizing} />}
-        {step.id === "size" && <SizeStep {...props} run={sizing.run} startSizing={sizing.startSizing} stopSizing={sizing.stopSizing} hourly={sizing.hourly} dispatch15={false}
-          workbook={{ label: `Download ${TENDER.termYears}-year dispatch workbook (Excel)` }} />}
-        {step.id === "finance" && <FinanceStep {...props} />}
+        {step.id === "size" && <SizeStep {...props} run={sizing.run} startSizing={sizing.startSizing} stopSizing={sizing.stopSizing} hourly={sizing.hourly} startDispatch15={sizing.startDispatch15}
+          keepDispatch15={sizing.keepDispatch15} workbook={{ label: `Download ${TENDER.termYears}-year dispatch workbook (Excel)` }} />}
+        {step.id === "finance" && <FinanceStep {...props} dispatch15Finance />}
+        {step.id === "forms" && <BidForms state={state} setState={setState} goto={goto} model={formsModel} index="8" />}
       </div>
 
       <footer className="story-page-foot bid-foot">
@@ -229,7 +251,7 @@ export default function DmrcBidTab({ initialScenario = null }) {
           linked={linked}
           defaultName={`DMRC ORE/01 · Bid${state.lp ? ` · ₹${nf(state.quoteTariff ?? state.lp.tariff, 2)}` : ""}`}
           build={buildSave}
-          onSaved={(saved) => { setLinked(saved); setShowSave(false); setSaveMessage(`Saved “${saved.name}” version ${saved.version}: the inputs and the sizing.`); }}
+          onSaved={(saved) => { setLinked(saved); setShowSave(false); setSaveMessage(`Saved “${saved.name}” version ${saved.version}: the inputs, the sizing, the particulars and the letters.`); }}
           onClose={() => setShowSave(false)}
         />
       )}

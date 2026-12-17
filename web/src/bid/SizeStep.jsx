@@ -191,7 +191,7 @@ export default function SizeStep({ state, terms, run, startSizing, stopSizing, s
               ? <> so that {terms.rules.map((r) => r.sizingText || (r.tolerance != null ? `${r.label.toLowerCase()} holds` : `${r.label.toLowerCase()} ≥ ${pf(r.target, 0)}`)).join(", ")}{terms.greenMin && state.sources.thermal ? ` and green share ≥ ${pf(terms.greenMin, 0)}` : ""} every year,</>
               : " once the tender's supply floor is known (this tender states none the sizing can use),"}
             {" "}at the lowest {terms.years || state.fin.years}-year tariff for a {pf(state.fin.targetEquityIrr || 0, 1)} equity IRR.
-            {state.market.sell ? ` ${terms.sale === "mandated_solar" ? "Solar surplus" : "Surplus"} is sold at ${marketLabel(state, prices)} after the PPA.` : " Nothing is sold outside the PPA."}
+            {state.market.sell ? (terms.saleText ? ` ${terms.saleText(marketLabel(state, prices))}` : ` ${terms.sale === "mandated_solar" ? "Solar surplus" : "Surplus"} is sold at ${marketLabel(state, prices)} after the PPA.`) : " Nothing is sold outside the PPA."}
           </p>
           {missing.length > 0 && <ul className="bid-warnings">{missing.slice(0, 6).map((m) => <li key={m}><TriangleAlert size={12} /> {m}</li>)}</ul>}
         </div>
@@ -245,8 +245,12 @@ export default function SizeStep({ state, terms, run, startSizing, stopSizing, s
                 {on.filter((s) => s.id !== "bess").map((s) => <Stat key={s.id} label={s.title} value={`${nf(Math.max(0, mix[s.id]) / 1000, 0)} MU`} detail={pf(Math.max(0, mix[s.id]) / mix.demand, 1)} />)}
                 {state.sources.bess && <Stat label="Battery" value={`${nf(mix.battery / 1000, 0)} MU`} detail={pf(mix.battery / mix.demand, 1)} />}
                 <Stat label="Not supplied" value={`${nf(mix.unmet / 1000, 0)} MU`} detail={pf(mix.unmet / mix.demand, 1)} />
-                <Stat label={lp.market ? `Sold on IEX ${lp.market}` : "Sold in the market"} value={`${nf(mix.export / 1000, 0)} MU`}
-                  detail={mix.export > 0 ? `₹${nf(lp.market ? mix.exportRevenueCr : (mix.export * (lp.flatPrice || 0)) / 1e4, 0)} cr · ₹${nf(lp.market ? (mix.exportRevenueCr * 1e4) / mix.export : lp.flatPrice, 2)}/kWh realised` : "nothing sold"} />
+                {lp.buyerExcessShare && terms.saleTariffShare != null ? (
+                  // the buyer's first right to every sale at a share of the tariff (DMRC ORE/01)
+                  <Stat label="Sold beyond the PPA" value={`${nf(mix.export / 1000, 0)} MU`}
+                    detail={`${nf((lp.lifetime?.[0]?.buyerExcessMwh || 0) / 1000, 0)} MU to the buyer at ${pf(lp.buyerExcessShare, 0)} of the tariff · ${nf((lp.lifetime?.[0]?.exportMwh || 0) / 1000, 0)} MU ${lp.market ? `on IEX ${lp.market}` : "in the market"}`} />
+                ) : <Stat label={lp.market ? `Sold on IEX ${lp.market}` : "Sold in the market"} value={`${nf(mix.export / 1000, 0)} MU`}
+                  detail={mix.export > 0 ? `₹${nf(lp.market ? mix.exportRevenueCr : (mix.export * (lp.flatPrice || 0)) / 1e4, 0)} cr · ₹${nf(lp.market ? (mix.exportRevenueCr * 1e4) / mix.export : lp.flatPrice, 2)}/kWh realised` : "nothing sold"} />}
                 <Stat label="Curtailed" value={`${nf(mix.curtail / 1000, 0)} MU`} />
                 {lp.perYear?.[0]?.saleDays !== undefined && (
                   <Stat label="Days met in full, selling" value={`${lp.perYear[0].saleDays} of 365`}

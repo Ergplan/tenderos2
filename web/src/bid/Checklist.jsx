@@ -78,7 +78,7 @@ export function buildChecklist(state, terms, lp, bidTariff = null) {
     // a tender's own wording of the rule (DMRC ORE/01: energy to a load, not a CUF); a monthly floor
     // with a penalty may fall short at its price
     add({ id: `rule.${rule.id}`, condition: rule.label, source: prov[`rule.${rule.id}`], tender: rule.tenderText || (terms.supplyMask ? `The whole peak energy, ${where}` : `At least ${pf(rule.target, 0)} CUF, ${where}`),
-      result: worst === null ? pending : `${pf(worst, 1)} in the worst ${rule.basis === "monthly" ? "month" : "modelled year"} (years ${years.map((y) => y.year).join(", ")})${rule.penaltyMultiple != null && !outcomes.every((o) => o.met) ? `: the energy short is paid for at ${nf(rule.penaltyMultiple, 1)} × tariff` : ""}`,
+      result: worst === null ? pending : `${pf(worst, 1)} in the worst ${rule.basis === "monthly" ? "month" : "modelled year"} (years ${years.map((y) => y.year).join(", ")})${rule.penaltyMultiple != null && !outcomes.every((o) => o.met) ? `: the energy short is paid for at ${Number(Number(rule.penaltyMultiple).toFixed(2))} × tariff` : ""}`,
       status: worst === null ? "info" : outcomes.every((o) => o.met) ? "met" : rule.penaltyMultiple != null ? "info" : "failed" });
   }
   if (prov["peak.hours"]) {
@@ -131,7 +131,8 @@ export function buildChecklist(state, terms, lp, bidTariff = null) {
       result: diverted < 0.01 ? "Nothing sold while the PPA had room, in every modelled year" : `${nf(diverted, 1)} MU sold while the PPA had room`,
       status: diverted < 0.01 ? "met" : "failed" });
     add({ id: "market", condition: "What may be sold in the market", source: prov["market.sale"], tender: prov["market.sale"]?.display || "Not stated",
-      result: `${lp.exportSources === "solar" ? "Solar surplus only" : "Renewable surplus only"}, at ${lp.market ? `IEX ${lp.market} hourly prices` : `₹${nf(lp.flatPrice, 2)}/kWh`}`,
+      result: `${lp.exportSources === "solar" ? "Solar surplus only" : "Renewable surplus only"}, ${terms.saleTariffShare != null && lp.buyerExcessShare && lp.flatPrice == null && !lp.market ? `to the buyer at ${pf(lp.buyerExcessShare, 0)} of the tariff`
+        : `at ${lp.market ? `IEX ${lp.market} hourly prices` : `₹${nf(lp.flatPrice, 2)}/kWh`}${terms.saleTariffShare != null && lp.buyerExcessShare ? `, or to the buyer at ${pf(lp.buyerExcessShare, 0)} of the tariff where that is lower` : ""}`}`,
       status: terms.sale === "mandated_solar" ? (lp.exportSources === "solar" ? "met" : "failed") : terms.sale === "not_allowed" ? "failed" : "met" });
   } else if (terms.sale) {
     add({ id: "market", condition: "What may be sold in the market", source: prov["market.sale"], tender: prov["market.sale"]?.display, result: state.market.sell ? pending : "Nothing sold", status: state.market.sell && !sized ? "info" : "met" });

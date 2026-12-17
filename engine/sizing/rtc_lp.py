@@ -512,6 +512,11 @@ def solve(payload: dict, on_log=None, on_progress=None, log_limit: int = 1500, s
     tariff_esc = (1 + float(fin.get("tariffEscalation") or 0)) ** (years_arr - 1)
     om_esc = (1 + float(fin.get("omEscalation") or 0)) ** (years_arr - 1)
     surplus_price = float(fin.get("surplusPrice") or 0) if sell else 0.0
+    sale_share = payload.get("saleTariffShare")
+    if sale_share is not None:
+        sale_share = float(sale_share)
+        if not 0 <= sale_share <= 1:
+            raise LpInputError("saleTariffShare is between 0 and 1")
     # Optional hourly market price for surplus (Rs/kWh, e.g. IEX GDAM), escalating yearly; when
     # absent the flat surplusPrice applies (Round the clock)
     price_series = _series(ctx.get("surplusPrice"), "surplusPrice") if sell and ctx.get("surplusPrice") is not None else None
@@ -949,6 +954,10 @@ def solve(payload: dict, on_log=None, on_progress=None, log_limit: int = 1500, s
     for rule in block_rules:
         if rule["share"] is not None:
             share_val[rule_hours(rule)] = rule["share"]
+    # saleTariffShare (DMRC ORE/01: the buyer's first right to the energy above its offtake, at 60%
+    # of the tariff): in every hour a sale earns at most that share of the tariff, as in a rule's hours
+    if sale_share is not None:
+        share_val = np.minimum(share_val, sale_share)
     priced_share = bool(sell) and bool(np.isfinite(share_val).any())
     sale_prices = (price_series if price_series is not None else np.full(HOURS, surplus_price)) if sell else None
 
@@ -1060,6 +1069,14 @@ def solve(payload: dict, on_log=None, on_progress=None, log_limit: int = 1500, s
 
     def yearly_export_revenue(x: np.ndarray) -> np.ndarray | None:
         """Surplus sale revenue (Rs cr) in every PPA year at the hourly market price, or None."""
+        if sell and priced_share and last_weights.get("market_w") is not None:
+            # where the buyer has the first right at a share of the tariff, a sale earns the lower of
+            # that and the market's price (as the objective values it): the market's alone would
+            # overstate the income the tax timing is read from
+            lw = last_weights
+            capped = np.array([RS_CR_PER_MWH_AT_1RS * float(x[c] @ np.minimum(sale_prices, sale_cap_of(yi, lw["lam"], lw["energy_w"], lw["market_w"]))) * poi
+                               for yi, c in enumerate(ex_cols)])
+            return (weights @ capped) * (surplus_esc if price_series is not None else 1.0)
         if not sell or price_series is None:
             return None
         rep_rev = np.array([RS_CR_PER_MWH_AT_1RS * float(x[c] @ price_series) * poi for c in ex_cols])

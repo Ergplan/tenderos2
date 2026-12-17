@@ -158,8 +158,9 @@ export const TERMS = [
   // ---- Bid security and charges
   T("emd", "Bid security and charges", "EMD", "₹23.9 crore, with the bid: bank guarantee, FDR, demand draft, banker's cheque or RTGS / NEFT / IMPS", "18.1", 42,
     "Earnest Money Deposit (EMD) for an amount of INR 23.9 Crores (Indian Rupees Twenty Three Crores and Ninety Lakhs Only)"),
-  T("emdValidity", "Bid security and charges", "EMD validity", "As a bank guarantee or FDR: to 03.05.2027 (the 120 days of validity + 45 days)", "Bid Information Sheet", 4,
-    "for a period of minimum 45 days beyond the validity period of the tender i.e. 120 days + 45 days (i.e. 03.05.2027) from the tender submission end date."),
+  T("emdValidity", "Bid security and charges", "EMD validity", "As a bank guarantee or FDR: 45 days beyond the bid's 120 days of validity; the RfS prints 03.05.2027", "Bid Information Sheet", 4,
+    "for a period of minimum 45 days beyond the validity period of the tender i.e. 120 days + 45 days (i.e. 03.05.2027) from the tender submission end date.",
+    { status: "conflict", badge: "Date differs", flag: "120 + 45 days from the submission end date of 10.12.2026 is 24.05.2027, not the 03.05.2027 printed. Take the guarantee to 24.05.2027 or later, and ask DMRC which it means." }),
   T("emdForfeit", "Bid security and charges", "EMD forfeited", "On withdrawing the bid within its validity, refusing the contract, or failing to furnish the PBG or sign the PPA in time", "18.7", 47,
     "If the bidder withdraws the bid after due date and time of bid submission and during the validity of bid"),
   T("debar", "Bid security and charges", "Debarred as well", "Withdrawing after the financial package is opened also bars the bidder from DMRC's tenders for a year", "18.7 (f)", 48,

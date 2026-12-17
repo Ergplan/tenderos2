@@ -1,8 +1,9 @@
 import React, { useState } from "react";
-import { Section, Stat, nf } from "../rtc/ui";
+import { Field, Section, Stat, nf, pf } from "../rtc/ui";
+import { blendedSolarCuf } from "../bid/model";
 import { Choice } from "../seci/BidStep";
 import Cite from "./Cite.jsx";
-import { DEFAULT_SETTINGS, LOA_BY, OFFTAKES, SHORTFALL_MODES, TENDER, VALID_TO, demandOf, keyDates, moneyAtStake, settingsOf } from "./bidTerms.js";
+import { EXCESS, LOA_BY, OFFTAKES, PBG_MONTHS, SHORTFALL_MODES, SPLIT_SHARE, TENDER, VALID_TO, bgCommissionOf, demandOf, keyDates, locationsOf, moneyAtStake, penaltyMultipleOf, settingsOf, withSettings } from "./bidTerms.js";
 import { LOAD_CASES, LOAD_PAGE, MONTHS, NIGHT_HOURS, NIGHT_PLANS, SOLAR_HOURS, dayShape, loadRange } from "./load.js";
 import { PACK } from "./pack.js";
 
@@ -65,11 +66,15 @@ function LoadDay({ settings }) {
  */
 export default function BidInputs({ state, setState, terms }) {
   const fx = settingsOf(state.dmrc);
-  const setFx = (patch) => setState((s) => ({ ...s, dmrc: { ...DEFAULT_SETTINGS, ...(s.dmrc || {}), ...patch }, lp: null }));
+  const setFx = (patch) => setState((s) => withSettings(s, patch));
   const load = demandOf(fx);
   const dates = keyDates(fx.loaDate);
   const tariff = state.quoteTariff ?? state.lp?.tariff ?? null;
   const money = moneyAtStake(tariff);
+  const bg = bgCommissionOf(fx, tariff);
+  const sized = state.lp?.sizes || null;
+  const places = locationsOf(fx, sized);
+  const cuf1 = state.src?.solar?.cuf;
   const loadHref = `${PACK.folder}RfS.pdf#page=${LOAD_PAGE}`;
   return (
     <>
@@ -113,37 +118,86 @@ export default function BidInputs({ state, setState, terms }) {
 
       <Section index="3.3" title="Shortfall in the non-solar hours" note="The developer guarantees the whole 250 MU; what falls short costs 1.5 × the tariff">
         <Choice options={SHORTFALL_MODES} value={fx.shortfall} onChange={(v) => setFx({ shortfall: v })} testid="dmrc-shortfall" />
-        <p className="rtc-note">
-          The penalty is counted for the year, apart for the solar and the non-solar hours; outages do not reduce the guarantee, grid unavailability does. GST on the penalty is not in the model.
+        <div className="rtc-field" data-testid="dmrc-gst">
+          <div className="rtc-field-top"><span>GST on the penalty</span></div>
+          <YesNo value={fx.gstOnPenalty} onChange={(v) => setFx({ gstOnPenalty: v })} testid="dmrc-gst-choice"
+            yes="The penalty costs 1.5 × the tariff + 18% GST: 1.77 × the tariff on each unit short, as the RfS words it"
+            no="The penalty is counted at 1.5 × the tariff, without GST" />
+        </div>
+        <p className="rtc-note" data-testid="dmrc-penalty-note">
+          Each unit short in the non-solar hours costs {nf(penaltyMultipleOf(fx), 2)} × the tariff{fx.shortfall === "hard" ? " (the plant is sized to have none)" : ""} and earns nothing.
+          The penalty is counted for the year, apart for the solar and the non-solar hours; outages do not reduce the guarantee, grid unavailability does.
           {" "}<Cite id="shortfall" compact /> <Cite id="shortfallRate" compact /> <Cite id="separate" compact /> <Cite id="outages" compact /> <Cite id="grid" compact />
         </p>
       </Section>
 
-      <Section index="3.4" title="Energy DMRC does not take" note="What the load and the battery leave over, within the 150 MW of connectivity">
-        <div className="rtc-grid rtc-grid-2">
-          <div className="rtc-field" data-testid="dmrc-sell">
-            <div className="rtc-field-top"><span>Sell the surplus on the exchange</span></div>
-            <YesNo value={Boolean(state.market?.sell)} testid="dmrc-sell-choice"
-              onChange={(v) => setState((s) => ({ ...s, market: { ...s.market, sell: v, source: v && (!s.market?.source || s.market.source === "flat") ? "GDAM" : s.market?.source }, filled: { ...s.filled, "market.sell": false }, lp: null }))}
-              yes="After DMRC's load and the battery's charging, the solar left over is sold hour by hour at the market's price"
-              no="Nothing is sold: the surplus is curtailed" />
-          </div>
-          {state.market?.sell && (
-            <div className="rtc-field" data-testid="dmrc-sell-market">
-              <div className="rtc-field-top"><span>Market</span></div>
-              <Choice value={state.market.source} testid="dmrc-sell-market-choice"
-                onChange={(v) => setState((s) => ({ ...s, market: { ...s.market, source: v }, lp: null }))}
-                options={{
-                  GDAM: { label: "IEX GDAM (green day-ahead)", detail: "Renewable power at the green price; the usual market for an RE plant" },
-                  DAM: { label: "IEX DAM (day-ahead)", detail: "The conventional day-ahead market" },
-                  RTM: { label: "IEX RTM (real-time)", detail: "Half-hourly sessions close to delivery" },
-                }} />
-            </div>
-          )}
+      <Section index="3.4" title="Energy DMRC does not take" note="What the load and the battery leave over, within the 150 MW of connectivity; DMRC has the first right to it at 60% of the tariff">
+        <div className="rtc-field" data-testid="dmrc-excess-field">
+          <div className="rtc-field-top"><span>What happens to the surplus</span></div>
+          <Choice options={EXCESS} value={fx.excess} onChange={(v) => setFx({ excess: v })} testid="dmrc-excess" />
         </div>
-        <p className="rtc-note">
-          DMRC has the first right to energy above 500 MU a year, at 60% of the tariff; the RfS does not say what the developer may do with what DMRC leaves, and the transmission charges on a sale to others are the seller's. The model sells at the exchange's price and does not apply the 60% rate: ask DMRC, and switch the sale off for the cautious case.
+        {(fx.excess === "market" || fx.excess === "firstRight") && (
+          <div className="rtc-field" data-testid="dmrc-sell-market">
+            <div className="rtc-field-top"><span>Exchange</span></div>
+            <Choice value={state.market.source} testid="dmrc-sell-market-choice"
+              onChange={(v) => setState((s) => ({ ...s, market: { ...s.market, source: v }, lp: null }))}
+              options={{
+                GDAM: { label: "IEX GDAM (green day-ahead)", detail: "Renewable power at the green price; the usual market for an RE plant" },
+                DAM: { label: "IEX DAM (day-ahead)", detail: "The conventional day-ahead market" },
+                RTM: { label: "IEX RTM (real-time)", detail: "Half-hourly sessions close to delivery" },
+              }} />
+          </div>
+        )}
+        <p className="rtc-note" data-testid="dmrc-excess-note">
+          {fx.excess === "market" && "The model sells every hour's surplus at the exchange's price, as if DMRC never used its right. "}
+          {fx.excess === "firstRight" && "A buyer with a first right uses it when it is the cheaper for it: in each hour the surplus earns the lower of 60% of the tariff and the exchange's price. The cautious of the two selling cases. "}
+          {fx.excess === "dmrc" && "Every unit of the surplus is paid by DMRC at 60% of the tariff, whatever the exchange pays: the best case when 60% of the tariff is above the exchange's midday price, and DMRC is not obliged to take it. "}
+          {fx.excess === "none" && "Nothing is earned on the surplus: the cautious case. "}
+          The RfS gives DMRC the first right to the energy above 500 MU a year and does not say what the developer may do with what DMRC leaves; the transmission charges on a sale to others are the seller's. Ask DMRC.
           {" "}<Cite id="excess" compact /> <Cite id="allRe" compact /> <Cite id="istsAfterCod" compact />
+        </p>
+      </Section>
+
+      <Section index="3.4.1" title="Locations" note="Anywhere in India, on one location or two; with two, each holds 40% to 60% of the solar and battery capacity">
+        <div className="rtc-field" data-testid="dmrc-split">
+          <div className="rtc-field-top"><span>The project is on</span></div>
+          <Choice value={fx.split ? "two" : "one"} onChange={(v) => setFx({ split: v === "two" })} testid="dmrc-split-choice"
+            options={{
+              one: { label: "One location", detail: "The solar and the battery together at one ISTS substation" },
+              two: { label: "Two locations", detail: "Two units, each with its own solar, battery and delivery point at 220 kV or above; one developer owns both" },
+            }} />
+        </div>
+        {fx.split && (
+          <>
+            <div className="rtc-grid rtc-grid-3">
+              <div data-testid="dmrc-split-share"><Field label="Capacity at the first location" unit="%" pct value={fx.splitShare} onChange={(v) => setFx({ splitShare: v })} step={1} min={SPLIT_SHARE.min * 100} max={SPLIT_SHARE.max * 100}
+                hint={`${Math.round(SPLIT_SHARE.min * 100)}% to ${Math.round(SPLIT_SHARE.max * 100)}%; the second location holds the rest`} /></div>
+              <div data-testid="dmrc-split-cuf"><Field label="Solar CUF at the second location" unit="%" pct value={fx.cuf2} onChange={(v) => setFx({ cuf2: v })} step={0.1} min={10} max={40} digits={2} allowEmpty
+                hint={fx.cuf2 ? `The first location's is ${cuf1 ? pf(cuf1, 1) : "on the Design step"}; the plant's is ${cuf1 ? pf(blendedSolarCuf(state), 2) : "–"}` : `Empty: the first location's${cuf1 ? `, ${pf(cuf1, 1)}` : " (Design step)"}`} /></div>
+              <div data-testid="dmrc-split-evac"><Field label="Second location's connection" unit="₹ cr" value={fx.evacuation2Cr} onChange={(v) => setFx({ evacuation2Cr: v })} step={1} min={0} max={2000}
+                hint="Its line and bays to the ISTS substation, in the project cost; the first location's is the evacuation cost on the Design step" /></div>
+            </div>
+            <table className="win-table" data-testid="dmrc-split-table">
+              <thead><tr><th>Location</th><th>Share</th><th>Solar, MWac</th><th>Battery, MW / MWh</th><th>Load to connect for, MW</th></tr></thead>
+              <tbody>
+                {places.map((l, i) => (
+                  <tr key={i}>
+                    <td>{i === 0 ? "First" : "Second"}</td>
+                    <td>{pf(l.share, 0)}</td>
+                    <td>{sized ? nf(l.solarMw, 0) : "after sizing"}</td>
+                    <td>{sized ? `${nf(l.bessMw, 0)} / ${nf(l.bessMwh, 0)}` : "after sizing"}</td>
+                    <td>{nf(l.loadMw, 0)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
+        )}
+        <p className="rtc-note">
+          {fx.split
+            ? "The solar profile is the two locations' by their shares: the second with its own CUF and its own weather (a typical year with other cloudy days), which evens out the supply a little. The battery is split in the same shares, and the dispatch runs the two as one plant: it does not stop one location's solar from standing in for the other's battery, so check the smaller location on its own if the two differ much. "
+            : "One location: the plant on the Design step, with its losses to the delivery point. "}
+          <Cite id="locations" compact /> <Cite id="locationShare" compact /> <Cite id="voltage" compact /> <Cite id="colocated" compact /> <Cite id="locationChange" compact />
         </p>
       </Section>
 
@@ -184,7 +238,30 @@ export default function BidInputs({ state, setState, terms }) {
           <Stat label="Experience" value="20 MWp solar or 20 MWh BESS" detail={<>one project in the last 7 years <Cite id="technicalBess" compact /></>} />
           <Stat label="Tender fee with GST" value={`₹${nf(money.tenderFeeRs, 0)}`} detail={<Cite id="tenderFee" compact />} />
         </div>
-        <p className="rtc-note">The guarantees' commission is not in the financial model: add it to the operating cost on the Finance inputs step if you carry it in the project. <Cite id="cbg" compact /> <Cite id="cbgValidity" compact /></p>
+      </Section>
+
+      <Section index="3.7" title="Bank guarantees' commission" note="The EMD, the PBG and the Contract Bank Guarantee, when they are bank guarantees the project pays for">
+        <div className="rtc-grid rtc-grid-2">
+          <div className="rtc-field" data-testid="dmrc-bg">
+            <div className="rtc-field-top"><span>Carry the commission in the project</span></div>
+            <YesNo value={fx.bgCommission} onChange={(v) => setFx({ bgCommission: v })} testid="dmrc-bg-choice"
+              yes="The EMD's and the PBG's commission go in the project cost, the Contract Bank Guarantee's in each year's operating cost"
+              no="Not in the model: the guarantees are carried by the sponsor, or given as deposits" />
+          </div>
+          {fx.bgCommission && (
+            <div data-testid="dmrc-bg-rate"><Field label="Commission" unit="% a year" value={fx.bgRatePct} onChange={(v) => setFx({ bgRatePct: v })} step={0.05} min={0} max={10}
+              hint="On the guaranteed amount; banks quote about 0.5% to 1.5% a year, more without full margin" /></div>
+          )}
+        </div>
+        {fx.bgCommission && (
+          <div className="rtc-grid rtc-grid-4" data-testid="dmrc-bg-result">
+            <Stat label="EMD, 165 days" value={`₹${nf(bg.emdCr, 2)} cr`} detail="the bid's 120 days of validity + 45" />
+            <Stat label={`PBG, ${nf(PBG_MONTHS, 1)} months`} value={`₹${nf(bg.pbgCr, 2)} cr`} detail="from a month after the LoA to 45 days after the SCSD" />
+            <Stat label="In the project cost" value={`₹${nf(bg.capexCr, 2)} cr`} detail="the two together" />
+            <Stat label="Contract Bank Guarantee, a year" value={`₹${nf(bg.cbgPerYearCr, 2)} cr`} detail={`on ₹${nf(bg.cbgCr, 0)} cr: 450 MU at ₹${nf(bg.tariff, 2)}/kWh (${state.quoteTariff ? "your quote" : state.lp ? "the sized tariff" : "a first guess, until the plant is sized"}), for the 25 years`} />
+          </div>
+        )}
+        <p className="rtc-note"><Cite id="emdValidity" compact /> <Cite id="pbg" compact /> <Cite id="cbg" compact /> <Cite id="cbgAmount" compact /> <Cite id="cbgValidity" compact /></p>
       </Section>
     </>
   );

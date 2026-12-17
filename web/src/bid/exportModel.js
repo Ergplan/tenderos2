@@ -125,11 +125,11 @@ export function modelExport({ state, terms, finance, costs, fin, prices, bess, o
   const buyerSold = finance.rows.some((r) => r.buyerExcessMu > 0);
   const energy = { title: "Energy and tariff", lines: [
     ["Contracted energy", "demandMu", "mu", "MU"], ["Delivered to the procurer", "deliveredMu", "mu", "MU"], ["Delivered ÷ contracted", "dfr", "pct", "", false],
-    [buyerSold ? "Sold, in the market and to the buyer" : "Sold in the market", "excessMu", "mu", "MU"], ...(buyerSold ? [["Of which the buyer takes at half the tariff (Solar Hours excess)", "buyerExcessMu", "mu", "MU"]] : []), ...energyMu, ["Tariff", "tariff", "tariff", "₹/kWh", false],
+    [buyerSold ? "Sold, in the market and to the buyer" : "Sold in the market", "excessMu", "mu", "MU"], ...(buyerSold ? [[terms?.workbookLabels?.buyerMu || "Of which the buyer takes at half the tariff (Solar Hours excess)", "buyerExcessMu", "mu", "MU"]] : []), ...energyMu, ["Tariff", "tariff", "tariff", "₹/kWh", false],
   ] };
   const revenue = { title: "Revenue", lines: [
     ["PPA supply revenue", "energyRevenue"], [lp.market ? `Market sale revenue (IEX ${lp.market})` : "Market sale revenue", "surplusRevenue"],
-    ...(buyerSold ? [["Solar Hours excess sold to the buyer", "buyerRevenue"]] : []), ["Shortfall penalty", "penalty"], ["Total revenue", "revenue"],
+    ...(buyerSold ? [[terms?.workbookLabels?.buyerRev || "Solar Hours excess sold to the buyer", "buyerRevenue"]] : []), ["Shortfall penalty", "penalty"], ["Total revenue", "revenue"],
   ] };
   // SECI-FDRE-X: the power bought (green market, bilateral) and the PSM discount, when there are any
   const bought = finance.rows.some((r) => (r.charging || 0) > 0);

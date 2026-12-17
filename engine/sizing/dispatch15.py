@@ -187,6 +187,8 @@ def _inputs(payload: dict) -> dict:
         "flat_price": float(fin.get("surplusPrice") or 0) if sell else 0.0,
         "sale_cap": RLP._series(ctx["surplusCapMw"], "surplusCapMw") if sell and ctx.get("surplusCapMw") is not None else None,
         "ppa_first": bool(payload.get("ppaFirst")) and sell,
+        # the buyer's first right to every sale at a share of the tariff (as rtc_lp's saleTariffShare)
+        "sale_share": min(1.0, max(0.0, float(payload["saleTariffShare"]))) if payload.get("saleTariffShare") is not None else None,
         # SECI-FDRE-X (RfS 8.1.f): nothing is sold on a day the supply is short; on a day met in full
         # the surplus earns the market price (see dispatch_years)
         "met_days": bool(payload.get("ppaFirst")) and sell and bool(payload.get("saleOnMetDays")),
@@ -236,7 +238,13 @@ def _rule_groups(rule: dict, peak_mask_blocks: np.ndarray | None) -> list[tuple[
     if rule["hours"] == "any":
         cand = peak_mask_blocks if peak_mask_blocks is not None else np.ones(BLOCKS, bool)
         return [(m, in_month(m) & (HOUR_OF_DAY_BLOCK == h) & cand) for m in months for h in sorted(set(HOUR_OF_DAY_BLOCK[cand].tolist()))]
-    hours = peak_mask_blocks if rule["hours"] == "peak" else np.ones(BLOCKS, bool)
+    # the peak hours, the hours outside them (as rtc_lp's rule_hours), or every hour
+    if rule["hours"] == "peak":
+        hours = peak_mask_blocks
+    elif rule["hours"] == "offpeak" and peak_mask_blocks is not None:
+        hours = ~peak_mask_blocks
+    else:
+        hours = np.ones(BLOCKS, bool)
     return [(m, in_month(m) & hours) for m in months]
 
 
@@ -273,6 +281,8 @@ def _build(inp: dict, sizes: dict, tariff: float, year: int) -> dict:
             target[mask] = np.minimum(target[mask], rule["max"] * dem[mask])
         if rule["basis"] == "block" and rule["share"] is not None:
             share_b[_block_mask(rule, peak_blocks, solar_blocks)] = rule["share"]
+    if inp["sale_share"] is not None:
+        share_b = np.minimum(share_b, inp["sale_share"])
     lam = tariff * (1 + float(fin.get("tariffEscalation") or 0)) ** (year - 1)
 
     # ---- columns, each a block of BLOCKS: dir, ch, dis, u (SoC above the floor), [ex], [bio], [plants]

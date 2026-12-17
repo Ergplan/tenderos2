@@ -88,6 +88,13 @@ export default function Dispatch15({ lp, start, workbook = null, onDone = null }
   const priced = rules.length > 0 && rules.every((r) => r.basis === "block" && r.penaltyMultiple != null);
   // SECI-FDRE-X: a monthly rule with a free share and a penalty beyond it; the power bought
   const monthly = rules.length > 0 && rules.every((r) => r.tolerance != null && r.penaltyMultiple != null);
+  // DMRC ORE/01: a monthly rule with a penalty beside a hard floor: the first's shortfall is paid as
+  // the sizing chose, and only the hard floor can fail
+  const isPriced = (r) => r.tolerance != null && r.penaltyMultiple != null;
+  const pricedRule = !monthly && !priced ? rules.find(isPriced) : null;
+  const hardFailed = (y) => (y.rules || []).some((r) => !isPriced(r) && !r.met);
+  const hardFailedYears = pricedRule ? years.filter(hardFailed) : [];
+  const shortYears = pricedRule ? years.filter((y) => (y.penalisedMu || 0) > 0.0005) : [];
   const buying = years.some((y) => y.boughtMu != null);
   const penalisedYears = monthly ? years.filter((y) => (y.penalisedMu || 0) > 0.0005) : [];
   const xlsxUrl = jobId ? `/api/bid/dispatch15/${jobId}/xlsx` : null;
@@ -154,10 +161,18 @@ export default function Dispatch15({ lp, start, workbook = null, onDone = null }
       {job?.status === "failed" && <div className="alert"><TriangleAlert size={14} /> {job.error}</div>}
       {error && <div className="alert"><TriangleAlert size={14} /> {error}</div>}
       {done && (
-        <div className={`bid-mode ${failedYears.length ? "rules" : ""}`} data-testid="bid-d15-verdict">
-          {failedYears.length ? <TriangleAlert size={14} /> : <CheckCircle2 size={14} />}
+        <div className={`bid-mode ${(pricedRule ? hardFailedYears : failedYears).length ? "rules" : ""}`} data-testid="bid-d15-verdict">
+          {(pricedRule ? hardFailedYears : failedYears).length ? <TriangleAlert size={14} /> : <CheckCircle2 size={14} />}
           <span>
-            {monthly
+            {pricedRule
+              ? (hardFailedYears.length
+                ? `In 15-minute blocks the plant misses a floor that carries no penalty in ${hardFailedYears.length} of ${years.length} years (years ${hardFailedYears.map((y) => y.year).join(", ")}). Size again with a larger plant. `
+                : "")
+                + (shortYears.length
+                  ? `In 15-minute blocks the ${(pricedRule.label || "priced supply").toLowerCase()} falls short in ${shortYears.length} of ${years.length} years: ${nf(shortYears.reduce((a, y) => a + y.penalisedMu, 0), 1)} MU in all, paid at ${Number(Number(pricedRule.penaltyMultiple).toFixed(2))} × the tariff, as the sizing chose.`
+                  : `The ${(pricedRule.label || "priced supply").toLowerCase()} is complete in all ${years.length} years in 15-minute blocks: no penalty.`)
+                + (hardFailedYears.length ? "" : " Every other floor is met.")
+              : monthly
               ? (penalisedYears.length
                 ? `In 15-minute blocks the month's peak energy falls short beyond the free ${pf(rules[0].tolerance, 0)} in ${penalisedYears.length} of ${years.length} years: ${nf(penalisedYears.reduce((a, y) => a + y.penalisedMu, 0), 2)} MU in all, paid at ${rules[0].penaltyMultiple} × the tariff, as the sizing chose.`
                 : `Every month of all ${years.length} years is within the free ${pf(rules[0].tolerance, 0)} in 15-minute blocks: no penalty.`)
@@ -184,7 +199,7 @@ export default function Dispatch15({ lp, start, workbook = null, onDone = null }
             <span>Sold</span>
           </div>
           {years.map((y) => (
-            <div key={y.year} className={`bid-d15-row ${y.allMet ? "" : "failed"}`}>
+            <div key={y.year} className={`bid-d15-row ${(pricedRule ? !hardFailed(y) : y.allMet) ? "" : "failed"}`}>
               <span>{y.year}</span>
               {y.rules.map((r) => (r.basis === "block"
                 ? <span key={r.id} className={r.met ? "ok" : r.penaltyMultiple != null ? "warn" : "bad"} title={`${nf(r.shortfallMu, 2)} MU short; lowest block ${pf(r.achieved, 1)}`}>{r.met ? <CheckCircle2 size={12} /> : <XCircle size={12} />} {pf(r.hoursMet, 1)} of blocks</span>

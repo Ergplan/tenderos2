@@ -49,7 +49,7 @@ export const PACK = {
       note: "On the CPP portal.",
       source: Q(7, "Tender submission start date: 03.12.2026 (0900 hrs).") },
     { id: "onlineDeadline", label: "Bid submission deadline; EMD in original at DMRC", date: "2026-12-10", time: "15:00", basis: "rfs",
-      note: "The online bid and, at Metro Bhawan, the tender security in original, both by 15:00. The bid stays valid 120 days from this date (to 09.04.2027) and an EMD by bank guarantee or FDR to 03.05.2027.",
+      note: "The online bid and, at Metro Bhawan, the tender security in original, both by 15:00. The bid stays valid 120 days from this date (to 09.04.2027); an EMD by bank guarantee or FDR runs 45 days longer (the RfS prints 03.05.2027; 165 days end on 24.05.2027).",
       source: Q(7, "Tender submission end date: 10.12.2026 (1500 hrs).") },
     { id: "technoOpening", label: "Technical bid opening", date: "2026-12-11", time: "15:00", basis: "rfs",
       note: "Online, and at Metro Bhawan for the bidders who attend.",
@@ -145,6 +145,7 @@ export const PACK = {
     "The delay penalty rises, and the tariff falls by ₹0.85/kWh for the whole term, when supply starts after 30.06.2028 (10.5.5, p. 36), while the SCSD is 15 months from the LoA (10.5.1, p. 35). Confirm what applies if the LoA is issued after 30.03.2027, so that the SCSD itself falls after 30.06.2028.",
     "The Contract Bank Guarantee is “1 Year x AGEO x Applicable PPA Tariff” (19.2, p. 50): 450 MU at the tariff, some ₹225 crore at ₹5.00/kWh, renewed for 25 years. Confirm the amount, and whether it reduces over the term.",
     "Clause 4 (p. 21) passes any VGF or subsidy for the battery into the tariff “similar to a Change in Law event”. Confirm the mechanism (the PPA's) and whether the tariff is reduced by the full benefit.",
+    "The Bid Information Sheet (p. 4) asks for the tender security to be valid “120 days + 45 days (i.e. 03.05.2027)” from the submission end date. Counted from 10.12.2026, 165 days end on 24.05.2027: confirm the date the guarantee must run to.",
     "The RfS's own dates are in the past for a bid prepared now: submission closed on 10.12.2026 and the technical bids were opened on 11.12.2026 (Bid Information Sheet, p. 7). Check the CPP portal for a corrigendum extending the dates before relying on them.",
   ],
 };

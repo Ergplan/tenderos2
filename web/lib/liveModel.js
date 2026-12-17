@@ -762,7 +762,7 @@ export function addLiveModel(wb, m, { dispatchRows = true, sensitivity = true, b
   inp("sell", "Sell surplus in the market", "Yes / No", { v: fi.sellSurplus ? "Yes" : "No", kind: "input", list: ["Yes", "No"], source: src("market.sell") });
   // SECI FDRE-RTC-V (Amendment-03): the buyer's first right to the Solar Hours excess, at a share of the tariff
   const buyer = m.ops.some((o) => (o.buyerExcessMWh || 0) > 0);
-  if (buyer) inp("buyerShare", "Solar Hours excess taken by the buyer at", "× tariff", { v: m.ops.find((o) => o.buyerExcessShare > 0)?.buyerExcessShare || 0, kind: "input", fmt: "x", source: "Tender", note: "Amendment-03: power above 60% in a Solar Hour goes first to the buyer at 50% of the tariff; it takes it when the market pays more" });
+  if (buyer) inp("buyerShare", m.labels?.buyerShare || "Solar Hours excess taken by the buyer at", "× tariff", { v: m.ops.find((o) => o.buyerExcessShare > 0)?.buyerExcessShare || 0, kind: "input", fmt: "x", source: "Tender", note: m.labels?.buyerShareNote || "Amendment-03: power above 60% in a Solar Hour goes first to the buyer at 50% of the tariff; it takes it when the market pays more" });
   inp("flatPrice", hourly ? "Market sale price (flat; the PPA years use the hourly prices)" : "Market sale price", "₹/kWh", { v: fi.surplusPrice || 0, kind: "input", fmt: "tariff", source: hourly ? "Used beyond the PPA when no price is set above" : fi.sellSurplus ? "Your input (flat price)" : "Not used: no market sale" });
   inp("target", "Annual supply floor", "% of contracted", { v: m.dfrTarget || 0, kind: "input", fmt: "pct", source: src("target", "Tender") });
   inp("penalty", "Shortfall penalty", "₹/kWh short", { v: fi.shortfallPenalty || 0, kind: "input", fmt: "tariff", source: src("fin.shortfallPenalty", "Model default") });
@@ -1271,7 +1271,7 @@ export function addLiveModel(wb, m, { dispatchRows = true, sensitivity = true, b
   optRow("deliveredRaw", "Delivered to the procurer (the dispatch)", "MU", (o) => mu(o.deliveredMWh), { dispatchKey: "delivered", blockKey: "supplied", note: dsp ? "The modelled years' hour-by-hour sheets (Dispatch Y…), summed; years between them interpolated as the sizing does" : blocks ? blockNote(`The energy supplied in every 15-minute block ("${blocks.sheets.supplied}")`) : undefined });
   const soldText = buyer ? "Sold, in the market and to the buyer" : "Sold in the market";
   optRow("excessRaw", `${soldText} (the dispatch)`, "MU", (o) => mu(o.excessMWh + (o.buyerExcessMWh || 0)), { dispatchKey: dsp?.sell ? "soldMeter" : null, blockKey: buyer ? null : "sold", note: blocks && !buyer ? blockNote(`The surplus sold in every 15-minute block ("${blocks.sheets.sold}")`) : undefined });
-  if (buyer) optRow("buyerMuRaw", "Of which the buyer takes (Solar Hours excess; the dispatch)", "MU", (o) => mu(o.buyerExcessMWh), { note: "The Solar Hours above 60% sold in hours where the market pays more than the buyer's share of the tariff: the buyer takes those" });
+  if (buyer) optRow("buyerMuRaw", m.labels?.buyerMu ? `${m.labels.buyerMu} (the dispatch)` : "Of which the buyer takes (Solar Hours excess; the dispatch)", "MU", (o) => mu(o.buyerExcessMWh), { note: m.labels?.buyerMuNote || "The Solar Hours above 60% sold in hours where the market pays more than the buyer's share of the tariff: the buyer takes those" });
   S.group("The model's energy (after the operating factors)");
   S.series("demand", "Contracted energy", "MU", { f: (y) => `${S.at("demandRaw", y)}*${S.at("opFactor", y)}`, v: (y) => S.v("demandRaw", y) * opFactorV(y), fmt: "mu", total: true });
   S.series("delivered", "Delivered to the procurer", "MU", { f: (y) => `${S.at("deliveredRaw", y)}*${S.at("kUp", y)}`, v: (y) => S.v("deliveredRaw", y) * kUpV(y), fmt: "mu", total: true });
@@ -1280,7 +1280,7 @@ export function addLiveModel(wb, m, { dispatchRows = true, sensitivity = true, b
     v: (y) => (S.v("excessRaw", y) - (buyer && !inPpa(y) ? S.v("buyerMuRaw", y) : 0)) * kUpV(y), fmt: "mu", total: true, note: "Beyond the PPA the buyer takes nothing: every unit is sold in the market",
   });
   if (buyer) {
-    S.series("buyerMu", "Of which the buyer takes (Solar Hours excess)", "MU", { f: (y) => `IF(${S.yr(y)}<=${S.s("ppaYears")},${S.at("buyerMuRaw", y)}*${S.at("kUp", y)},0)`, v: (y) => (inPpa(y) ? S.v("buyerMuRaw", y) * kUpV(y) : 0), fmt: "mu", total: true });
+    S.series("buyerMu", m.labels?.buyerMu || "Of which the buyer takes (Solar Hours excess)", "MU", { f: (y) => `IF(${S.yr(y)}<=${S.s("ppaYears")},${S.at("buyerMuRaw", y)}*${S.at("kUp", y)},0)`, v: (y) => (inPpa(y) ? S.v("buyerMuRaw", y) * kUpV(y) : 0), fmt: "mu", total: true });
     S.series("marketMu", "Of which sold in the market", "MU", { f: (y) => `${S.at("excess", y)}-${S.at("buyerMu", y)}`, v: (y) => S.v("excess", y) - S.v("buyerMu", y), fmt: "mu", total: true });
   }
   S.series("dfr", "Delivered ÷ contracted", "%", {
@@ -1387,7 +1387,7 @@ export function addLiveModel(wb, m, { dispatchRows = true, sensitivity = true, b
     note: recIncome ? "Energy sold × the realised price, plus the REC proceeds" : undefined,
   });
   if (buyer) {
-    S.series("buyerRev", "Solar Hours excess sold to the buyer", "₹ cr", {
+    S.series("buyerRev", m.labels?.buyerRev || "Solar Hours excess sold to the buyer", "₹ cr", {
       f: (y) => `IF(${S.s("sell")}="Yes",${S.at("buyerMu", y)}*${S.s("buyerShare")}*${S.at("trf", y)}/10,0)`,
       v: (y) => (S.v("sell") === "Yes" ? (S.v("buyerMu", y) * S.v("buyerShare") * S.v("trf", y)) / 10 : 0), total: true,
       note: "MU × the buyer's share × the year's tariff ÷ 10 = ₹ crore",
@@ -2484,7 +2484,7 @@ function addScheduleSheets(wb, sheets, S, { N, NP, yearRow, refiOn, tenorUsed, r
     T.section("Revenue");
     linked(T, "ppaRev", "PPA supply revenue", "₹ cr");
     linked(T, "mktRev", "Market sale revenue", "₹ cr");
-    if (has("buyerRev")) linked(T, "buyerRev", "Solar Hours excess sold to the buyer", "₹ cr");
+    if (has("buyerRev")) linked(T, "buyerRev", label("buyerRev", "Solar Hours excess sold to the buyer"), "₹ cr");
     linked(T, "penaltyCr", "Less: shortfall penalty", "₹ cr");
     if (has("blockPenCr")) linked(T, "blockPenCr", `Less: ${label("blockPen", "time-block shortfall penalty").replace(/^./, (c) => c.toLowerCase())}`, "₹ cr");
     if (has("cfdPenCr")) linked(T, "cfdPenCr", "Less: weekly shortfall penalty (SECI CfD-I)", "₹ cr");
@@ -3190,7 +3190,7 @@ function dispatchInput(d, years) {
  * Returns null when there is no year to model.
  */
 /** The rows a request may name for its tender (m.labels). */
-const LABEL_KEYS = ["energySection", "boughtGroup", "charging", "chargingNote", "chargingCost", "pxFees", "pxFeesNote", "pxFeeCost", "blockShort", "blockShortNote", "blockMult", "blockMultNote", "blockPen", "blockPenNote"];
+const LABEL_KEYS = ["energySection", "boughtGroup", "charging", "chargingNote", "chargingCost", "pxFees", "pxFeesNote", "pxFeeCost", "blockShort", "blockShortNote", "blockMult", "blockMultNote", "blockPen", "blockPenNote", "buyerShare", "buyerShareNote", "buyerMu", "buyerMuNote", "buyerRev"];
 
 export function liveModelInput(raw) {
   if (!raw || typeof raw !== "object" || !Array.isArray(raw.ops) || !raw.ops.length) return null;
