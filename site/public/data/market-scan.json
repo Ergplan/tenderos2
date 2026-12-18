@@ -1,6 +1,6 @@
 {
  "note": "Open tenders at SECI and NHPC and what changed, read daily from their public tender lists and details pages without opening any document.",
- "scannedAt": "2026-12-17T01:51:47",
+ "scannedAt": "2026-12-18T01:51:50",
  "sources": [
   "https://www.seci.co.in/tenders",
   "https://www.seci.co.in/tenders/results",
@@ -41,7 +41,7 @@
    "firstSeen": "2026-10-07",
    "status": "open",
    "lastAmendment": "2026-11-25",
-   "daysToBid": -13
+   "daysToBid": -14
   },
   {
    "source": "SECI",
@@ -89,7 +89,7 @@
    "firstSeen": "2026-04-19",
    "status": "open",
    "lastAmendment": "2026-11-05",
-   "daysToBid": -10
+   "daysToBid": -11
   },
   {
    "source": "SECI",
@@ -121,7 +121,7 @@
    "firstSeen": "2026-10-07",
    "status": "open",
    "lastAmendment": "2026-10-29",
-   "daysToBid": -9
+   "daysToBid": -10
   },
   {
    "source": "SECI",
@@ -149,9 +149,9 @@
    ],
    "fingerprint": "27ba7046a6bb7068",
    "firstSeen": "2026-09-18",
-   "status": "amended",
+   "status": "open",
    "lastAmendment": "2026-12-03",
-   "daysToBid": -9
+   "daysToBid": -10
   },
   {
    "source": "SECI",
@@ -181,7 +181,7 @@
    "firstSeen": "2026-10-07",
    "status": "open",
    "lastAmendment": "2026-12-01",
-   "daysToBid": -9
+   "daysToBid": -10
   },
   {
    "source": "SECI",
@@ -224,7 +224,7 @@
    "firstSeen": "2026-10-01",
    "status": "amended",
    "lastAmendment": "2026-12-04",
-   "daysToBid": -6
+   "daysToBid": -7
   },
   {
    "source": "SECI",
@@ -256,7 +256,7 @@
    "firstSeen": "2026-09-24",
    "status": "open",
    "lastAmendment": "2026-10-28",
-   "daysToBid": -3
+   "daysToBid": -4
   },
   {
    "source": "SECI",
@@ -286,7 +286,7 @@
    "firstSeen": "2026-10-01",
    "status": "amended",
    "lastAmendment": "2026-12-08",
-   "daysToBid": -2
+   "daysToBid": -3
   },
   {
    "source": "SECI",
@@ -311,7 +311,7 @@
    "firstSeen": "2026-09-30",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 1
+   "daysToBid": 0
   },
   {
    "source": "SECI",
@@ -331,22 +331,26 @@
    "scheme": null,
    "ipp": true,
    "summary": "Battery storage (standalone BESS), 4,000 MW / 16,000 MWh; for developers: a power-supply or tariff bid. Bids are due 18 Dec 2026, 18:00. Pre-bid meeting 6 Nov 2026, 14:30. Bids open 23 Dec 2026, 10:00.",
-   "documents": 7,
+   "documents": 8,
    "amendments": [
     {
-     "name": "Amendment 011",
-     "date": "2026-12-02"
+     "name": "Amendment 02",
+     "date": "2026-12-17"
     },
     {
-     "name": "Pre Bid Clarifications1",
-     "date": "2026-12-02"
+     "name": "Amendment 01 4GW 16GWh",
+     "date": "2026-12-17"
+    },
+    {
+     "name": "Pre Bid Clarifications 4GW 16GWh",
+     "date": "2026-12-17"
     }
    ],
-   "fingerprint": "c7c1a2ec3a7c4da0",
+   "fingerprint": "dac7d46ad4c65830",
    "firstSeen": "2026-10-28",
-   "status": "open",
-   "lastAmendment": "2026-12-02",
-   "daysToBid": 1
+   "status": "amended",
+   "lastAmendment": "2026-12-17",
+   "daysToBid": 0
   },
   {
    "source": "SECI",
@@ -378,7 +382,7 @@
    "firstSeen": "2026-11-21",
    "status": "amended",
    "lastAmendment": "2026-12-14",
-   "daysToBid": 1
+   "daysToBid": 0
   },
   {
    "source": "SECI",
@@ -401,7 +405,7 @@
    "firstSeen": "2026-10-28",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 11
+   "daysToBid": 10
   },
   {
    "source": "SECI",
@@ -424,7 +428,7 @@
    "firstSeen": "2026-12-09",
    "status": "new",
    "lastAmendment": null,
-   "daysToBid": 11
+   "daysToBid": 10
   },
   {
    "source": "SECI",
@@ -446,19 +450,19 @@
    "documents": 7,
    "amendments": [
     {
-     "name": "Pre Bid Clarifications1",
-     "date": "2026-10-13"
+     "name": "Amendment 01 CnI 700MW",
+     "date": "2026-12-17"
     },
     {
-     "name": "Amendment 011",
-     "date": "2026-10-13"
+     "name": "Pre Bid Clarifications CnI 700MW",
+     "date": "2026-12-17"
     }
    ],
-   "fingerprint": "fe11183205e2f0d9",
+   "fingerprint": "5461d2630c21d83a",
    "firstSeen": "2026-09-03",
-   "status": "open",
-   "lastAmendment": "2026-10-13",
-   "daysToBid": 14
+   "status": "amended",
+   "lastAmendment": "2026-12-17",
+   "daysToBid": 13
   },
   {
    "source": "SECI",
@@ -481,7 +485,7 @@
    "firstSeen": "2026-09-28",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 14
+   "daysToBid": 13
   },
   {
    "source": "SECI",
@@ -504,7 +508,7 @@
    "firstSeen": "2026-11-18",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 14
+   "daysToBid": 13
   },
   {
    "source": "SECI",
@@ -529,7 +533,7 @@
    "firstSeen": "2026-12-08",
    "status": "new",
    "lastAmendment": null,
-   "daysToBid": 21
+   "daysToBid": 20
   },
   {
    "source": "SECI",
@@ -552,7 +556,7 @@
    "firstSeen": "2026-12-09",
    "status": "new",
    "lastAmendment": null,
-   "daysToBid": 21
+   "daysToBid": 20
   },
   {
    "source": "SECI",
@@ -578,7 +582,7 @@
    "firstSeen": "2026-12-15",
    "status": "new",
    "lastAmendment": null,
-   "daysToBid": 29
+   "daysToBid": 28
   },
   {
    "source": "SECI",
@@ -604,7 +608,7 @@
    "firstSeen": "2026-12-16",
    "status": "new",
    "lastAmendment": null,
-   "daysToBid": 29
+   "daysToBid": 28
   },
   {
    "source": "SECI",
@@ -627,7 +631,7 @@
    "firstSeen": "2026-12-08",
    "status": "new",
    "lastAmendment": null,
-   "daysToBid": 32
+   "daysToBid": 31
   }
  ],
  "results": [
@@ -1182,6 +1186,51 @@
   {
    "date": "2026-12-17",
    "source": "SECI",
+   "id": "SECI000278",
+   "tender": "C&I-1",
+   "kind": "amendment",
+   "detail": "Amendment 01 CnI 700MW",
+   "url": "https://www.seci.co.in/tender-details/YmV_"
+  },
+  {
+   "date": "2026-12-17",
+   "source": "SECI",
+   "id": "SECI000278",
+   "tender": "C&I-1",
+   "kind": "amendment",
+   "detail": "Pre Bid Clarifications CnI 700MW",
+   "url": "https://www.seci.co.in/tender-details/YmV_"
+  },
+  {
+   "date": "2026-12-17",
+   "source": "SECI",
+   "id": "SECI000296",
+   "tender": "Supply of Energy from 4000 MW/ 16000 MWh Standalone Battery Energy Sto…",
+   "kind": "amendment",
+   "detail": "Amendment 02",
+   "url": "https://www.seci.co.in/tender-details/Ymtx"
+  },
+  {
+   "date": "2026-12-17",
+   "source": "SECI",
+   "id": "SECI000296",
+   "tender": "Supply of Energy from 4000 MW/ 16000 MWh Standalone Battery Energy Sto…",
+   "kind": "amendment",
+   "detail": "Amendment 01 4GW 16GWh",
+   "url": "https://www.seci.co.in/tender-details/Ymtx"
+  },
+  {
+   "date": "2026-12-17",
+   "source": "SECI",
+   "id": "SECI000296",
+   "tender": "Supply of Energy from 4000 MW/ 16000 MWh Standalone Battery Energy Sto…",
+   "kind": "amendment",
+   "detail": "Pre Bid Clarifications 4GW 16GWh",
+   "url": "https://www.seci.co.in/tender-details/Ymtx"
+  },
+  {
+   "date": "2026-12-17",
+   "source": "SECI",
    "id": "SECI000295",
    "tender": "RfS for setting up Solar PV Power Project for NHAI (Phase-I) under Tar…",
    "kind": "deadline moved",
@@ -1662,6 +1711,6 @@
   "ipp": 15,
   "seci": 21,
   "nhpc": 0,
-  "newToday": 3
+  "newToday": 0
  }
 }
