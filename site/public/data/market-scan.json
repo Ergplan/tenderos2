@@ -1,6 +1,6 @@
 {
  "note": "Open tenders at SECI and NHPC and what changed, read daily from their public tender lists and details pages without opening any document.",
- "scannedAt": "2026-12-18T01:51:50",
+ "scannedAt": "2026-12-19T01:51:48",
  "sources": [
   "https://www.seci.co.in/tenders",
   "https://www.seci.co.in/tenders/results",
@@ -41,7 +41,7 @@
    "firstSeen": "2026-10-07",
    "status": "open",
    "lastAmendment": "2026-11-25",
-   "daysToBid": -14
+   "daysToBid": -15
   },
   {
    "source": "SECI",
@@ -89,7 +89,7 @@
    "firstSeen": "2026-04-19",
    "status": "open",
    "lastAmendment": "2026-11-05",
-   "daysToBid": -11
+   "daysToBid": -12
   },
   {
    "source": "SECI",
@@ -121,7 +121,7 @@
    "firstSeen": "2026-10-07",
    "status": "open",
    "lastAmendment": "2026-10-29",
-   "daysToBid": -10
+   "daysToBid": -11
   },
   {
    "source": "SECI",
@@ -151,7 +151,7 @@
    "firstSeen": "2026-09-18",
    "status": "open",
    "lastAmendment": "2026-12-03",
-   "daysToBid": -10
+   "daysToBid": -11
   },
   {
    "source": "SECI",
@@ -181,7 +181,7 @@
    "firstSeen": "2026-10-07",
    "status": "open",
    "lastAmendment": "2026-12-01",
-   "daysToBid": -10
+   "daysToBid": -11
   },
   {
    "source": "SECI",
@@ -222,9 +222,9 @@
    ],
    "fingerprint": "0e59ceb7795ce73d",
    "firstSeen": "2026-10-01",
-   "status": "amended",
+   "status": "open",
    "lastAmendment": "2026-12-04",
-   "daysToBid": -7
+   "daysToBid": -8
   },
   {
    "source": "SECI",
@@ -256,7 +256,7 @@
    "firstSeen": "2026-09-24",
    "status": "open",
    "lastAmendment": "2026-10-28",
-   "daysToBid": -4
+   "daysToBid": -5
   },
   {
    "source": "SECI",
@@ -286,71 +286,7 @@
    "firstSeen": "2026-10-01",
    "status": "amended",
    "lastAmendment": "2026-12-08",
-   "daysToBid": -3
-  },
-  {
-   "source": "SECI",
-   "id": "SECI000284",
-   "ref": "SECI/C&P/OP/11/0007/26-27",
-   "title": "Tender for Design, Engineering, Supply, Construction, Erection, Testing, Commissioning and O&M of ISTS-Connected 60 MW (AC) Solar PV Power Plant at Gaya, Bihar, India",
-   "url": "https://www.seci.co.in/tender-details/Ympz",
-   "published": "2026-09-30",
-   "bidDeadline": "2026-12-18",
-   "bidOpen": "2026-12-23",
-   "category": "solar",
-   "categoryLabel": "Solar power",
-   "capacity": {
-    "mw": 60
-   },
-   "scheme": null,
-   "ipp": false,
-   "summary": "Solar power, 60 MW; for EPC contractors: build the plant for SECI. Bids are due 18 Dec 2026, 18:00. Pre-bid meeting 15 Oct 2026, 15:30. Bids open 23 Dec 2026, 10:00.",
-   "documents": 5,
-   "amendments": [],
-   "fingerprint": "1211bf37eea1af28",
-   "firstSeen": "2026-09-30",
-   "status": "open",
-   "lastAmendment": null,
-   "daysToBid": 0
-  },
-  {
-   "source": "SECI",
-   "id": "SECI000296",
-   "ref": "SECI/C&P/IPP/15/0013/26-27",
-   "title": "Supply of Energy from 4000 MW/ 16000 MWh Standalone Battery Energy Storage Systems in Rajasthan and Gujarat",
-   "url": "https://www.seci.co.in/tender-details/Ymtx",
-   "published": "2026-10-28",
-   "bidDeadline": "2026-12-18",
-   "bidOpen": "2026-12-23",
-   "category": "bess",
-   "categoryLabel": "Battery storage (standalone BESS)",
-   "capacity": {
-    "mw": 4000,
-    "mwh": 16000
-   },
-   "scheme": null,
-   "ipp": true,
-   "summary": "Battery storage (standalone BESS), 4,000 MW / 16,000 MWh; for developers: a power-supply or tariff bid. Bids are due 18 Dec 2026, 18:00. Pre-bid meeting 6 Nov 2026, 14:30. Bids open 23 Dec 2026, 10:00.",
-   "documents": 8,
-   "amendments": [
-    {
-     "name": "Amendment 02",
-     "date": "2026-12-17"
-    },
-    {
-     "name": "Amendment 01 4GW 16GWh",
-     "date": "2026-12-17"
-    },
-    {
-     "name": "Pre Bid Clarifications 4GW 16GWh",
-     "date": "2026-12-17"
-    }
-   ],
-   "fingerprint": "dac7d46ad4c65830",
-   "firstSeen": "2026-10-28",
-   "status": "amended",
-   "lastAmendment": "2026-12-17",
-   "daysToBid": 0
+   "daysToBid": -4
   },
   {
    "source": "SECI",
@@ -366,7 +302,7 @@
    "capacity": {},
    "scheme": null,
    "ipp": true,
-   "summary": "Other; for developers: a power-supply or tariff bid. Bids are due 18 Dec 2026, 18:00. Pre-bid meeting 27 Nov 2026, 14:30. Bids open 23 Dec 2026, 10:00.",
+   "summary": "Other; for developers: a power-supply or tariff bid. Bids are due 18 Dec 2026, 18:00, already closed. Pre-bid meeting 27 Nov 2026, 14:30. Bids open 23 Dec 2026, 10:00.",
    "documents": 5,
    "amendments": [
     {
@@ -382,7 +318,46 @@
    "firstSeen": "2026-11-21",
    "status": "amended",
    "lastAmendment": "2026-12-14",
-   "daysToBid": 0
+   "daysToBid": -1
+  },
+  {
+   "source": "SECI",
+   "id": "SECI000296",
+   "ref": "SECI/C&P/IPP/15/0013/26-27",
+   "title": "Supply of Energy from 4000 MW/ 16000 MWh Standalone Battery Energy Storage Systems in Rajasthan and Gujarat",
+   "url": "https://www.seci.co.in/tender-details/Ymtx",
+   "published": "2026-10-28",
+   "bidDeadline": "2026-12-24",
+   "bidOpen": "2026-12-30",
+   "category": "bess",
+   "categoryLabel": "Battery storage (standalone BESS)",
+   "capacity": {
+    "mw": 4000,
+    "mwh": 16000
+   },
+   "scheme": null,
+   "ipp": true,
+   "summary": "Battery storage (standalone BESS), 4,000 MW / 16,000 MWh; for developers: a power-supply or tariff bid. Bids are due 24 Dec 2026, 18:00. Pre-bid meeting 6 Nov 2026, 14:30. Bids open 30 Dec 2026, 10:00.",
+   "documents": 8,
+   "amendments": [
+    {
+     "name": "Amendment 02",
+     "date": "2026-12-17"
+    },
+    {
+     "name": "Amendment 01 4GW 16GWh",
+     "date": "2026-12-17"
+    },
+    {
+     "name": "Pre Bid Clarifications 4GW 16GWh",
+     "date": "2026-12-17"
+    }
+   ],
+   "fingerprint": "2dba68c7a6235e02",
+   "firstSeen": "2026-10-28",
+   "status": "amended",
+   "lastAmendment": "2026-12-17",
+   "daysToBid": 5
   },
   {
    "source": "SECI",
@@ -405,7 +380,7 @@
    "firstSeen": "2026-10-28",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 10
+   "daysToBid": 9
   },
   {
    "source": "SECI",
@@ -428,7 +403,7 @@
    "firstSeen": "2026-12-09",
    "status": "new",
    "lastAmendment": null,
-   "daysToBid": 10
+   "daysToBid": 9
   },
   {
    "source": "SECI",
@@ -462,7 +437,7 @@
    "firstSeen": "2026-09-03",
    "status": "amended",
    "lastAmendment": "2026-12-17",
-   "daysToBid": 13
+   "daysToBid": 12
   },
   {
    "source": "SECI",
@@ -485,7 +460,7 @@
    "firstSeen": "2026-09-28",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 13
+   "daysToBid": 12
   },
   {
    "source": "SECI",
@@ -508,7 +483,32 @@
    "firstSeen": "2026-11-18",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 13
+   "daysToBid": 12
+  },
+  {
+   "source": "SECI",
+   "id": "SECI000284",
+   "ref": "SECI/C&P/OP/11/0007/26-27",
+   "title": "Tender for Design, Engineering, Supply, Construction, Erection, Testing, Commissioning and O&M of ISTS-Connected 60 MW (AC) Solar PV Power Plant at Gaya, Bihar, India",
+   "url": "https://www.seci.co.in/tender-details/Ympz",
+   "published": "2026-09-30",
+   "bidDeadline": "2027-01-04",
+   "bidOpen": "2027-01-07",
+   "category": "solar",
+   "categoryLabel": "Solar power",
+   "capacity": {
+    "mw": 60
+   },
+   "scheme": null,
+   "ipp": false,
+   "summary": "Solar power, 60 MW; for EPC contractors: build the plant for SECI. Bids are due 4 Jan 2027, 18:00. Pre-bid meeting 15 Oct 2026, 15:30. Bids open 7 Jan 2027, 10:00.",
+   "documents": 5,
+   "amendments": [],
+   "fingerprint": "dafa49f52df82fc6",
+   "firstSeen": "2026-09-30",
+   "status": "open",
+   "lastAmendment": null,
+   "daysToBid": 16
   },
   {
    "source": "SECI",
@@ -533,7 +533,7 @@
    "firstSeen": "2026-12-08",
    "status": "new",
    "lastAmendment": null,
-   "daysToBid": 20
+   "daysToBid": 19
   },
   {
    "source": "SECI",
@@ -549,14 +549,14 @@
    "capacity": {},
    "scheme": null,
    "ipp": false,
-   "summary": "Office, administration and other; not a power-supply bid. Bids are due 7 Jan 2027, 18:00. Pre-bid meeting 1 Jan 1970, 05:30. Bids open 8 Jan 2027, 18:00.",
-   "documents": 3,
+   "summary": "Office, administration and other; not a power-supply bid. Bids are due 7 Jan 2027, 18:00. Pre-bid meeting 22 Dec 2026, 12:00. Bids open 8 Jan 2027, 18:00.",
+   "documents": 5,
    "amendments": [],
-   "fingerprint": "5e682a4c89b9a713",
+   "fingerprint": "403079dd2e98e5ad",
    "firstSeen": "2026-12-09",
    "status": "new",
    "lastAmendment": null,
-   "daysToBid": 20
+   "daysToBid": 19
   },
   {
    "source": "SECI",
@@ -582,7 +582,7 @@
    "firstSeen": "2026-12-15",
    "status": "new",
    "lastAmendment": null,
-   "daysToBid": 28
+   "daysToBid": 27
   },
   {
    "source": "SECI",
@@ -604,11 +604,11 @@
    "summary": "Battery storage (standalone BESS), 1,200 MW / 4,800 MWh; for developers: a power-supply or tariff bid. Bids are due 15 Jan 2027, 18:00. Pre-bid meeting 22 Dec 2026, 14:30. Bids open 20 Jan 2027, 10:00.",
    "documents": 6,
    "amendments": [],
-   "fingerprint": "591883302a7d18d3",
+   "fingerprint": "cd1c3e368a017a0b",
    "firstSeen": "2026-12-16",
    "status": "new",
    "lastAmendment": null,
-   "daysToBid": 28
+   "daysToBid": 27
   },
   {
    "source": "SECI",
@@ -631,7 +631,7 @@
    "firstSeen": "2026-12-08",
    "status": "new",
    "lastAmendment": null,
-   "daysToBid": 31
+   "daysToBid": 30
   }
  ],
  "results": [
@@ -1184,6 +1184,24 @@
  ],
  "events": [
   {
+   "date": "2026-12-19",
+   "source": "SECI",
+   "id": "SECI000284",
+   "tender": "Tender for Design, Engineering, Supply, Construction, Erection, Testin…",
+   "kind": "deadline moved",
+   "detail": "2026-12-18 → 2027-01-04",
+   "url": "https://www.seci.co.in/tender-details/Ympz"
+  },
+  {
+   "date": "2026-12-19",
+   "source": "SECI",
+   "id": "SECI000296",
+   "tender": "Supply of Energy from 4000 MW/ 16000 MWh Standalone Battery Energy Sto…",
+   "kind": "deadline moved",
+   "detail": "2026-12-18 → 2026-12-24",
+   "url": "https://www.seci.co.in/tender-details/Ymtx"
+  },
+  {
    "date": "2026-12-17",
    "source": "SECI",
    "id": "SECI000278",
@@ -1711,6 +1729,6 @@
   "ipp": 15,
   "seci": 21,
   "nhpc": 0,
-  "newToday": 0
+  "newToday": 2
  }
 }
