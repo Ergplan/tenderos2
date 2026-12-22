@@ -1,0 +1,105 @@
+{
+ "source": "FDRE-X Bid tab on its benchmark inputs, recorded 22 Dec 2026: the Size step and an Arena race of 3 sites × 4 scenarios, plant design only",
+ "figures": {
+  "conditions": 450,
+  "constraints": 140186,
+  "variables": 105147,
+  "agents": 12,
+  "bids": 60,
+  "lowest": "₹5.75",
+  "plants": 12,
+  "months": "1.1"
+ },
+ "results": [
+  {
+   "band": "₹6.75–7.00",
+   "site": "Beed",
+   "scenario": "Base",
+   "quote": "₹6.87"
+  },
+  {
+   "band": "₹6.75–7.00",
+   "site": "Ghatnandur",
+   "scenario": "Base",
+   "quote": "₹6.75"
+  },
+  {
+   "band": "₹6.75–7.00",
+   "site": "High-wind",
+   "scenario": "Base",
+   "quote": "₹6.75"
+  },
+  {
+   "band": "₹6.50–6.75",
+   "site": "Beed",
+   "scenario": "Market",
+   "quote": "₹6.50"
+  },
+  {
+   "band": "₹6.50–6.75",
+   "site": "Ghatnandur",
+   "scenario": "Base",
+   "quote": "₹6.70"
+  },
+  {
+   "band": "₹6.50–6.75",
+   "site": "High-wind",
+   "scenario": "Base",
+   "quote": "₹6.50"
+  },
+  {
+   "band": "₹6.25–6.50",
+   "site": "Beed",
+   "scenario": "Market",
+   "quote": "₹6.25"
+  },
+  {
+   "band": "₹6.25–6.50",
+   "site": "Ghatnandur",
+   "scenario": "Market",
+   "quote": "₹6.25"
+  },
+  {
+   "band": "₹6.25–6.50",
+   "site": "High-wind",
+   "scenario": "Base",
+   "quote": "₹6.48"
+  },
+  {
+   "band": "₹6.00–6.25",
+   "site": "Beed",
+   "scenario": "Market",
+   "quote": "₹6.00"
+  },
+  {
+   "band": "₹6.00–6.25",
+   "site": "Ghatnandur",
+   "scenario": "Market",
+   "quote": "₹6.00"
+  },
+  {
+   "band": "₹6.00–6.25",
+   "site": "High-wind",
+   "scenario": "Market",
+   "quote": "₹6.00"
+  },
+  {
+   "band": "₹5.75–6.00",
+   "site": "Beed",
+   "scenario": "Market",
+   "quote": "₹6.00"
+  },
+  {
+   "band": "₹5.75–6.00",
+   "site": "Ghatnandur",
+   "scenario": "Market",
+   "quote": "₹5.86"
+  },
+  {
+   "band": "₹5.75–6.00",
+   "site": "High-wind",
+   "scenario": "Market",
+   "quote": "₹5.75"
+  }
+ ]
+}

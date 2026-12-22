@@ -1,0 +1,395 @@
+<!doctype html>
+<!-- "Agentic bidding": the second LinkedIn animation for TenderOS, 1080 × 1350 (4:5), 44 seconds, 30
+     frames a second, cut to the same bars as linkedin.html (8 s to the drop, 28 s of drop, 8 s to
+     close), so the same soundtrack lands on it. The picture: the tender's conditions close a ring of
+     guardrails; the inputs of a bid are stars in four galaxies (site, design, prices, finance); a
+     comet picks one star from each and they stack like bricks into an agent's flag; many agents,
+     each with its flag, solve the optimiser and ride to the target tariff. Three beats show the real
+     dashboard (the conditions, HiGHS solving, the Arena's result), recorded from the FDRE-X tab.
+     Every frame is a function of the time alone (window.seek(seconds)); node site/social/render.mjs
+     --page agentic steps through it. The figures are read from social/agentic.json, which holds
+     what the recorded run showed. -->
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<title>TenderOS: agentic bidding</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Inter+Tight:wght@600;700;800;900&display=swap">
+<style>
+  :root { --bg: #141517; --bg-soft: #18191c; --panel: #1e1f22; --ink: #efeeeb; --body: #cbcac6; --dim: #939190; --line: #2e3033; --line-2: #414347;
+    --power: #3dd68c; --power-ink: #06110b; --heat: #f2994a; --data: #5b8def; --accent: #5cc3b8; --gold: #b8962e; --evidence: #c9a43a; --violet: #9b87f5; --bad: #ff6b5b;
+    --sans: "Inter Tight", "Helvetica Neue", Arial, sans-serif; --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #000; }
+  #stage { position: relative; width: 1080px; height: 1350px; overflow: hidden; background: var(--bg); color: var(--ink); font-family: var(--sans); text-transform: uppercase; font-weight: 800; letter-spacing: -.035em; line-height: .86; }
+  .scene { position: absolute; inset: 0; padding: 150px 70px 120px; display: none; flex-direction: column; justify-content: center; will-change: transform; }
+  .scene.grid { background-image: linear-gradient(90deg, #1e2023 2px, transparent 2px); background-size: 180px 100%; background-position: 70px 0; }
+  .el { will-change: transform, opacity; transform-origin: 0 60%; }
+  .mono { font: 600 30px/1.3 var(--mono); letter-spacing: .16em; color: var(--dim); }
+  .green { color: var(--power); } .gold { color: var(--evidence); } .teal { color: var(--accent); } .blue { color: var(--data); } .heat { color: var(--heat); } .dimmed { color: var(--dim); }
+
+  /* the chrome that stays: the name, the maker, the address, the time bar */
+  .chrome { position: absolute; left: 70px; right: 70px; z-index: 20; display: flex; justify-content: space-between; align-items: baseline; font: 600 26px var(--mono); letter-spacing: .14em; color: var(--dim); }
+  .chrome.top { top: 62px; } .chrome.bottom { bottom: 58px; }
+  .chrome .brand { font: 700 44px var(--sans); letter-spacing: -.035em; text-transform: none; color: var(--ink); } .chrome .brand i { font-style: normal; color: var(--evidence); }
+  #bar { position: absolute; left: 0; bottom: 0; height: 12px; background: var(--power); z-index: 21; }
+  #stage.on-green .chrome, #stage.on-green .chrome .brand, #stage.on-green .chrome .brand i { color: var(--power-ink); } #stage.on-green #bar { background: var(--power-ink); }
+  #stage.no-chrome .chrome.top { opacity: 0; }
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; z-index: 30; pointer-events: none; }
+
+  /* 1: the tender drops */
+  .drop { display: flex; align-items: flex-end; gap: 34px; margin-top: 46px; }
+  .drop .n { font-size: 250px; color: var(--power); font-variant-numeric: tabular-nums; min-width: 450px; }
+  .drop .w { font-size: 64px; line-height: .92; padding-bottom: 26px; }
+  .opener { font-size: 236px; }
+  /* 2: months */
+  .cells { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(6, 1fr); grid-auto-rows: 90px; font: 500 22px var(--mono); letter-spacing: 0; color: var(--dim); text-transform: none; }
+  .cells span { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 30px 14px; white-space: nowrap; overflow: hidden; opacity: .5; }
+  .months { position: relative; font-size: 220px; margin-top: 30px; align-self: flex-start; }
+  .months .strike { position: absolute; left: -24px; right: -24px; top: 44%; height: 34px; background: var(--bad); transform-origin: 0 50%; }
+  .big2 { font-size: 132px; margin-top: 18px; }
+  .back { margin-top: 56px; color: var(--bad); }
+  .cells ~ .mono { align-self: flex-start; background: var(--bg); padding: 6px 14px; margin-left: -14px; position: relative; }
+  .cells ~ .el { position: relative; }
+  /* 3: done in hours */
+  .scene.green-bg { background: var(--power); color: var(--power-ink); }
+  .done1 { font-size: 236px; } .done2 { font-size: 266px; margin-top: 10px; }
+  .band { position: absolute; left: -200px; right: -200px; bottom: 190px; height: 120px; background: var(--power-ink); color: var(--power); transform: rotate(-5deg); overflow: hidden; display: flex; align-items: center; }
+  .band div { white-space: nowrap; font-size: 76px; letter-spacing: -.02em; will-change: transform; }
+  /* 4: the five beats */
+  .scene.beat { justify-content: center; padding-top: 130px; padding-bottom: 110px; }
+  .beat .idx { position: absolute; right: 50px; top: 112px; font-size: 300px; line-height: .8; color: transparent; -webkit-text-stroke: 4px var(--line-2); letter-spacing: -.05em; }
+  .beat .verb { font-size: 204px; }
+  .beat .num { font-size: 104px; margin-top: 16px; font-variant-numeric: tabular-nums; display: flex; align-items: baseline; white-space: nowrap; }
+  .beat .num b { font-weight: 800; } .beat .num small { font-size: 48px; letter-spacing: -.02em; color: var(--body); margin-left: 18px; }
+  .beat .say { font-size: 42px; line-height: 1.06; margin-top: 24px; color: var(--body); letter-spacing: -.03em; max-width: 940px; }
+  .beat.c1 .verb, .beat.c1 .num b { color: var(--power); } .beat.c2 .verb, .beat.c2 .num b { color: var(--evidence); } .beat.c3 .verb, .beat.c3 .num b { color: var(--data); }
+  .beat.c4 .verb, .beat.c4 .num b { color: var(--heat); } .beat.c5 .verb, .beat.c5 .num b { color: var(--accent); }
+  .curtain { position: absolute; inset: 0; z-index: 10; }
+  .c1 .curtain { background: var(--power); } .c2 .curtain { background: var(--evidence); } .c3 .curtain { background: var(--data); } .c4 .curtain { background: var(--heat); } .c5 .curtain { background: var(--accent); }
+  /* the recorded dashboard: a window on the real screen, played fast and slow */
+  .shot { position: relative; width: 1000px; height: 620px; margin: 30px 0 0 -30px; overflow: hidden; border-radius: 16px; background: var(--panel); box-shadow: 0 0 0 3px var(--line-2), 0 40px 80px -30px #000; transform-origin: 50% 50%; }
+  .shot img { position: absolute; left: 0; top: 0; max-width: none; will-change: left, top, width; }
+  .shot .speed { position: absolute; left: 18px; top: 18px; font: 600 27px var(--mono); letter-spacing: .1em; padding: 9px 15px; border-radius: 9px; background: rgba(6, 17, 11, .86); color: var(--ink); border: 2px solid var(--line-2); text-transform: uppercase; }
+  .shot .speed.fast { color: var(--evidence); border-color: var(--evidence); } .shot .speed.slow { color: var(--power); border-color: var(--power); }
+  .shot .scrub { position: absolute; left: 0; bottom: 0; height: 9px; background: var(--power); }
+  .c2 .shot .scrub { background: var(--evidence); } .c3 .shot .scrub { background: var(--data); } .c4 .shot .scrub { background: var(--heat); } .c5 .shot .scrub { background: var(--accent); }
+  /* 5: on your premises */
+  .frame { position: absolute; inset: 150px 44px 132px; border: 12px solid var(--evidence); }
+  .prem { font-size: 142px; padding: 0 36px; } .prem + .prem { margin-top: 12px; }
+  .zones { margin: 60px 36px 0; color: var(--body); font-size: 27px; }
+  /* 6: the name */
+  .scene.end { align-items: flex-start; }
+  .logo { font: 700 212px/1 var(--sans); letter-spacing: -.045em; text-transform: none; transform-origin: 0 50%; } .logo i { font-style: normal; color: var(--evidence); }
+  .kick { font-size: 80px; line-height: .95; color: var(--evidence); margin-top: 34px; max-width: 940px; }
+  .line2 { font-size: 58px; margin-top: 30px; } .line2 em { font-style: normal; color: var(--power); }
+  .cta { margin-top: 70px; background: var(--power); color: var(--power-ink); font: 600 44px var(--mono); letter-spacing: .06em; padding: 30px 36px; }
+  .tel { margin-top: 30px; font: 600 40px var(--mono); letter-spacing: .08em; color: var(--ink); }
+  /* agentic: the sky of inputs, the long numbers, the closing lines */
+  canvas.sky { position: absolute; inset: 0; width: 1080px; height: 1350px; z-index: 0; }
+  .scene[data-sky] > .el:not(.curtain):not(.say), .scene[data-sky] > .drop { position: relative; z-index: 2; }
+  .drop.long .n { font-size: 132px; min-width: 0; } .drop.long .w { font-size: 46px; padding-bottom: 10px; }
+  .scene[data-sky="ring"] { justify-content: flex-start; padding-top: 520px; }
+  .scene.top { justify-content: flex-start; padding-top: 170px; }
+  .head1 { font-size: 96px; white-space: nowrap; } .head2 { font-size: 96px; margin-top: 8px; white-space: nowrap; }
+  .scene.beat.sky-beat { justify-content: flex-start; padding-top: 150px; }
+  .beat.c5 .num { font-size: 92px; } .beat.c5 .num small { font-size: 40px; }
+  .sky-beat .verb { font-size: 130px; } .sky-beat .num { font-size: 66px; margin-top: 6px; } .sky-beat .num small { font-size: 40px; }
+  .sky-beat .say { position: absolute; left: 70px; right: 70px; bottom: 130px; margin: 0; background: rgba(20, 21, 23, .88); padding: 14px 0; }
+  .prem.small { font-size: 118px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="chrome top"><span class="brand"><i>Tender</i>OS</span><span>by jouleWise</span></div>
+
+  <section class="scene grid open" data-dur="1" data-cue="open" data-hit="0">
+    <div class="opener" style="font-size:196px">Agentic<br><span class="green">bidding.</span></div>
+  </section>
+
+  <section class="scene" data-dur="3" data-cue="intro" data-hit="0.4,1.3" data-sky="ring">
+    <canvas class="sky" width="1080" height="1350"></canvas>
+    <p class="el mono" data-at="0.05" data-fx="type">SECI FDRE-X. The tender sets the guardrails:</p>
+    <div class="drop"><span class="el n" data-at="0.4" data-fx="slam" data-count="conditions">0</span><span class="el w" data-at="0.55" data-fx="rise">conditions</span></div>
+    <div class="drop long"><span class="el n" data-at="1.3" data-fx="slam" data-count="constraints">0</span><span class="el w" data-at="1.45" data-fx="rise">limits the<br>bid must keep</span></div>
+  </section>
+
+  <section class="scene top" data-dur="4" data-cue="build" data-hit="0.5,1.2" data-sky="galaxies">
+    <canvas class="sky" width="1080" height="1350"></canvas>
+    <p class="el mono" data-at="0.05" data-fx="type">Inside them, every input is a star.</p>
+    <div class="el head1" data-at="0.5" data-fx="slam">Four galaxies</div>
+    <div class="el head2 green" data-at="1.2" data-fx="slam">of choices.</div>
+  </section>
+
+  <section class="scene top" data-cover="3.4" data-dur="4" data-cue="drop" data-hit="0,0.5" data-flash="1" data-sky="comet">
+    <canvas class="sky" width="1080" height="1350"></canvas>
+    <div class="el head1" data-at="0" data-fx="slam">A comet picks</div>
+    <div class="el head2 green" data-at="0.5" data-fx="slam">one from each.</div>
+  </section>
+
+  <section class="scene beat sky-beat c1" data-dur="4" data-cue="beat" data-hit="0.4" data-sky="agents">
+    <canvas class="sky" width="1080" height="1350"></canvas>
+    <div class="curtain el" data-at="0" data-fx="sweep"></div>
+    <span class="idx">01</span>
+    <div class="el verb" data-at="0.4" data-fx="slam">Build</div>
+    <div class="el num" data-at="0.65" data-fx="rise"><b data-count="agents">0</b><small>agents, each with its flag</small></div>
+    <p class="el say" data-at="0.9" data-fx="rise">A site, a design, its prices, its financing: one bid.</p>
+  </section>
+
+  <section class="scene grid beat c2" data-dur="4" data-cue="beat" data-hit="0.4">
+    <div class="curtain el" data-at="0" data-fx="sweep"></div>
+    <span class="idx">02</span>
+    <div class="el verb" data-at="0.4" data-fx="slam">Guard</div>
+    <div class="el num" data-at="0.65" data-fx="rise"><b data-count="conditions">0</b><small>conditions</small></div>
+    <div class="el shot" data-at="0.3" data-fx="rise" data-clip="guard"><img alt=""><span class="speed"></span><i class="scrub"></i></div>
+    <p class="el say" data-at="0.9" data-fx="rise">Each rule of the tender, with its page, is a limit no agent can cross.</p>
+  </section>
+
+  <section class="scene grid beat c3" data-dur="8" data-cue="beat" data-hit="0.4">
+    <div class="curtain el" data-at="0" data-fx="sweep"></div>
+    <span class="idx">03</span>
+    <div class="el verb" data-at="0.4" data-fx="slam">Solve</div>
+    <div class="el num" data-at="0.65" data-fx="rise"><b data-count="variables">0</b><small>decisions a plant</small></div>
+    <div class="el shot" data-at="0.3" data-fx="rise" data-clip="solve"><img alt=""><span class="speed"></span><i class="scrub"></i></div>
+    <p class="el say" data-at="0.9" data-fx="rise">Each agent sizes solar, wind and battery with the optimiser, hour by hour.</p>
+  </section>
+
+  <section class="scene beat sky-beat c4" data-dur="4" data-cue="beat" data-hit="0.4" data-sky="race">
+    <canvas class="sky" width="1080" height="1350"></canvas>
+    <div class="curtain el" data-at="0" data-fx="sweep"></div>
+    <span class="idx">04</span>
+    <div class="el verb" data-at="0.4" data-fx="slam">Race</div>
+    <div class="el num" data-at="0.65" data-fx="rise"><b data-count="bids">0</b><small>bids priced</small></div>
+    <p class="el say" data-at="0.9" data-fx="rise">Every agent rides down the tariff bands as far as its plant holds.</p>
+  </section>
+
+  <section class="scene grid beat c5" data-dur="4" data-cue="beat" data-hit="0.4">
+    <div class="curtain el" data-at="0" data-fx="sweep"></div>
+    <span class="idx">05</span>
+    <div class="el verb" data-at="0.4" data-fx="slam">Win</div>
+    <div class="el num" data-at="0.65" data-fx="rise"><b data-text="lowest">₹0</b><small>/kWh, lowest band reached</small></div>
+    <div class="el shot" data-at="0.3" data-fx="rise" data-clip="win"><img alt=""><span class="speed"></span><i class="scrub"></i></div>
+    <p class="el say" data-at="0.9" data-fx="rise">The most feasible plan for every band, in plain words.</p>
+  </section>
+
+  <section class="scene" data-dur="4" data-cue="premises" data-hit="0.5,1,1.5">
+    <div class="el frame" data-at="0" data-fx="fade"></div>
+    <div class="el prem small" data-at="0.5" data-fx="slam">Analyst-</div>
+    <div class="el prem small gold" data-at="1" data-fx="slam">months.</div>
+    <div class="el prem small" data-at="1.5" data-fx="slam">In minutes.</div>
+    <p class="el mono zones" data-at="1.8" data-fx="type"><span data-text="plants"></span> optimised plants: about <span data-text="months"></span> analyst-months by hand.</p>
+  </section>
+
+  <section class="scene grid end" data-dur="4" data-cue="end" data-hit="0" data-flash="1" data-on="nochrome">
+    <div class="el logo" data-at="0" data-fx="pop"><i>Tender</i>OS</div>
+    <div class="el kick" data-at="0.5" data-fx="rise">Agentic bidding for RE tenders</div>
+    <div class="el line2" data-at="0.85" data-fx="rise">Guardrails from the tender. <em>The lowest tariff found.</em></div>
+    <div class="el cta" data-at="1.2" data-fx="wipe">tenderos.joulewise.tech</div>
+    <div class="el tel" data-at="1.5" data-fx="rise">Book a demo · +91 87967 92724</div>
+  </section>
+
+  <div class="chrome bottom"><span>tenderos.joulewise.tech</span><span>RE tenders · India</span></div>
+  <div id="bar"></div>
+  <div id="flash"></div>
+</div>
+<script>
+(() => {
+  "use strict";
+  const FPS = 30;
+  // the site's own figures; render.mjs replaces these from demo.json before the first frame
+  // what the recorded run showed (social/agentic.json); render.mjs passes it in
+  const N = Object.assign({ conditions: 450, constraints: 140186, variables: 105147, agents: 12, bids: 60, lowest: "₹5.75", plants: 12, months: "1.1" }, window.FIGURES || {});
+  const RESULTS = window.RESULTS || []; // the Arena's table: [{ band, site, scenario, quote }]
+  const stage = document.getElementById("stage"), bar = document.getElementById("bar"), flash = document.getElementById("flash");
+  const clamp = (x) => Math.max(0, Math.min(1, x));
+  const out = (p) => 1 - Math.pow(1 - p, 3), expo = (p) => (p >= 1 ? 1 : 1 - Math.pow(2, -10 * p)), inout = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+  const back = (p) => 1 + 2.70158 * Math.pow(p - 1, 3) + 1.70158 * Math.pow(p - 1, 2);
+  const rnd = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+  const fmt = (n) => Math.round(n).toLocaleString("en-IN");
+
+  document.querySelectorAll("[data-text]").forEach((n) => { const v = N[n.dataset.text]; n.textContent = typeof v === "string" ? v : fmt(v); });
+  // ---- the sky: the guardrails, the galaxies of inputs, the comet, the agents and their race.
+  // Drawn on a canvas from the scene's own time alone.
+  const C = { site: "#3dd68c", design: "#5b8def", prices: "#f2994a", finance: "#c9a43a", ink: "#efeeeb", dim: "#939190", line: "#2e3033", bad: "#ff6b5b", bg: "#141517" };
+  const GAL = [
+    { id: "site", name: "SITE", x: 285, y: 690, color: C.site, stars: ["Beed, Maharashtra", "Ghatnandur wind", "High-wind site", "Solar CUF 21%", "Wind CUF 38%"], pick: "Beed, Maharashtra" },
+    { id: "design", name: "DESIGN", x: 795, y: 690, color: C.design, stars: ["Solar MW", "Wind MW", "Battery MWh", "4 h storage", "DC:AC 1.4"], pick: "Solar + wind + battery" },
+    { id: "prices", name: "PRICES", x: 285, y: 1030, color: C.prices, stars: ["Battery ₹0.80 cr/MWh", "Solar ₹4.0 cr/MW", "Wind ₹6.5 cr/MW", "Battery ₹0.65", "Wind ₹7.0 cr/MW"], pick: "Battery ₹0.80 cr/MWh" },
+    { id: "finance", name: "FINANCE", x: 795, y: 1030, color: C.finance, stars: ["Debt 75%", "Interest 9%", "Tenor 18 years", "Equity IRR 12%", "DSCR 1.10"], pick: "Debt 75% · 9% · 18 y" },
+  ];
+  const SITES = ["Beed", "Ghatnandur", "High-wind"], SCEN = ["Conservative", "Base", "Market", "Aggressive"];
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const rr = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  // a star of a galaxy at the time t: two spiral arms turning slowly
+  const starAt = (G, i, t, R = 165) => { const arm = i % 2, u = (i + 1) / 62, r = 16 + u * R * (0.82 + 0.36 * rnd(i, G.x)), th = arm * Math.PI + r * 0.034 + t * 0.22 + (rnd(i, 7) - 0.5) * 0.5; return [G.x + r * Math.cos(th), G.y + r * Math.sin(th) * 0.82]; };
+  const NAMED = [9, 21, 33, 45, 57]; // which stars carry a name
+  function field(g, t) { for (let i = 0; i < 150; i += 1) { g.globalAlpha = 0.18 + 0.3 * rnd(i, Math.floor(t * 2 + i)); g.fillStyle = C.dim; g.fillRect(rnd(i, 1) * 1080, 300 + rnd(i, 2) * 940, 2, 2); } g.globalAlpha = 1; }
+  function ring(g, k) { // the guardrails: ticks closing a ring round the space of bids
+    const n = 450, x0 = 40, y0 = 470, w = 1000, h = 750, per = 2 * (w + h);
+    for (let i = 0; i < Math.floor(n * clamp(k)); i += 1) {
+      const d = (i / n) * per; let x, y;
+      if (d < w) { x = x0 + d; y = y0; } else if (d < w + h) { x = x0 + w; y = y0 + d - w; } else if (d < 2 * w + h) { x = x0 + w - (d - w - h); y = y0 + h; } else { x = x0; y = y0 + h - (d - 2 * w - h); }
+      g.fillStyle = i % 9 === 0 ? C.ink : C.site; g.globalAlpha = i % 9 === 0 ? 0.9 : 0.55; g.fillRect(x - 2, y - 2, 4, 4);
+    }
+    g.globalAlpha = 1;
+  }
+  function galaxy(g, G, t, show, labels) {
+    if (show <= 0) return;
+    for (let i = 0; i < 62; i += 1) {
+      const [x, y] = starAt(G, i, t), named = NAMED.includes(i), sz = named ? 6 : 1.6 + 2.4 * rnd(i, 5);
+      g.globalAlpha = show * (named ? 1 : 0.35 + 0.5 * rnd(i, Math.floor(t * 3 + i)));
+      g.fillStyle = named ? G.color : i % 5 === 0 ? G.color : C.ink; g.beginPath(); g.arc(x, y, sz, 0, 7); g.fill();
+      if (named && labels > 0) { g.globalAlpha = show * labels; g.font = '600 19px "IBM Plex Mono"'; g.fillStyle = C.ink; g.fillText(G.stars[NAMED.indexOf(i)], x + 12, y + 6); }
+    }
+    g.globalAlpha = show; g.font = '800 44px "Inter Tight"'; g.fillStyle = G.color; g.textAlign = "center"; g.fillText(G.name, G.x, G.y - 185); g.textAlign = "left"; g.globalAlpha = 1;
+  }
+  function brick(g, x, y, w, h, color, label, a = 1) { g.globalAlpha = a; g.fillStyle = color; rr(g, x, y, w, h, 7); g.fill(); if (label) { g.fillStyle = "#06110b"; g.font = `700 ${Math.round(h * 0.5)}px "Inter Tight"`; g.textBaseline = "middle"; g.fillText(label, x + 12, y + h / 2 + 1, w - 20); g.textBaseline = "alphabetic"; } g.globalAlpha = 1; }
+  function comet(g, x, y, px, py) { const gr = g.createLinearGradient(px, py, x, y); gr.addColorStop(0, "rgba(239,238,235,0)"); gr.addColorStop(1, "rgba(239,238,235,.95)"); g.strokeStyle = gr; g.lineWidth = 7; g.lineCap = "round"; g.beginPath(); g.moveTo(px, py); g.lineTo(x, y); g.stroke(); g.fillStyle = "#fff"; g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill(); }
+  // the comet's way: in from the corner, one star of each galaxy, then to the flag
+  const FLAG = { x: 390, y: 772, w: 300, h: 44 };
+  function cometScene(g, lt) {
+    for (const G of GAL) galaxy(g, G, 4 + lt, 1, 0.5);
+    const T = [0.5, 1.05, 1.6, 2.15, 2.7], pts = [[-60, 380], ...GAL.map((G) => starAt(G, NAMED[1], 4 + lt)), [FLAG.x + FLAG.w / 2, FLAG.y - 40]];
+    const pos = (t) => { if (t <= 0) return pts[0]; for (let i = 0; i < T.length; i += 1) { const a = i ? T[i - 1] : 0; if (t <= T[i]) { const k = inout(clamp((t - a) / (T[i] - a))); return [lerp(pts[i][0], pts[i + 1][0], k), lerp(pts[i][1], pts[i + 1][1], k)]; } } return pts[pts.length - 1]; };
+    GAL.forEach((G, i) => { // each star picked becomes a brick and falls into the flag
+      const k = clamp((lt - T[i]) / 0.55); if (k <= 0) return;
+      const [sx, sy] = starAt(G, NAMED[1], 4 + T[i]), ty = FLAG.y + i * (FLAG.h + 6), e = out(k), drop = k < 1 ? Math.sin(k * Math.PI) * -26 : 0;
+      brick(g, lerp(sx - 20, FLAG.x, e), lerp(sy - 20, ty, e) + drop, lerp(40, FLAG.w, e), FLAG.h, G.color, k > 0.6 ? G.pick : "", 1);
+    });
+    if (lt > 2.9) { const a = clamp((lt - 2.9) / 0.4); g.globalAlpha = a; g.strokeStyle = C.ink; g.lineWidth = 5; g.beginPath(); g.moveTo(FLAG.x - 14, FLAG.y - 44); g.lineTo(FLAG.x - 14, FLAG.y + 4 * (FLAG.h + 6) + 10); g.stroke(); g.font = '800 34px "Inter Tight"'; g.fillStyle = C.ink; g.fillText("AGENT A · BASE", FLAG.x, FLAG.y - 14); g.globalAlpha = 1; }
+    if (lt < 3.0) { const [x, y] = pos(lt), [px, py] = pos(lt - 0.09); comet(g, x, y, px, py); }
+  }
+  const agentName = (i) => `${"ABC"[Math.floor(i / 4)]} · ${SCEN[i % 4]}`;
+  function flagMini(g, x, y, w, h, k, i) { GAL.forEach((G, j) => { const kk = clamp(k * 4 - j * 0.6); if (kk <= 0) return; const fall = (1 - out(kk)) * -140; g.globalAlpha = clamp(kk * 3); g.fillStyle = G.color; rr(g, x, y + j * (h + 4) + fall, w * (0.62 + 0.38 * rnd(i * 4 + j, 3)), h, 4); g.fill(); }); g.globalAlpha = 1; }
+  function agentsScene(g, lt) { // twelve agents: three sites by four scenarios, each flag stacked brick by brick
+    GAL.forEach((G, j) => { const gx = 150 + j * 260, gy = 480; for (let i = 0; i < 26; i += 1) { const r = 6 + i * 2.2, th = i * 0.9 + lt * 0.6 + j; g.globalAlpha = 0.5; g.fillStyle = i % 3 ? C.ink : G.color; g.beginPath(); g.arc(gx + r * Math.cos(th), gy + r * Math.sin(th) * 0.7, 2.2, 0, 7); g.fill(); } g.globalAlpha = 1; g.font = '800 24px "Inter Tight"'; g.fillStyle = G.color; g.textAlign = "center"; g.fillText(G.name, gx, gy + 86); g.textAlign = "left"; });
+    for (let i = 0; i < 12; i += 1) {
+      const at = 0.7 + i * 0.19, k = clamp((lt - at) / 0.8), col = i % 4, row = Math.floor(i / 4), x = 70 + col * 245, y = 620 + row * 150;
+      if (lt > at - 0.25 && k < 0.5) { const c = clamp((lt - at + 0.25) / 0.45), sx = 150 + (i % 4) * 260, sy = 480; comet(g, lerp(sx, x + 90, c), lerp(sy, y, c), lerp(sx, x + 90, Math.max(0, c - 0.25)), lerp(sy, y, Math.max(0, c - 0.25))); }
+      if (k <= 0) continue;
+      flagMini(g, x + 12, y + 30, 190, 17, k, i);
+      g.globalAlpha = clamp(k * 2); g.strokeStyle = C.ink; g.lineWidth = 3; g.beginPath(); g.moveTo(x + 4, y + 4); g.lineTo(x + 4, y + 118); g.stroke(); g.font = '700 21px "Inter Tight"'; g.fillStyle = C.ink; g.fillText(agentName(i).toUpperCase(), x + 12, y + 20); g.globalAlpha = 1;
+    }
+  }
+  function raceScene(g, lt) { // every agent a lane: its flag, its ride to the target, what it reached
+    const rows = RESULTS.length ? RESULTS : Array.from({ length: 15 }, (_, i) => ({ band: "", site: SITES[i % 3], scenario: SCEN[(i + 1) % 4], quote: "" }));
+    const H = 60, top = 570, view = 560, total = rows.length * H, scroll = Math.max(0, total - view) * inout(clamp((lt - 1.0) / 2.6));
+    g.save(); g.beginPath(); g.rect(0, top - 6, 1080, view + 12); g.clip();
+    const tx = 1000; g.strokeStyle = C.site; g.lineWidth = 4; g.setLineDash([10, 8]); g.beginPath(); g.moveTo(tx, top); g.lineTo(tx, top + view); g.stroke(); g.setLineDash([]);
+    rows.forEach((r, i) => {
+      const y = top + i * H - scroll; if (y < top - H || y > top + view) return;
+      const k = clamp((lt - 0.3 - (i % 10) * 0.07 - Math.floor(i / 10) * 0.9) / 1.3), e = out(k);
+      GAL.forEach((G, j) => { g.fillStyle = G.color; rr(g, 70 + j * 30, y + 14, 24, 30, 4); g.fill(); });
+      g.font = '700 23px "Inter Tight"'; g.fillStyle = C.ink; g.fillText(`${r.site} · ${r.scenario}`.toUpperCase(), 200, y + 36, 330);
+      g.strokeStyle = C.line; g.lineWidth = 3; g.beginPath(); g.moveTo(540, y + 30); g.lineTo(tx, y + 30); g.stroke();
+      const bx = lerp(540, tx, e); g.strokeStyle = C.prices; g.lineWidth = 6; g.beginPath(); g.moveTo(540, y + 30); g.lineTo(bx, y + 30); g.stroke(); g.fillStyle = "#fff"; g.beginPath(); g.arc(bx, y + 30, 8, 0, 7); g.fill();
+      if (k >= 1 && r.quote) { g.font = '600 22px "IBM Plex Mono"'; g.fillStyle = C.site; g.textAlign = "right"; g.fillText(`${r.quote} ✓`, tx - 16, y + 22); g.textAlign = "left"; }
+      else if (k > 0 && k < 1) { g.font = '600 18px "IBM Plex Mono"'; g.fillStyle = C.dim; g.textAlign = "right"; g.fillText("solving", bx - 16, y + 20); g.textAlign = "left"; }
+    });
+    g.restore();
+    g.font = '600 22px "IBM Plex Mono"'; g.fillStyle = C.site; g.textAlign = "right"; g.fillText("TARGET BAND", tx + 10, top - 16); g.textAlign = "left";
+  }
+  function drawSky(cv, kind, lt) {
+    const g = cv.getContext("2d"); g.clearRect(0, 0, 1080, 1350); g.textAlign = "left"; g.textBaseline = "alphabetic";
+    if (kind === "ring") { field(g, lt); ring(g, (lt - 0.3) / 2.2); }
+    else if (kind === "galaxies") { field(g, lt); ring(g, 1); GAL.forEach((G, i) => galaxy(g, G, lt, out(clamp((lt - 0.6 - i * 0.45) / 0.6)), clamp((lt - 1.4 - i * 0.45) / 0.5))); }
+    else if (kind === "comet") { field(g, lt); ring(g, 1); cometScene(g, lt); }
+    else if (kind === "agents") { field(g, lt); agentsScene(g, lt); }
+    else if (kind === "race") raceScene(g, lt);
+  }
+
+  const scenes = [...document.querySelectorAll(".scene")].map((el) => ({
+    el, len: +el.dataset.dur, from: 0, to: 0, on: el.dataset.on || "", cue: el.dataset.cue || "",
+    // where each word lands in the scene: nothing moves for it, the music is cut to these moments
+    hits: (el.dataset.hit || "").split(",").filter(Boolean).map(Number), flash: Boolean(el.dataset.flash),
+    parts: [...el.querySelectorAll(".el")].map((p) => ({ el: p, at: +p.dataset.at, fx: p.dataset.fx, text: p.dataset.fx === "type" ? p.textContent : "", count: p.dataset.count || "" })),
+    counts: [...el.querySelectorAll("b[data-count]")].map((b) => ({ el: b, key: b.dataset.count, at: +b.closest(".el").dataset.at })),
+    marquee: [...el.querySelectorAll("[data-marquee]")],
+    sky: el.dataset.sky || "", canvas: el.querySelector("canvas.sky"),
+    shots: [...el.querySelectorAll(".shot")].map((box) => ({ box, img: box.querySelector("img"), speed: box.querySelector(".speed"), scrub: box.querySelector(".scrub"), clip: box.dataset.clip, shown: "" })),
+  }));
+  // The dashboard footage (site/social/capture.mjs → footage/<clip>/f0001.jpg …, 50 frames to the
+  // second of the tour's own time). For each clip: the part of the screen shown wide and the part
+  // zoomed in on [x, y, width, height in the screen's own pixels], and the cut as segments
+  // [seconds of video, from and to in seconds of the clip, zoom 0 wide … 1 tight]: a segment that
+  // covers more of the clip than it lasts is fast motion, less is slow motion.
+  const F = window.FOOTAGE || null, SHOT_AT = 0.5;
+  const SHOTS = {
+    guard: { wide: [296, 40, 1124, 697], tight: [296, 60, 800, 496], segs: [[0.7, 0.2, 2.5, 0], [2.4, 2.5, 5.0, 1], [0.4, 5.0, 7.0, 1]] },
+    solve: { wide: [150, 150, 1150, 713], tight: [170, 270, 720, 446], segs: [[0.9, 0.3, 3.0, 0], [2.4, 3.0, 4.6, 1], [1.4, 4.6, 16.0, 0], [2.0, 16.0, 17.6, 1], [0.8, 17.6, 19.9, 0]] },
+    win: { wide: [296, 80, 1134, 703], tight: [296, 300, 900, 558], segs: [[1.6, 0.1, 1.6, 0], [1.3, 1.6, 4.2, 0], [0.6, 4.2, 5.6, 1]] },
+  };
+  const speedOf = ([d, a, b]) => (b - a) / d;
+  const kindOf = (seg) => (speedOf(seg) >= 1.5 ? "fast" : speedOf(seg) <= 0.75 ? "slow" : "");
+  const pad4 = (n) => String(n).padStart(4, "0");
+  for (const sc of scenes) for (const sh of sc.shots) { const w = SHOTS[sh.clip].wide; sh.box.style.height = `${Math.round((1000 * w[3]) / w[2])}px`; if (!F) sh.box.style.visibility = "hidden"; }
+  let DUR = 0, COVER = 0;
+  for (const sc of scenes) { sc.from = DUR; DUR += sc.len; sc.to = DUR; if (sc.el.dataset.cover) COVER = sc.from + +sc.el.dataset.cover; }
+  DUR = Math.round(DUR * 100) / 100;
+  const DURS = { slam: 0.34, rise: 0.5, pop: 0.55, wipe: 0.6, strike: 0.38, sweep: 0.5, fade: 0.4 };
+
+  // moves everything to the time t; resolves when the dashboard frame it calls for is decoded
+  function seek(t) {
+    const pending = [];
+    t = Math.max(0, Math.min(DUR - 1 / FPS, t));
+    bar.style.width = `${(t / DUR) * 100}%`;
+    let fl = 0;
+    for (const sc of scenes) {
+      const on = t >= sc.from && t < sc.to;
+      sc.el.style.display = on ? "flex" : "none";
+      if (!on) continue;
+      const lt = t - sc.from;
+      stage.classList.toggle("on-green", sc.on === "green");
+      stage.classList.toggle("no-chrome", sc.on === "nochrome");
+      if (sc.flash) fl = Math.max(fl, 0.75 * (1 - clamp(lt / 0.16)));
+      for (const p of sc.parts) {
+        const st = p.el.style, d = p.fx === "type" ? Math.max(0.3, p.text.length * 0.024) : DURS[p.fx] || 0.4, k = clamp((lt - p.at) / d);
+        if (lt < p.at && p.fx !== "sweep") { st.opacity = 0; continue; }
+        st.opacity = 1;
+        if (p.fx === "slam") { st.opacity = clamp(k * 5); st.transform = `scale(${(2.3 - 1.3 * expo(k)).toFixed(4)})`; }
+        else if (p.fx === "rise") { st.opacity = out(k); st.transform = `translateY(${(70 * (1 - out(k))).toFixed(2)}px)`; }
+        else if (p.fx === "pop") { st.opacity = clamp(k * 4); st.transform = `scale(${(0.5 + 0.5 * back(k)).toFixed(4)})`; }
+        else if (p.fx === "wipe") st.clipPath = `inset(0 ${(100 * (1 - out(k))).toFixed(2)}% 0 0)`;
+        else if (p.fx === "strike") st.transform = `scaleX(${expo(k).toFixed(4)})`;
+        else if (p.fx === "sweep") st.transform = `translateY(${(-100 * inout(k)).toFixed(2)}%)`;
+        else if (p.fx === "fade") st.opacity = out(k);
+        else if (p.fx === "type") p.el.textContent = p.text.slice(0, Math.ceil(p.text.length * k));
+        if (p.count) p.el.textContent = fmt(N[p.count] * expo(clamp((lt - p.at) / 0.6)));
+      }
+      for (const c of sc.counts) c.el.textContent = fmt(N[c.key] * expo(clamp((lt - c.at) / 0.9)));
+      for (const sh of sc.shots) {
+        if (!F || !F.clips[sh.clip]) continue;
+        const spec = SHOTS[sh.clip], lt2 = lt - SHOT_AT, last = spec.segs[spec.segs.length - 1];
+        let acc = 0, ct = spec.segs[0][1], z = spec.segs[0][3], zPrev = spec.segs[0][3], kind = "", speed = 0;
+        for (const seg of spec.segs) {
+          const [d, a, b, zz] = seg;
+          if (lt2 < acc + d || seg === last) { const k = clamp((lt2 - acc) / d); ct = a + (b - a) * k; z = zPrev + (zz - zPrev) * inout(clamp((lt2 - acc) / 0.55)); kind = lt2 < 0 ? "" : kindOf(seg); speed = speedOf(seg); break; }
+          acc += d; zPrev = zz;
+        }
+        const r = spec.wide.map((v, i) => v + (spec.tight[i] - v) * z), sc1 = 1000 / r[2], meta = F.clips[sh.clip];
+        const frame = Math.max(1, Math.min(meta.frames, Math.round(ct * F.fps) + 1)), src = `${F.base}${sh.clip}/f${pad4(frame)}.jpg`;
+        if (sh.shown !== src) { sh.shown = src; sh.img.src = src; pending.push(sh.img.decode().catch(() => {})); }
+        sh.img.style.width = `${(meta.width * sc1).toFixed(2)}px`; sh.img.style.left = `${(-r[0] * sc1).toFixed(2)}px`; sh.img.style.top = `${(-r[1] * sc1).toFixed(2)}px`;
+        sh.speed.className = `speed ${kind}`; sh.speed.style.display = lt2 < 0 ? "none" : "";
+        sh.speed.textContent = kind === "fast" ? `▶▶ ×${Math.round(speed)}` : kind === "slow" ? `slow ×${speed.toFixed(1).replace(/\.0$/, "")}` : "▶ ×1";
+        sh.scrub.style.width = `${(100 * (ct - spec.segs[0][1])) / (last[2] - spec.segs[0][1])}%`;
+      }
+      for (const m of sc.marquee) m.style.transform = `translateX(${(-((lt * +m.dataset.marquee) % 1400)).toFixed(2)}px)`;
+      if (sc.sky) drawSky(sc.canvas, sc.sky, lt);
+    }
+    flash.style.opacity = fl;
+    return Promise.all(pending);
+  }
+  window.seek = seek; window.DURATION = DUR; window.FPS = FPS; window.COVER = COVER;
+  // what the music is written to (site/social/music.py): where each scene starts and where each slam lands
+  window.CUES = { dur: DUR, bpm: 120, scenes: scenes.map((sc) => ({ cue: sc.cue, from: sc.from, to: sc.to })), hits: scenes.flatMap((sc) => sc.hits.map((x) => +(sc.from + x).toFixed(3))),
+    // where the footage changes speed: the sound effects are laid on these
+    fx: scenes.flatMap((sc) => sc.shots.flatMap((sh) => { let acc = 0, was = ""; return SHOTS[sh.clip].segs.map((seg) => { const e = { t: +(sc.from + SHOT_AT + acc).toFixed(3), kind: kindOf(seg), dur: seg[0], turn: kindOf(seg) !== was }; acc += seg[0]; was = e.kind; return e; }).filter((e) => e.kind && e.turn); })) };
+  seek(0);
+  // opened by a person: it plays, and plays again
+  if (!new URLSearchParams(window.location.search).has("still")) { const t0 = performance.now(); const loop = (now) => { seek(((now - t0) / 1000) % (DUR + 1.5)); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+})();
+</script>
+</body>
+</html>

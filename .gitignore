@@ -23,3 +23,4 @@ web/data/
 
 # the dashboard frames recorded for the LinkedIn animation (node site/social/capture.mjs)
 site/social/footage/
+site/social/footage-*/

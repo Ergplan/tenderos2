@@ -145,6 +145,24 @@ drop is the picture's, lays the effects on the speed changes and writes
 track, `--synth` the track `music.py` synthesises from the cue points. The figures in the video
 are read from `public/data/demo.json`.
 
+### "Agentic bidding" (`social/agentic.html`)
+
+A second 44-second animation on the same bars, so the same soundtrack lands on it. The tender's
+conditions close a ring of guardrails; a bid's inputs are stars in four galaxies (site, design,
+prices, finance); a comet picks one from each and they stack like bricks into an agent's flag;
+twelve agents (three sites by four scenarios) are built, each solves the optimiser, and they ride
+to the target band. Those scenes are drawn on a canvas from the time alone. Three beats show the
+real dashboard, recorded from the FDRE-X Bid tab: the conditions, HiGHS solving, and the Arena's
+table of plans.
+
+`node site/social/render.mjs --page agentic` renders it to `public/social/tenderos-agentic.mp4`
+and `.jpg`. It reads `social/agentic.json` (the figures and the Arena's table of one recorded run:
+450 conditions, a plant of 105,147 decisions under 140,186 constraints, 12 agents, 60 band
+outcomes, ₹5.75 the lowest band reached, 12 optimised plants the app puts at about 1.1
+analyst-months by hand) and the frames in `social/footage-agentic/` (not committed: `footage.json`
+with the frame rate and, per clip, its frame count and width, and `<clip>/f0001.jpg …` for the
+clips `guard`, `solve` and `win`, cut from a screen recording of the tab).
+
 ## The tour on a phone, and the time chart's labels
 
 Under 860 px of width `app.js` puts the demo window in phone mode (`.sim.phone`): the window is
