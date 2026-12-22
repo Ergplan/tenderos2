@@ -101,5 +101,53 @@
    "scenario": "Market",
    "quote": "₹5.75"
   }
- ]
+ ],
+ "explain": [
+  {
+   "title": "The tender sets the guardrails",
+   "short": "450 conditions become 1,40,186 limits no agent can cross.",
+   "text": "A bid is only worth pricing if the tender allows it. TenderOS reads the tender and its amendments into conditions, each with its document, page and quote: 450 of them for SECI's FDRE-X tender. The ones that bind the plant (the hours to supply, the monthly and yearly floors, the penalty on a shortfall, the limits on bought power and on the battery) are written into the optimiser as constraints: 1,40,186 for one FDRE-X plant. No agent can return a plant that breaks one; that is what \"guardrails\" means here."
+  },
+  {
+   "title": "Every input is a choice",
+   "short": "Site, design, prices, finance: four galaxies of inputs.",
+   "text": "Inside those limits a bid is still a set of choices, and each choice changes the tariff. They fall into four groups, the video's four galaxies. Site: where the plant stands, with its own solar and wind profile and CUF. Design: how much solar, wind and battery, and for how many hours. Prices: what the solar, the wind and the battery cost. Finance: the debt share, the interest rate, the loan's tenor, and the return and cover the bidder will accept."
+  },
+  {
+   "title": "An agent is one combination",
+   "short": "One pick from each galaxy: one bid to try.",
+   "text": "Pick one value from each group and you have one bid to try. TenderOS calls it an agent (a rider, in the Arena): one site under one scenario, where a scenario is a set of equipment prices and lending terms with its basis stated: Conservative, Base, Market or Aggressive. Three sites by four scenarios make 12 agents in one race. A bid team with a spreadsheet tries these one at a time, by guessing a plant and checking it."
+  },
+  {
+   "title": "Each agent solves the optimiser",
+   "short": "1,05,147 decisions a plant, and the lowest tariff proven.",
+   "text": "An agent does not guess its plant. It states its bid as a linear programme and solves it with HiGHS: solar, wind and battery power and energy chosen together, hour by hour over the years that bind of the 25, for the lowest tariff that still earns the return. That is 1,05,147 decisions for one FDRE-X plant. The answer comes with a proven bound: no design gives a lower tariff on those inputs."
+  },
+  {
+   "title": "Then they race to the target price",
+   "short": "Down the tariff bands, as far as the returns hold.",
+   "text": "The target is a ladder of tariff bands, the dearest first, by default ₹7.00 down to ₹5.75 in steps of ₹0.25. An agent reaches a band when its plant clears both hurdles at a tariff inside it: the equity IRR and the lowest yearly debt cover (12% and 1.10 as market norms, or your own). If you allow it, an agent short of a band may ask for a little more debt, a longer loan or a lower rate within limits you set, and its plant is then sized again on that financing; the band counts only if the re-sized plant reaches it."
+  },
+  {
+   "title": "What you get",
+   "short": "The most feasible plan for every band, in plain words.",
+   "text": "For every band and every site, the most feasible plan: the one that reaches the band with its assumptions stretched the least from Base, scored 0 to 100. Each plan is put in plain words (the plant, the tariff it needs, the tariff to quote, the returns, what was stretched) and opens in the bid with one click, where the financial model and its Excel workbook take over. The words are written from the numbers; no language model decides a figure. In the recorded race the lowest band reached was ₹5.75/kWh."
+  },
+  {
+   "title": "Why it matters",
+   "short": "Analyst-months of work, in minutes.",
+   "text": "12 optimised plants is about 1.1 analyst-months at two analyst-days a plant, the application's own estimate, and a spreadsheet cannot optimise a plant at all: it can only check one somebody has guessed. The race takes minutes, and it runs while the team works on other steps."
+  }
+ ],
+ "say": {
+  "₹7.00 down to ₹5.75 in steps of ₹0.25": "7 rupees down to 5 rupees 75, in steps of 25 paise",
+  "₹5.75/kWh": "5 rupees 75 a unit",
+  "1,40,186": "about 140 thousand",
+  "1,05,147": "about 105 thousand",
+  "HiGHS": "Highs",
+  "FDRE-X": "F D R E X",
+  "CUF": "C U F",
+  "IRR": "I R R",
+  "(12% and 1.10 as market norms, or your own)": ", 12 per cent and 1.10 as market norms, or your own"
+ }
 }

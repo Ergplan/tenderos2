@@ -356,15 +356,10 @@ const VIDEO = {
 };
 // Agentic bidding in words, for the page and for language models: what the video pictures, as the
 // application does it (the Arena of the FDRE-X Bid tab, docs/FDREX.md).
-const AGENTIC = [
-  ["The tender sets the guardrails", `A bid is only worth pricing if the tender allows it. TenderOS reads the tender and its amendments into conditions, each with its document, page and quote: ${int(AG.conditions)} of them for SECI's FDRE-X tender. The ones that bind the plant (the hours to supply, the monthly and yearly floors, the penalty on a shortfall, the limits on bought power and on the battery) are written into the optimiser as constraints: ${int(AG.constraints)} for one FDRE-X plant. No agent can return a plant that breaks one; that is what "guardrails" means here.`],
-  ["Every input is a choice", "Inside those limits a bid is still a set of choices, and each choice changes the tariff. They fall into four groups, the video's four galaxies. Site: where the plant stands, with its own solar and wind profile and CUF. Design: how much solar, wind and battery, and for how many hours. Prices: what the solar, the wind and the battery cost. Finance: the debt share, the interest rate, the loan's tenor, and the return and cover the bidder will accept."],
-  ["An agent is one combination", `Pick one value from each group and you have one bid to try. TenderOS calls it an agent (a rider, in the Arena): one site under one scenario, where a scenario is a set of equipment prices and lending terms with its basis stated: Conservative, Base, Market or Aggressive. Three sites by four scenarios make ${AG.agents} agents in one race. A bid team with a spreadsheet tries these one at a time, by guessing a plant and checking it.`],
-  ["Each agent solves the optimiser", `An agent does not guess its plant. It states its bid as a linear programme and solves it with HiGHS: solar, wind and battery power and energy chosen together, hour by hour over the years that bind of the 25, for the lowest tariff that still earns the return. That is ${int(AG.variables)} decisions for one FDRE-X plant. The answer comes with a proven bound: no design gives a lower tariff on those inputs.`],
-  ["Then they race to the target price", "The target is a ladder of tariff bands, the dearest first, by default ₹7.00 down to ₹5.75 in steps of ₹0.25. An agent reaches a band when its plant clears both hurdles at a tariff inside it: the equity IRR and the lowest yearly debt cover (12% and 1.10 as market norms, or your own). If you allow it, an agent short of a band may ask for a little more debt, a longer loan or a lower rate within limits you set, and its plant is then sized again on that financing; the band counts only if the re-sized plant reaches it."],
-  ["What you get", `For every band and every site, the most feasible plan: the one that reaches the band with its assumptions stretched the least from Base, scored 0 to 100. Each plan is put in plain words (the plant, the tariff it needs, the tariff to quote, the returns, what was stretched) and opens in the bid with one click, where the financial model and its Excel workbook take over. The words are written from the numbers; no language model decides a figure. In the recorded race the lowest band reached was ${AG.lowest}/kWh.`],
-  ["Why it matters", `${AG.plants} optimised plants is about ${AG.months} analyst-months at two analyst-days a plant, the application's own estimate, and a spreadsheet cannot optimise a plant at all: it can only check one somebody has guessed. The race takes minutes, and it runs while the team works on other steps.`],
-];
+const AGENTIC = JSON.parse(readFileSync(join(HERE, "social/agentic.json"), "utf8")).explain.map((e) => [e.title, e.text, e.short]);
+// the explanation read aloud (site/social/explain-voice.mjs records it): one clip a part
+const AG_VOICE = existsSync(join(HERE, "social/agentic-voice.json")) ? JSON.parse(readFileSync(join(HERE, "social/agentic-voice.json"), "utf8")) : { clips: [] };
+const AG_MIN = Math.max(1, Math.round(AG_VOICE.clips.reduce((t, c) => t + (c.seconds || 0), 0) / 60));
 const vttTime = (t) => `00:00:${String(t).padStart(2, "0")}.000`;
 const jsonLd = [
   { "@context": "https://schema.org", "@type": "VideoObject", name: VIDEO.title, description: `${VIDEO.summary} ${AGENTIC.map(([t]) => t).join(". ")}.`, thumbnailUrl: VIDEO.poster, contentUrl: VIDEO.url, embedUrl: `${SITE}/#agentic`,
@@ -772,21 +767,32 @@ ${stagesHtml}
       <div class="opt-stat"><b>${int(M.sims)}</b><span>full-term CfD simulations behind this page</span></div>
     </div>
   </div>
-  <div class="wrap opt-video" id="agentic">
-    <video controls preload="none" playsinline poster="/social/tenderos-agentic.jpg" width="1080" height="1350" aria-label="${esc(VIDEO.title)}">
-      <source src="/social/tenderos-agentic.mp4" type="video/mp4">
-      <track kind="captions" src="${VIDEO.captions}" srclang="en" label="English">
-    </video>
-    <div class="opt-explain">
+  <div class="wrap agentic" id="agentic">
+    <div class="ag-head">
       <p class="eyebrow">Agentic bidding · 44 seconds</p>
-      <h3>Guardrails from the tender. Agents racing to the lowest tariff.</h3>
-      <p class="lede">Many agents, each trying one combination of inputs, each sizing its own plant with the optimiser, all inside the tender's rules. Watch the 44 seconds, then read what each part means.</p>
-      <ol class="explain">${AGENTIC.map(([t, d]) => `<li><h4>${esc(t)}</h4><p>${esc(d)}</p></li>`).join("")}</ol>
-      <details><summary>The video, scene by scene</summary>
-        <ol class="vid-scenes">${VIDEO.scenes.map(([x, y, t]) => `<li><span>${x}–${y} s</span> ${esc(t)}</li>`).join("")}</ol>
-      </details>
-      <p class="small muted">${esc(VIDEO.note)}</p>
+      <h2>Guardrails from the tender. Agents racing to the lowest tariff.</h2>
+      <p class="lede">Many agents, each trying one combination of inputs, each sizing its own plant with the optimiser, all inside the tender's rules.</p>
     </div>
+    <div class="ag-stage">
+      <ol class="ag-side">${AGENTIC.slice(0, 3).map(([t, , sh], k) => `<li><a href="#explain-${k + 1}"><span>${k + 1}</span><b>${esc(t)}</b><em>${esc(sh)}</em></a></li>`).join("")}</ol>
+      <video controls preload="none" playsinline poster="/social/tenderos-agentic.jpg" width="1080" height="1350" aria-label="${esc(VIDEO.title)}">
+        <source src="/social/tenderos-agentic.mp4" type="video/mp4">
+        <track kind="captions" src="${VIDEO.captions}" srclang="en" label="English">
+      </video>
+      <ol class="ag-side right">${AGENTIC.slice(3, 6).map(([t, , sh], k) => `<li><a href="#explain-${k + 4}"><span>${k + 4}</span><b>${esc(t)}</b><em>${esc(sh)}</em></a></li>`).join("")}</ol>
+    </div>
+    <p class="ag-last"><a href="#explain-7"><span>7</span><b>${esc(AGENTIC[6][0])}</b> <em>${esc(AGENTIC[6][2])}</em></a></p>
+  </div>
+  <div class="wrap explain-wrap" id="explain">
+    <div class="ex-head">
+      <div><p class="eyebrow">Explain in detail</p><h3>What the video shows, part by part</h3></div>
+      ${AG_VOICE.clips.length ? `<button type="button" class="btn" id="ex-play" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg><span>Listen to the explanation</span><small>about ${AG_MIN} min · AI voice</small></button>` : ""}
+    </div>
+    <ol class="explain">${AGENTIC.map(([t, d], k) => `<li id="explain-${k + 1}"${AG_VOICE.clips[k] ? ` data-audio="/audio/${AG_VOICE.clips[k].file}"` : ""}><h4>${esc(t)}${AG_VOICE.clips[k] ? ` <button type="button" class="ex-part" aria-label="Listen to this part" title="Listen to this part"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></button>` : ""}</h4><p>${esc(d)}</p></li>`).join("")}</ol>
+    <details><summary>The video, scene by scene</summary>
+      <ol class="vid-scenes">${VIDEO.scenes.map(([x, y, t]) => `<li><span>${x}–${y} s</span> ${esc(t)}</li>`).join("")}</ol>
+    </details>
+    <p class="small muted">${esc(VIDEO.note)}</p>
   </div>
 </section>
 
@@ -1113,7 +1119,7 @@ ${VIDEO.summary}
 ${VIDEO.scenes.map(([a, b, t]) => `- ${a}–${b} s: ${t}`).join("\n")}
 ${VIDEO.note}
 
-## Agentic bidding, explained
+## Agentic bidding, explained${AG_VOICE.clips.length ? ` (also read aloud on the page, ${SITE}/#explain: ${AG_VOICE.clips.map((c) => `${SITE}/audio/${c.file}`).join(", ")})` : ""}
 ${AGENTIC.map(([t, d]) => `### ${t}\n${d}`).join("\n\n")}
 
 ## The optimiser

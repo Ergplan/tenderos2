@@ -863,3 +863,21 @@
     sim.dataset.ready = "1";
   }).catch((e) => { console.error("TenderOS demo data did not load", e); });
 })();
+
+// "Explain in detail": the explanation of the agentic-bidding video read aloud, one clip a part,
+// the part being read marked; a part's own button starts from that part.
+(() => {
+  const root = document.getElementById("explain"), btn = document.getElementById("ex-play");
+  if (!root || !btn) return;
+  const parts = [...root.querySelectorAll("li[data-audio]")], label = btn.querySelector("span"), audio = new Audio();
+  let i = -1;
+  const show = () => { parts.forEach((p, k) => p.classList.toggle("reading", k === i && !audio.paused)); const on = i >= 0 && !audio.paused; btn.setAttribute("aria-pressed", String(on)); label.textContent = on ? "Pause" : i >= 0 ? "Go on listening" : "Listen to the explanation"; };
+  const play = (k) => { if (k >= parts.length) { i = -1; audio.pause(); show(); return; } i = k; audio.src = parts[k].dataset.audio; audio.play().catch(() => { i = -1; show(); }); parts[k].scrollIntoView({ block: "nearest", behavior: "smooth" }); };
+  audio.addEventListener("ended", () => play(i + 1));
+  audio.addEventListener("play", show); audio.addEventListener("pause", show);
+  btn.addEventListener("click", () => { if (i < 0) play(0); else if (audio.paused) audio.play().catch(() => {}); else audio.pause(); });
+  parts.forEach((p, k) => p.querySelector(".ex-part")?.addEventListener("click", () => play(k)));
+  // the video and the voice do not talk over each other
+  document.querySelector("#agentic video")?.addEventListener("play", () => audio.pause());
+  audio.addEventListener("play", () => document.querySelector("#agentic video")?.pause());
+})();

@@ -1,0 +1,42 @@
+{
+ "voice": "sage",
+ "model": "gpt-4o-mini-tts",
+ "recordedAt": "2026-12-22",
+ "clips": [
+  {
+   "file": "agentic-1-251c078a.mp3",
+   "seconds": 41.8,
+   "bytes": 251085
+  },
+  {
+   "file": "agentic-2-4fd03ef0.mp3",
+   "seconds": 37,
+   "bytes": 221997
+  },
+  {
+   "file": "agentic-3-0f072330.mp3",
+   "seconds": 34.3,
+   "bytes": 206013
+  },
+  {
+   "file": "agentic-4-d1f4b153.mp3",
+   "seconds": 34.5,
+   "bytes": 207309
+  },
+  {
+   "file": "agentic-5-499bbf30.mp3",
+   "seconds": 44,
+   "bytes": 264045
+  },
+  {
+   "file": "agentic-6-2c2fb0ed.mp3",
+   "seconds": 35.1,
+   "bytes": 210621
+  },
+  {
+   "file": "agentic-7-0eefd00d.mp3",
+   "seconds": 24,
+   "bytes": 144525
+  }
+ ]
+}
