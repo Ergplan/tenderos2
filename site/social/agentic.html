@@ -133,7 +133,7 @@
     <div class="curtain el" data-at="0" data-fx="sweep"></div>
     <span class="idx">01</span>
     <div class="el verb" data-at="0.4" data-fx="slam">Build</div>
-    <div class="el num" data-at="0.65" data-fx="rise"><b data-count="agents">0</b><small>agents, each with its flag</small></div>
+    <div class="el num" data-at="0.65" data-fx="rise"><b>100s</b><small>of agents, each with its flag</small></div>
     <p class="el say" data-at="0.9" data-fx="rise">A site, a design, its prices, its financing: one bid.</p>
   </section>
 
@@ -160,7 +160,7 @@
     <div class="curtain el" data-at="0" data-fx="sweep"></div>
     <span class="idx">04</span>
     <div class="el verb" data-at="0.4" data-fx="slam">Race</div>
-    <div class="el num" data-at="0.65" data-fx="rise"><b data-count="bids">0</b><small>bids priced</small></div>
+    <div class="el num" data-at="0.65" data-fx="rise"><b>100s</b><small>of bids, each one solved</small></div>
     <p class="el say" data-at="0.9" data-fx="rise">Every agent rides down the tariff bands as far as its plant holds.</p>
   </section>
 
@@ -178,7 +178,7 @@
     <div class="el prem small" data-at="0.5" data-fx="slam">Analyst-</div>
     <div class="el prem small gold" data-at="1" data-fx="slam">months.</div>
     <div class="el prem small" data-at="1.5" data-fx="slam">In minutes.</div>
-    <p class="el mono zones" data-at="1.8" data-fx="type"><span data-text="plants"></span> optimised plants: about <span data-text="months"></span> analyst-months by hand.</p>
+    <p class="el mono zones" data-at="1.8" data-fx="type">By hand, a task of many analyst-months.</p>
   </section>
 
   <section class="scene grid end" data-dur="4" data-cue="end" data-hit="0" data-flash="1" data-on="nochrome">
@@ -262,33 +262,41 @@
   }
   const agentName = (i) => `${"ABC"[Math.floor(i / 4)]} · ${SCEN[i % 4]}`;
   function flagMini(g, x, y, w, h, k, i) { GAL.forEach((G, j) => { const kk = clamp(k * 4 - j * 0.6); if (kk <= 0) return; const fall = (1 - out(kk)) * -140; g.globalAlpha = clamp(kk * 3); g.fillStyle = G.color; rr(g, x, y + j * (h + 4) + fall, w * (0.62 + 0.38 * rnd(i * 4 + j, 3)), h, 4); g.fill(); }); g.globalAlpha = 1; }
-  function agentsScene(g, lt) { // twelve agents: three sites by four scenarios, each flag stacked brick by brick
-    GAL.forEach((G, j) => { const gx = 150 + j * 260, gy = 480; for (let i = 0; i < 26; i += 1) { const r = 6 + i * 2.2, th = i * 0.9 + lt * 0.6 + j; g.globalAlpha = 0.5; g.fillStyle = i % 3 ? C.ink : G.color; g.beginPath(); g.arc(gx + r * Math.cos(th), gy + r * Math.sin(th) * 0.7, 2.2, 0, 7); g.fill(); } g.globalAlpha = 1; g.font = '800 24px "Inter Tight"'; g.fillStyle = G.color; g.textAlign = "center"; g.fillText(G.name, gx, gy + 86); g.textAlign = "left"; });
-    for (let i = 0; i < 12; i += 1) {
-      const at = 0.7 + i * 0.19, k = clamp((lt - at) / 0.8), col = i % 4, row = Math.floor(i / 4), x = 70 + col * 245, y = 620 + row * 150;
-      if (lt > at - 0.25 && k < 0.5) { const c = clamp((lt - at + 0.25) / 0.45), sx = 150 + (i % 4) * 260, sy = 480; comet(g, lerp(sx, x + 90, c), lerp(sy, y, c), lerp(sx, x + 90, Math.max(0, c - 0.25)), lerp(sy, y, Math.max(0, c - 0.25))); }
+  const FIELD = 240; // the agents shown: a field to scroll through, not one race's count
+  const fieldName = (i) => `${SITES[i % 3]} · ${SCEN[(i * 7 + Math.floor(i / 3)) % 4]}`;
+  function agentsScene(g, lt) { // hundreds of agents: each flag stacked brick by brick, the camera scrolling down the rows
+    GAL.forEach((G, j) => { const gx = 150 + j * 260, gy = 470; for (let i = 0; i < 26; i += 1) { const r = 6 + i * 2.2, th = i * 0.9 + lt * 0.6 + j; g.globalAlpha = 0.5; g.fillStyle = i % 3 ? C.ink : G.color; g.beginPath(); g.arc(gx + r * Math.cos(th), gy + r * Math.sin(th) * 0.7, 2.2, 0, 7); g.fill(); } g.globalAlpha = 1; g.font = '800 24px "Inter Tight"'; g.fillStyle = G.color; g.textAlign = "center"; g.fillText(G.name, gx, gy + 80); g.textAlign = "left"; });
+    const cols = 6, cw = 160, ch = 104, top = 590, view = 520, rows = FIELD / cols, scroll = Math.max(0, rows * ch - view) * inout(clamp((lt - 1.1) / 2.7));
+    g.save(); g.beginPath(); g.rect(0, top - 4, 1080, view + 8); g.clip();
+    for (let i = 0; i < FIELD; i += 1) {
+      const col = i % cols, row = Math.floor(i / cols), x = 62 + col * cw, y = top + row * ch - scroll;
+      if (y < top - ch || y > top + view) continue;
+      const at = 0.55 + row * 0.07 + col * 0.03, k = clamp((lt - at) / 0.6);
+      if (lt > at - 0.2 && k < 0.4 && (i % 5 === 0)) { const c = clamp((lt - at + 0.2) / 0.4), sx = 150 + (i % 4) * 260, sy = 470; comet(g, lerp(sx, x + 60, c), lerp(sy, Math.max(top, y), c), lerp(sx, x + 60, Math.max(0, c - 0.3)), lerp(sy, Math.max(top, y), Math.max(0, c - 0.3))); }
       if (k <= 0) continue;
-      flagMini(g, x + 12, y + 30, 190, 17, k, i);
-      g.globalAlpha = clamp(k * 2); g.strokeStyle = C.ink; g.lineWidth = 3; g.beginPath(); g.moveTo(x + 4, y + 4); g.lineTo(x + 4, y + 118); g.stroke(); g.font = '700 21px "Inter Tight"'; g.fillStyle = C.ink; g.fillText(agentName(i).toUpperCase(), x + 12, y + 20); g.globalAlpha = 1;
+      flagMini(g, x + 10, y + 24, 128, 12, k, i);
+      g.globalAlpha = clamp(k * 2); g.strokeStyle = C.ink; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x + 3, y + 4); g.lineTo(x + 3, y + 88); g.stroke(); g.font = '700 15px "Inter Tight"'; g.fillStyle = C.ink; g.fillText(`AGENT ${String(i + 1).padStart(3, "0")}`, x + 10, y + 17); g.globalAlpha = 1;
     }
+    g.restore();
   }
-  function raceScene(g, lt) { // every agent a lane: its flag, its ride to the target, what it reached
-    const rows = RESULTS.length ? RESULTS : Array.from({ length: 15 }, (_, i) => ({ band: "", site: SITES[i % 3], scenario: SCEN[(i + 1) % 4], quote: "" }));
-    const H = 60, top = 570, view = 560, total = rows.length * H, scroll = Math.max(0, total - view) * inout(clamp((lt - 1.0) / 2.6));
+  function raceScene(g, lt) { // every agent a lane: its flag, the optimiser solving, its ride to the target
+    const H = 46, top = 570, view = 560, total = FIELD * H, scroll = Math.max(0, total - view) * inout(clamp((lt - 0.7) / 3.1));
     g.save(); g.beginPath(); g.rect(0, top - 6, 1080, view + 12); g.clip();
     const tx = 1000; g.strokeStyle = C.site; g.lineWidth = 4; g.setLineDash([10, 8]); g.beginPath(); g.moveTo(tx, top); g.lineTo(tx, top + view); g.stroke(); g.setLineDash([]);
-    rows.forEach((r, i) => {
-      const y = top + i * H - scroll; if (y < top - H || y > top + view) return;
-      const k = clamp((lt - 0.3 - (i % 10) * 0.07 - Math.floor(i / 10) * 0.9) / 1.3), e = out(k);
-      GAL.forEach((G, j) => { g.fillStyle = G.color; rr(g, 70 + j * 30, y + 14, 24, 30, 4); g.fill(); });
-      g.font = '700 23px "Inter Tight"'; g.fillStyle = C.ink; g.fillText(`${r.site} · ${r.scenario}`.toUpperCase(), 200, y + 36, 330);
-      g.strokeStyle = C.line; g.lineWidth = 3; g.beginPath(); g.moveTo(540, y + 30); g.lineTo(tx, y + 30); g.stroke();
-      const bx = lerp(540, tx, e); g.strokeStyle = C.prices; g.lineWidth = 6; g.beginPath(); g.moveTo(540, y + 30); g.lineTo(bx, y + 30); g.stroke(); g.fillStyle = "#fff"; g.beginPath(); g.arc(bx, y + 30, 8, 0, 7); g.fill();
-      if (k >= 1 && r.quote) { g.font = '600 22px "IBM Plex Mono"'; g.fillStyle = C.site; g.textAlign = "right"; g.fillText(`${r.quote} ✓`, tx - 16, y + 22); g.textAlign = "left"; }
-      else if (k > 0 && k < 1) { g.font = '600 18px "IBM Plex Mono"'; g.fillStyle = C.dim; g.textAlign = "right"; g.fillText("solving", bx - 16, y + 20); g.textAlign = "left"; }
-    });
+    for (let i = 0; i < FIELD; i += 1) {
+      const y = top + i * H - scroll; if (y < top - H || y > top + view) continue;
+      // a lane starts solving as it nears the window and takes its own time
+      const seen = (i * H - view * 0.9) / Math.max(1, total - view), at = 0.3 + Math.max(0, seen) * 3.1 - 0.5, k = clamp((lt - at) / (0.7 + 0.6 * rnd(i, 4))), e = out(k);
+      GAL.forEach((G, j) => { g.fillStyle = G.color; rr(g, 70 + j * 24, y + 10, 19, 24, 3); g.fill(); });
+      g.font = '700 19px "Inter Tight"'; g.fillStyle = C.ink; g.fillText(`${String(i + 1).padStart(3, "0")}  ${fieldName(i)}`.toUpperCase(), 180, y + 29, 340);
+      g.strokeStyle = C.line; g.lineWidth = 2; g.beginPath(); g.moveTo(540, y + 23); g.lineTo(tx, y + 23); g.stroke();
+      const reach = 0.55 + 0.45 * (rnd(i, 9) > 0.35 ? 1 : rnd(i, 11)), bx = lerp(540, lerp(540, tx, reach), e);
+      g.strokeStyle = C.prices; g.lineWidth = 5; g.beginPath(); g.moveTo(540, y + 23); g.lineTo(bx, y + 23); g.stroke(); g.fillStyle = "#fff"; g.beginPath(); g.arc(bx, y + 23, 6, 0, 7); g.fill();
+      if (k >= 1 && reach >= 0.999) { g.font = '600 20px "IBM Plex Mono"'; g.fillStyle = C.site; g.fillText("✓", tx + 14, y + 30); }
+      else if (k > 0 && k < 1) { g.font = '600 15px "IBM Plex Mono"'; g.fillStyle = C.dim; g.textAlign = "right"; g.fillText("solving", bx - 12, y + 17); g.textAlign = "left"; }
+    }
     g.restore();
-    g.font = '600 22px "IBM Plex Mono"'; g.fillStyle = C.site; g.textAlign = "right"; g.fillText("TARGET BAND", tx + 10, top - 16); g.textAlign = "left";
+    g.font = '600 22px "IBM Plex Mono"'; g.fillStyle = C.site; g.textAlign = "right"; g.fillText("TARGET", tx + 40, top - 16); g.textAlign = "left";
   }
   function drawSky(cv, kind, lt) {
     const g = cv.getContext("2d"); g.clearRect(0, 0, 1080, 1350); g.textAlign = "left"; g.textBaseline = "alphabetic";
