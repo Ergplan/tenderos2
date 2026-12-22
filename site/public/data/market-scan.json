@@ -1,6 +1,6 @@
 {
  "note": "Open tenders at SECI and NHPC and what changed, read daily from their public tender lists and details pages without opening any document.",
- "scannedAt": "2026-12-21T01:51:49",
+ "scannedAt": "2026-12-22T01:51:46",
  "sources": [
   "https://www.seci.co.in/tenders",
   "https://www.seci.co.in/tenders/results",
@@ -55,7 +55,7 @@
    "firstSeen": "2026-04-19",
    "status": "open",
    "lastAmendment": "2026-11-05",
-   "daysToBid": -14
+   "daysToBid": -15
   },
   {
    "source": "SECI",
@@ -87,7 +87,7 @@
    "firstSeen": "2026-10-07",
    "status": "open",
    "lastAmendment": "2026-10-29",
-   "daysToBid": -13
+   "daysToBid": -14
   },
   {
    "source": "SECI",
@@ -117,7 +117,7 @@
    "firstSeen": "2026-09-18",
    "status": "open",
    "lastAmendment": "2026-12-03",
-   "daysToBid": -13
+   "daysToBid": -14
   },
   {
    "source": "SECI",
@@ -147,7 +147,7 @@
    "firstSeen": "2026-10-07",
    "status": "open",
    "lastAmendment": "2026-12-01",
-   "daysToBid": -13
+   "daysToBid": -14
   },
   {
    "source": "SECI",
@@ -190,7 +190,7 @@
    "firstSeen": "2026-10-01",
    "status": "open",
    "lastAmendment": "2026-12-04",
-   "daysToBid": -10
+   "daysToBid": -11
   },
   {
    "source": "SECI",
@@ -222,7 +222,7 @@
    "firstSeen": "2026-09-24",
    "status": "open",
    "lastAmendment": "2026-10-28",
-   "daysToBid": -7
+   "daysToBid": -8
   },
   {
    "source": "SECI",
@@ -252,7 +252,7 @@
    "firstSeen": "2026-10-01",
    "status": "amended",
    "lastAmendment": "2026-12-08",
-   "daysToBid": -6
+   "daysToBid": -7
   },
   {
    "source": "SECI",
@@ -284,7 +284,7 @@
    "firstSeen": "2026-11-21",
    "status": "amended",
    "lastAmendment": "2026-12-14",
-   "daysToBid": -3
+   "daysToBid": -4
   },
   {
    "source": "SECI",
@@ -323,7 +323,7 @@
    "firstSeen": "2026-10-28",
    "status": "amended",
    "lastAmendment": "2026-12-17",
-   "daysToBid": 3
+   "daysToBid": 2
   },
   {
    "source": "SECI",
@@ -346,7 +346,7 @@
    "firstSeen": "2026-10-28",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 7
+   "daysToBid": 6
   },
   {
    "source": "SECI",
@@ -369,7 +369,7 @@
    "firstSeen": "2026-12-09",
    "status": "new",
    "lastAmendment": null,
-   "daysToBid": 7
+   "daysToBid": 6
   },
   {
    "source": "SECI",
@@ -403,7 +403,7 @@
    "firstSeen": "2026-09-03",
    "status": "amended",
    "lastAmendment": "2026-12-17",
-   "daysToBid": 10
+   "daysToBid": 9
   },
   {
    "source": "SECI",
@@ -426,7 +426,7 @@
    "firstSeen": "2026-09-28",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 10
+   "daysToBid": 9
   },
   {
    "source": "SECI",
@@ -449,7 +449,7 @@
    "firstSeen": "2026-11-18",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 10
+   "daysToBid": 9
   },
   {
    "source": "SECI",
@@ -468,13 +468,22 @@
    "scheme": null,
    "ipp": false,
    "summary": "Solar power, 60 MW; for EPC contractors: build the plant for SECI. Bids are due 4 Jan 2027, 18:00. Pre-bid meeting 15 Oct 2026, 15:30. Bids open 7 Jan 2027, 10:00.",
-   "documents": 5,
-   "amendments": [],
-   "fingerprint": "dafa49f52df82fc6",
+   "documents": 7,
+   "amendments": [
+    {
+     "name": "Amendment-01 to 60 MW Gaya tender",
+     "date": "2026-12-21"
+    },
+    {
+     "name": "Clarification-01 to 60 MW Gaya tender",
+     "date": "2026-12-21"
+    }
+   ],
+   "fingerprint": "4a7d82b19e86d955",
    "firstSeen": "2026-09-30",
-   "status": "open",
-   "lastAmendment": null,
-   "daysToBid": 14
+   "status": "amended",
+   "lastAmendment": "2026-12-21",
+   "daysToBid": 13
   },
   {
    "source": "SECI",
@@ -497,9 +506,9 @@
    "amendments": [],
    "fingerprint": "1847c9a15c50e579",
    "firstSeen": "2026-12-08",
-   "status": "new",
+   "status": "open",
    "lastAmendment": null,
-   "daysToBid": 17
+   "daysToBid": 16
   },
   {
    "source": "SECI",
@@ -522,7 +531,7 @@
    "firstSeen": "2026-12-09",
    "status": "new",
    "lastAmendment": null,
-   "daysToBid": 17
+   "daysToBid": 16
   },
   {
    "source": "SECI",
@@ -548,7 +557,7 @@
    "firstSeen": "2026-12-15",
    "status": "new",
    "lastAmendment": null,
-   "daysToBid": 25
+   "daysToBid": 24
   },
   {
    "source": "SECI",
@@ -574,7 +583,7 @@
    "firstSeen": "2026-12-16",
    "status": "new",
    "lastAmendment": null,
-   "daysToBid": 25
+   "daysToBid": 24
   },
   {
    "source": "SECI",
@@ -595,9 +604,9 @@
    "amendments": [],
    "fingerprint": "5e607ed8d258729c",
    "firstSeen": "2026-12-08",
-   "status": "new",
+   "status": "open",
    "lastAmendment": null,
-   "daysToBid": 28
+   "daysToBid": 27
   }
  ],
  "results": [
@@ -1149,6 +1158,24 @@
   }
  ],
  "events": [
+  {
+   "date": "2026-12-21",
+   "source": "SECI",
+   "id": "SECI000284",
+   "tender": "Tender for Design, Engineering, Supply, Construction, Erection, Testin…",
+   "kind": "amendment",
+   "detail": "Amendment-01 to 60 MW Gaya tender",
+   "url": "https://www.seci.co.in/tender-details/Ympz"
+  },
+  {
+   "date": "2026-12-21",
+   "source": "SECI",
+   "id": "SECI000284",
+   "tender": "Tender for Design, Engineering, Supply, Construction, Erection, Testin…",
+   "kind": "amendment",
+   "detail": "Clarification-01 to 60 MW Gaya tender",
+   "url": "https://www.seci.co.in/tender-details/Ympz"
+  },
   {
    "date": "2026-12-21",
    "source": "SECI",
@@ -1704,6 +1731,6 @@
   "ipp": 14,
   "seci": 20,
   "nhpc": 0,
-  "newToday": 1
+  "newToday": 0
  }
 }
