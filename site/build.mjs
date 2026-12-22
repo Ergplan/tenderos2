@@ -330,7 +330,46 @@ const SEO = existsSync(SEO_FILE) ? JSON.parse(readFileSync(SEO_FILE, "utf8")) : 
 const GOOGLE_VERIFICATION = String(SEO.googleSiteVerification || "").trim();
 // the licence of the results table (the compilation; the facts are SECI's public notices), as a URL
 const DATASET_LICENSE = String(SEO.datasetLicense || "").trim();
+// The "Agentic bidding" animation (site/social/agentic.html): its figures are those of the recorded
+// run (site/social/agentic.json); the scenes in words serve the page, the captions file, the
+// structured data and the files for language models alike.
+const AG = JSON.parse(readFileSync(join(HERE, "social/agentic.json"), "utf8")).figures;
+const VIDEO = {
+  title: "Agentic bidding: guardrails from the tender, agents racing to the lowest tariff",
+  url: `${SITE}/social/tenderos-agentic.mp4`, poster: `${SITE}/social/tenderos-agentic.jpg`, captions: "/social/tenderos-agentic.vtt", seconds: 44, date: "2026-12-22",
+  summary: `A 44-second animation of how TenderOS bids with agents. The tender's ${int(AG.conditions)} conditions become the guardrails, held in the optimiser as ${int(AG.constraints)} constraints. Every input of a bid is a star in one of four galaxies: site, design, prices and finance. One pick from each galaxy makes one agent, which is one bid to try. Each agent sizes its plant with the HiGHS optimiser (${int(AG.variables)} decisions a plant) and rides down the tariff bands towards the target price; in the recorded race the lowest band reached was ${AG.lowest}/kWh.`,
+  note: `What is recorded and what is drawn: the conditions, the optimiser solving and the Arena's table of plans are screen recordings of the FDRE-X Bid tab on benchmark inputs; the figures (${int(AG.conditions)} conditions, ${int(AG.constraints)} constraints, ${int(AG.variables)} decisions, ${AG.lowest}/kWh) and the agent shown in slow motion are that run's. The field of hundreds of agents is an illustration of scale: one Arena race today runs ${AG.agents} agents (three sites by four scenarios), or up to 72 optimiser runs when financing is also varied.`,
+  scenes: [
+    [0, 1, "Agentic bidding."],
+    [1, 4, `SECI FDRE-X. The tender sets the guardrails: ${int(AG.conditions)} conditions, ${int(AG.constraints)} limits the bid must keep.`],
+    [4, 8, "Inside them, every input is a star. Four galaxies of choices: site, design, prices, finance."],
+    [8, 12, "A comet picks one from each. One pick from each galaxy = one agent = one bid to try. Twelve agents are built, each with its flag."],
+    [12, 16, "Build: hundreds of agents, each with its flag. A site, a design, its prices, its financing: one bid."],
+    [16, 20, `Guard: ${int(AG.conditions)} conditions. Each rule of the tender, with its page, is a limit no agent can cross.`],
+    [20, 24, `Solve: ${int(AG.variables)} decisions a plant. Each agent sizes solar, wind and battery with the optimiser, hour by hour.`],
+    [24, 28, `Race, in slow motion: one agent (the high-wind site on the Market scenario, 109 MW of wind and 286 MWh of storage) solves, and the tariff its plant needs falls through the bands to the target price of ${AG.lowest}/kWh.`],
+    [28, 32, "Race, fast: all the agents at once, each riding to the target."],
+    [32, 36, `Win: ${AG.lowest}/kWh, the lowest band reached. The most feasible plan for every band, in plain words.`],
+    [36, 40, "Analyst-months. In minutes. By hand, a task of many analyst-months."],
+    [40, 44, "TenderOS. Agentic bidding for RE tenders. Guardrails from the tender. The lowest tariff found. tenderos.joulewise.tech"],
+  ],
+};
+// Agentic bidding in words, for the page and for language models: what the video pictures, as the
+// application does it (the Arena of the FDRE-X Bid tab, docs/FDREX.md).
+const AGENTIC = [
+  ["The tender sets the guardrails", `A bid is only worth pricing if the tender allows it. TenderOS reads the tender and its amendments into conditions, each with its document, page and quote: ${int(AG.conditions)} of them for SECI's FDRE-X tender. The ones that bind the plant (the hours to supply, the monthly and yearly floors, the penalty on a shortfall, the limits on bought power and on the battery) are written into the optimiser as constraints: ${int(AG.constraints)} for one FDRE-X plant. No agent can return a plant that breaks one; that is what "guardrails" means here.`],
+  ["Every input is a choice", "Inside those limits a bid is still a set of choices, and each choice changes the tariff. They fall into four groups, the video's four galaxies. Site: where the plant stands, with its own solar and wind profile and CUF. Design: how much solar, wind and battery, and for how many hours. Prices: what the solar, the wind and the battery cost. Finance: the debt share, the interest rate, the loan's tenor, and the return and cover the bidder will accept."],
+  ["An agent is one combination", `Pick one value from each group and you have one bid to try. TenderOS calls it an agent (a rider, in the Arena): one site under one scenario, where a scenario is a set of equipment prices and lending terms with its basis stated: Conservative, Base, Market or Aggressive. Three sites by four scenarios make ${AG.agents} agents in one race. A bid team with a spreadsheet tries these one at a time, by guessing a plant and checking it.`],
+  ["Each agent solves the optimiser", `An agent does not guess its plant. It states its bid as a linear programme and solves it with HiGHS: solar, wind and battery power and energy chosen together, hour by hour over the years that bind of the 25, for the lowest tariff that still earns the return. That is ${int(AG.variables)} decisions for one FDRE-X plant. The answer comes with a proven bound: no design gives a lower tariff on those inputs.`],
+  ["Then they race to the target price", "The target is a ladder of tariff bands, the dearest first, by default ₹7.00 down to ₹5.75 in steps of ₹0.25. An agent reaches a band when its plant clears both hurdles at a tariff inside it: the equity IRR and the lowest yearly debt cover (12% and 1.10 as market norms, or your own). If you allow it, an agent short of a band may ask for a little more debt, a longer loan or a lower rate within limits you set, and its plant is then sized again on that financing; the band counts only if the re-sized plant reaches it."],
+  ["What you get", `For every band and every site, the most feasible plan: the one that reaches the band with its assumptions stretched the least from Base, scored 0 to 100. Each plan is put in plain words (the plant, the tariff it needs, the tariff to quote, the returns, what was stretched) and opens in the bid with one click, where the financial model and its Excel workbook take over. The words are written from the numbers; no language model decides a figure. In the recorded race the lowest band reached was ${AG.lowest}/kWh.`],
+  ["Why it matters", `${AG.plants} optimised plants is about ${AG.months} analyst-months at two analyst-days a plant, the application's own estimate, and a spreadsheet cannot optimise a plant at all: it can only check one somebody has guessed. The race takes minutes, and it runs while the team works on other steps.`],
+];
+const vttTime = (t) => `00:00:${String(t).padStart(2, "0")}.000`;
 const jsonLd = [
+  { "@context": "https://schema.org", "@type": "VideoObject", name: VIDEO.title, description: `${VIDEO.summary} ${AGENTIC.map(([t]) => t).join(". ")}.`, thumbnailUrl: VIDEO.poster, contentUrl: VIDEO.url, embedUrl: `${SITE}/#agentic`,
+    uploadDate: VIDEO.date, duration: "PT44S", inLanguage: "en-IN", isFamilyFriendly: true, width: 1080, height: 1350,
+    transcript: `${VIDEO.scenes.map((x) => x[2]).join(" ")} ${VIDEO.note}`, publisher: { "@type": "Organization", name: "jouleWise", url: "https://www.joulewise.tech" } },
   // the site's name as a search result shows it
   { "@context": "https://schema.org", "@type": "WebSite", name: "TenderOS", alternateName: ["TenderOS by jouleWise", "jouleWise TenderOS"], url: `${SITE}/`,
     description: SEO_DESC, inLanguage: "en-IN", publisher: { "@type": "Organization", name: "jouleWise", url: "https://www.joulewise.tech" } },
@@ -733,6 +772,22 @@ ${stagesHtml}
       <div class="opt-stat"><b>${int(M.sims)}</b><span>full-term CfD simulations behind this page</span></div>
     </div>
   </div>
+  <div class="wrap opt-video" id="agentic">
+    <video controls preload="none" playsinline poster="/social/tenderos-agentic.jpg" width="1080" height="1350" aria-label="${esc(VIDEO.title)}">
+      <source src="/social/tenderos-agentic.mp4" type="video/mp4">
+      <track kind="captions" src="${VIDEO.captions}" srclang="en" label="English">
+    </video>
+    <div class="opt-explain">
+      <p class="eyebrow">Agentic bidding · 44 seconds</p>
+      <h3>Guardrails from the tender. Agents racing to the lowest tariff.</h3>
+      <p class="lede">Many agents, each trying one combination of inputs, each sizing its own plant with the optimiser, all inside the tender's rules. Watch the 44 seconds, then read what each part means.</p>
+      <ol class="explain">${AGENTIC.map(([t, d]) => `<li><h4>${esc(t)}</h4><p>${esc(d)}</p></li>`).join("")}</ol>
+      <details><summary>The video, scene by scene</summary>
+        <ol class="vid-scenes">${VIDEO.scenes.map(([x, y, t]) => `<li><span>${x}–${y} s</span> ${esc(t)}</li>`).join("")}</ol>
+      </details>
+      <p class="small muted">${esc(VIDEO.note)}</p>
+    </div>
+  </div>
 </section>
 
 <section id="team" class="band">
@@ -1029,6 +1084,9 @@ Key facts:
 - [Deck (PDF)](${SITE}/TenderOS-deck.pdf)
 - [Full text for language models](${SITE}/llms-full.txt)
 
+## Video
+- [${VIDEO.title} (MP4, 44 s)](${VIDEO.url}): ${VIDEO.summary} Captions: ${SITE}${VIDEO.captions}. Scene by scene in ${SITE}/llms-full.txt.
+
 ## Data
 - [SECI auction results, CSV](${SITE}/data/seci-results.csv): one row per bidder in eight SECI e-reverse auctions (May 2025 – Aug 2026), awarded or not, with bid MW, awarded MW and final tariff, and the SECI notice
 - [SECI auction results, JSON](${SITE}/data/seci-results.json)
@@ -1036,6 +1094,7 @@ Key facts:
 - [CfD-I demo numbers, JSON](${SITE}/data/cfd-demo.json): the amendments with diffs, the design surface, a day's dispatch, the levers and tracks, the Pool, the bid review
 `;
 write("llms.txt", llms);
+write("social/tenderos-agentic.vtt", `WEBVTT\n\n${VIDEO.scenes.map(([a, b, t]) => `${vttTime(a)} --> ${vttTime(b)}\n${t}`).join("\n\n")}\n`);
 const g = M.grid;
 const spAt = (s, w, e, q) => g.sp[((s * g.wind.length + w) * g.ess.length + e) * g.irr.length + q];
 const llmsFull = `${llms}
@@ -1048,6 +1107,14 @@ ${MODULES.map(([, t, d]) => `- **${t}**: ${d}`).join("\n")}
 ## Security and deployment
 ${SECURITY.map(([, t, d]) => `- **${t}**: ${d}`).join("\n")}
 - Roadmap, not in the current release: single sign-on; a cryptographically signed transfer package between the zones.
+
+## The video "Agentic bidding" (${VIDEO.seconds} s, ${VIDEO.url})
+${VIDEO.summary}
+${VIDEO.scenes.map(([a, b, t]) => `- ${a}–${b} s: ${t}`).join("\n")}
+${VIDEO.note}
+
+## Agentic bidding, explained
+${AGENTIC.map(([t, d]) => `### ${t}\n${d}`).join("\n\n")}
 
 ## The optimiser
 A linear programme solved with HiGHS over every hour of the year (8,760) for the years that bind or all 25. It chooses solar, wind and battery power and energy together; honours floors by block, month and year over peak, off-peak and solar hours, ramp limits, the state-of-charge window, penalties or hard floors, separate sites and pooling stations; and minimises the tariff for the target equity IRR. One to two minutes for a 25-year case on four cores; re-runs start from the last solution (93 s to 53 s after a 5% change in wind cost). A 15-minute dispatch (35,040 blocks a year) proves compliance.
@@ -1143,7 +1210,7 @@ Sitemap: ${SITE}/sitemap.xml
 `);
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${["/", "/privacy", "/TenderOS-deck.pdf", "/llms.txt", "/llms-full.txt", "/data/seci-results.csv", "/data/seci-results.json", "/data/market-scan.json", "/data/cfd-demo.json"].map((p) => `  <url><loc>${SITE}${p}</loc><lastmod>${BUILT}</lastmod></url>`).join("\n")}
+${["/", "/privacy", "/TenderOS-deck.pdf", "/llms.txt", "/llms-full.txt", "/data/seci-results.csv", "/data/seci-results.json", "/data/market-scan.json", "/data/cfd-demo.json", "/social/tenderos-agentic.mp4"].map((p) => `  <url><loc>${SITE}${p}</loc><lastmod>${BUILT}</lastmod></url>`).join("\n")}
 </urlset>
 `);
 write("vercel.json", JSON.stringify({
@@ -1156,7 +1223,7 @@ write("vercel.json", JSON.stringify({
     { source: "/(.*)", headers: [{ key: "X-Content-Type-Options", value: "nosniff" }, { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" }] },
     { source: "/for/(.*)", headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
     { source: "/links", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
-    { source: "/social/(.*)", headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
+    { source: "/social/tenderos-linkedin(.*)", headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
     { source: "/data/(.*)", headers: [{ key: "Access-Control-Allow-Origin", value: "*" }] },
     { source: "/TenderOS-deck.pdf", headers: [{ key: "Content-Disposition", value: "attachment; filename=\"TenderOS-deck.pdf\"" }] },
   ],

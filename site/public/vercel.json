@@ -61,7 +61,7 @@
       ]
     },
     {
-      "source": "/social/(.*)",
+      "source": "/social/tenderos-linkedin(.*)",
       "headers": [
         {
           "key": "X-Robots-Tag",

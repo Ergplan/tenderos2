@@ -166,6 +166,14 @@ analyst-months by hand) and the frames in `social/footage-agentic/` (not committ
 with the frame rate and, per clip, its frame count and width, and `<clip>/f0001.jpg …` for the
 clips `guard`, `solve` and `win`, cut from a screen recording of the tab).
 
+**On the site.** The video sits under the optimiser section (`#agentic`), with captions
+(`public/social/tenderos-agentic.vtt`), a written explanation in seven parts (`AGENTIC` in
+`build.mjs`: the guardrails, the inputs, what an agent is, the solve, the race, what you get, why
+it matters), the video scene by scene, and a note of what is recorded and what is drawn. The same
+text is in `llms.txt` (a Video entry) and `llms-full.txt` (the scenes and the explanation), the
+page carries a schema.org `VideoObject` with a transcript, the sitemap lists the file, and the
+`noindex` header on `/social/` now covers only the first animation's files.
+
 ## The tour on a phone, and the time chart's labels
 
 Under 860 px of width `app.js` puts the demo window in phone mode (`.sim.phone`): the window is
