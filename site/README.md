@@ -147,10 +147,10 @@ are read from `public/data/demo.json`.
 
 ### "Agentic bidding" (`social/agentic.html`)
 
-A second 44-second animation on the same bars, so the same soundtrack lands on it. The tender's
+A second animation, 48 seconds, on the same bars, so the same soundtrack lands on it. The tender's
 conditions close a ring of guardrails; a bid's inputs are stars in four galaxies (site, design,
-prices, finance); a comet picks one from each and they stack like bricks into an agent's flag, then eleven more
-comets build eleven more agents;
+prices, finance); in slow motion a comet picks one from each and they stack like bricks into Agent 001's flag, a
+second comet builds Agent 002 from different picks, then ten more comets build ten more, fast;
 a field of 240 agents is built and scrolled through, each solves the optimiser, and they ride to
 the target: first one agent in slow motion (its flag, the tariff its plant needs falling through
 the bands to the target; that agent and its figures are the recorded race's), then the field fast. The field is a picture of scale ("100s of agents"), not a count from a run: one Arena

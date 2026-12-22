@@ -336,22 +336,23 @@ const DATASET_LICENSE = String(SEO.datasetLicense || "").trim();
 const AG = JSON.parse(readFileSync(join(HERE, "social/agentic.json"), "utf8")).figures;
 const VIDEO = {
   title: "Agentic bidding: guardrails from the tender, agents racing to the lowest tariff",
-  url: `${SITE}/social/tenderos-agentic.mp4`, poster: `${SITE}/social/tenderos-agentic.jpg`, captions: "/social/tenderos-agentic.vtt", seconds: 44, date: "2026-12-22",
-  summary: `A 44-second animation of how TenderOS bids with agents. The tender's ${int(AG.conditions)} conditions become the guardrails, held in the optimiser as ${int(AG.constraints)} constraints. Every input of a bid is a star in one of four galaxies: site, design, prices and finance. One pick from each galaxy makes one agent, which is one bid to try. Each agent sizes its plant with the HiGHS optimiser (${int(AG.variables)} decisions a plant) and rides down the tariff bands towards the target price; in the recorded race the lowest band reached was ${AG.lowest}/kWh.`,
+  url: `${SITE}/social/tenderos-agentic.mp4`, poster: `${SITE}/social/tenderos-agentic.jpg`, captions: "/social/tenderos-agentic.vtt", seconds: 48, date: "2026-12-22",
+  summary: `A 48-second animation of how TenderOS bids with agents. The tender's ${int(AG.conditions)} conditions become the guardrails, held in the optimiser as ${int(AG.constraints)} constraints. Every input of a bid is a star in one of four galaxies: site, design, prices and finance. One pick from each galaxy makes one agent, which is one bid to try. Each agent sizes its plant with the HiGHS optimiser (${int(AG.variables)} decisions a plant) and rides down the tariff bands towards the target price; in the recorded race the lowest band reached was ${AG.lowest}/kWh.`,
   note: `What is recorded and what is drawn: the conditions, the optimiser solving and the Arena's table of plans are screen recordings of the FDRE-X Bid tab on benchmark inputs; the figures (${int(AG.conditions)} conditions, ${int(AG.constraints)} constraints, ${int(AG.variables)} decisions, ${AG.lowest}/kWh) and the agent shown in slow motion are that run's. The field of hundreds of agents is an illustration of scale: one Arena race today runs ${AG.agents} agents (three sites by four scenarios), or up to 72 optimiser runs when financing is also varied.`,
   scenes: [
     [0, 1, "Agentic bidding."],
     [1, 4, `SECI FDRE-X. The tender sets the guardrails: ${int(AG.conditions)} conditions, ${int(AG.constraints)} limits the bid must keep.`],
     [4, 8, "Inside them, every input is a star. Four galaxies of choices: site, design, prices, finance."],
-    [8, 12, "A comet picks one from each. One pick from each galaxy = one agent = one bid to try. Twelve agents are built, each with its flag."],
-    [12, 16, "Build: hundreds of agents, each with its flag. A site, a design, its prices, its financing: one bid."],
-    [16, 20, `Guard: ${int(AG.conditions)} conditions. Each rule of the tender, with its page, is a limit no agent can cross.`],
-    [20, 24, `Solve: ${int(AG.variables)} decisions a plant. Each agent sizes solar, wind and battery with the optimiser, hour by hour.`],
-    [24, 28, `Race, in slow motion: one agent (the high-wind site on the Market scenario, 109 MW of wind and 286 MWh of storage) solves, and the tariff its plant needs falls through the bands to the target price of ${AG.lowest}/kWh.`],
-    [28, 32, "Race, fast: all the agents at once, each riding to the target."],
-    [32, 36, `Win: ${AG.lowest}/kWh, the lowest band reached. The most feasible plan for every band, in plain words.`],
-    [36, 40, "Analyst-months. In minutes. By hand, a task of many analyst-months."],
-    [40, 44, "TenderOS. Agentic bidding for RE tenders. Guardrails from the tender. The lowest tariff found. tenderos.joulewise.tech"],
+    [8, 14, "A comet picks one from each, in slow motion. Agent 001: Beed, Maharashtra; solar, wind and battery; battery at ₹0.80 crore a MWh; 75% debt at 9% over 18 years. Agent 002, with different picks: the high-wind site; wind and battery for 4 hours; battery at ₹0.65 crore a MWh; 70% debt at 8.5% over 20 years. One pick from each galaxy = one agent = one bid."],
+    [14, 16, "Fast again: ten more comets build ten more agents. Twelve agents, each with its flag."],
+    [16, 20, "Build: hundreds of agents, each with its flag. A site, a design, its prices, its financing: one bid."],
+    [20, 24, `Guard: ${int(AG.conditions)} conditions. Each rule of the tender, with its page, is a limit no agent can cross.`],
+    [24, 28, `Solve: ${int(AG.variables)} decisions a plant. Each agent sizes solar, wind and battery with the optimiser, hour by hour.`],
+    [28, 32, `Race, in slow motion: one agent (the high-wind site on the Market scenario, 109 MW of wind and 286 MWh of storage) solves, and the tariff its plant needs falls through the bands to the target price of ${AG.lowest}/kWh.`],
+    [32, 36, "Race, fast: all the agents at once, each riding to the target."],
+    [36, 40, `Win: ${AG.lowest}/kWh, the lowest band reached. The most feasible plan for every band, in plain words.`],
+    [40, 44, "Analyst-months. In minutes. By hand, a task of many analyst-months."],
+    [44, 48, "TenderOS. Agentic bidding for RE tenders. Guardrails from the tender. The lowest tariff found. tenderos.joulewise.tech"],
   ],
 };
 // Agentic bidding in words, for the page and for language models: what the video pictures, as the
@@ -363,7 +364,7 @@ const AG_MIN = Math.max(1, Math.round(AG_VOICE.clips.reduce((t, c) => t + (c.sec
 const vttTime = (t) => `00:00:${String(t).padStart(2, "0")}.000`;
 const jsonLd = [
   { "@context": "https://schema.org", "@type": "VideoObject", name: VIDEO.title, description: `${VIDEO.summary} ${AGENTIC.map(([t]) => t).join(". ")}.`, thumbnailUrl: VIDEO.poster, contentUrl: VIDEO.url, embedUrl: `${SITE}/#agentic`,
-    uploadDate: VIDEO.date, duration: "PT44S", inLanguage: "en-IN", isFamilyFriendly: true, width: 1080, height: 1350,
+    uploadDate: VIDEO.date, duration: "PT48S", inLanguage: "en-IN", isFamilyFriendly: true, width: 1080, height: 1350,
     transcript: `${VIDEO.scenes.map((x) => x[2]).join(" ")} ${VIDEO.note}`, publisher: { "@type": "Organization", name: "jouleWise", url: "https://www.joulewise.tech" } },
   // the site's name as a search result shows it
   { "@context": "https://schema.org", "@type": "WebSite", name: "TenderOS", alternateName: ["TenderOS by jouleWise", "jouleWise TenderOS"], url: `${SITE}/`,
@@ -769,7 +770,7 @@ ${stagesHtml}
   </div>
   <div class="wrap agentic" id="agentic">
     <div class="ag-head">
-      <p class="eyebrow">Agentic bidding · 44 seconds</p>
+      <p class="eyebrow">Agentic bidding · 48 seconds</p>
       <h2>Guardrails from the tender. Agents racing to the lowest tariff.</h2>
       <p class="lede">Many agents, each trying one combination of inputs, each sizing its own plant with the optimiser, all inside the tender's rules.</p>
     </div>
@@ -1091,7 +1092,7 @@ Key facts:
 - [Full text for language models](${SITE}/llms-full.txt)
 
 ## Video
-- [${VIDEO.title} (MP4, 44 s)](${VIDEO.url}): ${VIDEO.summary} Captions: ${SITE}${VIDEO.captions}. Scene by scene in ${SITE}/llms-full.txt.
+- [${VIDEO.title} (MP4, ${VIDEO.seconds} s)](${VIDEO.url}): ${VIDEO.summary} Captions: ${SITE}${VIDEO.captions}. Scene by scene in ${SITE}/llms-full.txt.
 
 ## Data
 - [SECI auction results, CSV](${SITE}/data/seci-results.csv): one row per bidder in eight SECI e-reverse auctions (May 2025 – Aug 2026), awarded or not, with bid MW, awarded MW and final tariff, and the SECI notice

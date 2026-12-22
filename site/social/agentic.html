@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- "Agentic bidding": the second LinkedIn animation for TenderOS, 1080 × 1350 (4:5), 44 seconds, 30
+<!-- "Agentic bidding": the second LinkedIn animation for TenderOS, 1080 × 1350 (4:5), 48 seconds, 30
      frames a second, cut to the same bars as linkedin.html (8 s to the drop, 28 s of drop, 8 s to
      close), so the same soundtrack lands on it. The picture: the tender's conditions close a ring of
      guardrails; the inputs of a bid are stars in four galaxies (site, design, prices, finance); a
@@ -123,11 +123,11 @@
     <div class="el head2 green" data-at="1.2" data-fx="slam">of choices.</div>
   </section>
 
-  <section class="scene top" data-cover="3.4" data-dur="4" data-cue="drop" data-hit="0,0.5" data-flash="1" data-sky="comet">
+  <section class="scene top" data-cover="5.8" data-dur="8" data-cue="drop" data-hit="0,0.5" data-flash="1" data-sky="comet" data-fxcue="slow@0.4,fast@6.0">
     <canvas class="sky" width="1080" height="1350"></canvas>
     <div class="el head1" data-at="0" data-fx="slam">A comet picks</div>
     <div class="el head2 green" data-at="0.5" data-fx="slam">one from each.</div>
-    <p class="el mono eq" data-at="1.0" data-fx="type">One pick from each galaxy = one agent = one bid to try.</p>
+    <p class="el mono eq" data-at="1.0" data-fx="type">One pick from each galaxy = one agent = one bid.</p>
   </section>
 
   <section class="scene beat sky-beat c1" data-dur="4" data-cue="beat" data-hit="0.4" data-sky="agents">
@@ -253,38 +253,53 @@
   function pathOf(i, t) { // the stars comet i picks, one in each galaxy, as they stand at the time t
     return GAL.map((G, j) => starAt(G, NAMED[(i * 2 + j * 3 + 1) % NAMED.length], t));
   }
+  // Two agents are built slowly, one after the other, so the picks can be read: each comet passes
+  // through one star of each galaxy and the star's value falls into the agent's flag as a brick.
+  // Then the two fold into a grid and ten more comets fill it, fast.
+  const TWO = [
+    { at: 0.4, y: 668, picks: [0, 2, 0, 0], labels: ["Beed, Maharashtra", "Solar + wind + battery", "Battery ₹0.80 cr/MWh", "Debt 75% · 9% · 18 y"] },
+    { at: 3.2, y: 884, picks: [2, 1, 3, 2], labels: ["High-wind site", "Wind + battery · 4 h", "Battery ₹0.65 cr/MWh", "Debt 70% · 8.5% · 20 y"] },
+  ];
   function cometScene(g, lt) {
     for (const G of GAL) galaxy(g, G, 4 + lt, 1, 0.5);
-    // 1. the first comet, slowly: each star it picks becomes a brick of the flag
-    const T = [0.35, 0.7, 1.05, 1.4, 1.75], pts = [[-60, 380], ...GAL.map((G) => starAt(G, NAMED[1], 4 + lt)), [FLAG.x + FLAG.w / 2, FLAG.y - 40]];
-    const pos = (t) => { if (t <= 0) return pts[0]; for (let i = 0; i < T.length; i += 1) { const a = i ? T[i - 1] : 0; if (t <= T[i]) { const k = inout(clamp((t - a) / (T[i] - a))); return [lerp(pts[i][0], pts[i + 1][0], k), lerp(pts[i][1], pts[i + 1][1], k)]; } } return pts[pts.length - 1]; };
-    // 2. from 2.1 s the big flag folds into the first place of a grid of agents, and eleven more comets fill it
-    const fold = inout(clamp((lt - 2.0) / 0.35)), GX = 384, GY = 726, CW = 106, CH = 76;
-    const slot = (n) => [GX + (n % 3) * CW, GY + Math.floor(n / 3) * CH];
-    GAL.forEach((G, i) => {
-      const k = clamp((lt - T[i]) / 0.45); if (k <= 0) return;
-      const [sx, sy] = starAt(G, NAMED[1], 4 + T[i]), e = out(k), drop = k < 1 ? Math.sin(k * Math.PI) * -22 : 0, [ax, ay] = slot(0);
-      const bx = lerp(lerp(sx - 20, FLAG.x, e), ax + 8, fold), by = lerp(lerp(sy - 20, FLAG.y + i * (FLAG.h + 6), e) + drop, ay + 22 + i * 12, fold), bw = lerp(lerp(40, FLAG.w, e), 84 * (0.7 + 0.3 * rnd(i, 3)), fold), bh = lerp(FLAG.h, 9, fold);
-      brick(g, bx, by, bw, bh, G.color, k > 0.6 && fold < 0.3 ? G.pick : "", 1);
-    });
-    if (lt > 1.8 && fold < 1) { g.globalAlpha = 1 - fold; g.strokeStyle = C.ink; g.lineWidth = 5; g.beginPath(); g.moveTo(FLAG.x - 14, FLAG.y - 44); g.lineTo(FLAG.x - 14, FLAG.y + 4 * (FLAG.h + 6) + 10); g.stroke(); g.font = '800 34px "Inter Tight"'; g.fillStyle = C.ink; g.fillText("AGENT 001", FLAG.x, FLAG.y - 14); g.globalAlpha = 1; }
-    if (lt < 1.85) { const [x, y] = pos(lt), [px, py] = pos(lt - 0.08); comet(g, x, y, px, py); }
+    const FX = 400, FW = 280, BH = 36, BG = 5, LEG = 0.42, FOLD = 6.0, GX = 384, GY = 726, CW = 106, CH = 76;
+    const fold = inout(clamp((lt - FOLD) / 0.4)), slot = (n) => [GX + (n % 3) * CW, GY + Math.floor(n / 3) * CH];
     const label = (n, a) => { const [x, y] = slot(n); g.globalAlpha = a; g.strokeStyle = C.ink; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x + 2, y + 2); g.lineTo(x + 2, y + 70); g.stroke(); g.font = '700 14px "Inter Tight"'; g.fillStyle = C.ink; g.fillText(`AGENT ${String(n + 1).padStart(3, "0")}`, x + 8, y + 15); g.globalAlpha = 1; };
-    if (fold > 0) label(0, fold);
-    for (let n = 1; n < 12; n += 1) {
-      const at = 2.15 + (n - 1) * 0.14, k = clamp((lt - at) / 0.55); if (k <= 0) continue;
-      const stars = pathOf(n, 4 + lt), [x0, y0] = slot(n), way = [[n % 2 ? 1140 : -60, 420 + 60 * (n % 5)], ...stars, [x0 + 50, y0 + 30]];
-      if (k < 1) { // the comet on its way, and the line it has drawn through its four stars
-        const u = k * (way.length - 1), seg = Math.min(way.length - 2, Math.floor(u)), f = u - seg, x = lerp(way[seg][0], way[seg + 1][0], f), y = lerp(way[seg][1], way[seg + 1][1], f);
-        g.strokeStyle = "rgba(239,238,235,.28)"; g.lineWidth = 2; g.beginPath(); way.slice(0, seg + 1).forEach((p, j) => (j ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.lineTo(x, y); g.stroke();
-        comet(g, x, y, lerp(way[seg][0], x, 0.55), lerp(way[seg][1], y, 0.55));
-        stars.forEach((p, j) => { if (j < seg) { g.fillStyle = GAL[j].color; g.beginPath(); g.arc(p[0], p[1], 9, 0, 7); g.fill(); } });
+    TWO.forEach((A, n) => {
+      const u = (lt - A.at) / LEG; if (u <= 0) return;
+      const star = (j, t) => starAt(GAL[j], NAMED[A.picks[j]], 4 + t);
+      if (u < 5) { // the comet, and the line it has drawn through the stars it picked
+        const w = [[n ? 1140 : -60, n ? 560 : 380], ...GAL.map((_, j) => star(j, lt)), [FX + FW / 2, A.y - 30]], seg = Math.floor(u), f = inout(u - seg), x = lerp(w[seg][0], w[seg + 1][0], f), y = lerp(w[seg][1], w[seg + 1][1], f);
+        g.strokeStyle = "rgba(239,238,235,.3)"; g.lineWidth = 2; g.beginPath(); w.slice(0, seg + 1).forEach((q, j) => (j ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.lineTo(x, y); g.stroke();
+        comet(g, x, y, lerp(w[seg][0], x, 0.6), lerp(w[seg][1], y, 0.6));
       }
-      const bk = clamp((lt - at - 0.35) / 0.4); if (bk <= 0) continue;
+      const ta = clamp((u - 0.2) * 2) * (1 - fold);
+      if (ta > 0) { g.globalAlpha = ta; g.strokeStyle = C.ink; g.lineWidth = 5; g.beginPath(); g.moveTo(FX - 14, A.y - 40); g.lineTo(FX - 14, A.y + 4 * (BH + BG)); g.stroke(); g.font = '800 30px "Inter Tight"'; g.fillStyle = C.ink; g.fillText(`AGENT 00${n + 1}`, FX, A.y - 12); g.globalAlpha = 1; }
+      GAL.forEach((G, j) => {
+        const k = clamp((lt - A.at - LEG * (j + 1)) / 0.5); if (k <= 0) return;
+        if (fold < 1) { const [px, py] = star(j, lt); g.globalAlpha = 1 - fold; g.strokeStyle = G.color; g.lineWidth = 3; g.beginPath(); g.arc(px, py, 14, 0, 7); g.stroke(); g.globalAlpha = 1; }
+        const [sx, sy] = star(j, A.at + LEG * (j + 1)), e = out(k), drop = k < 1 ? Math.sin(k * Math.PI) * -22 : 0, [ax, ay] = slot(n);
+        brick(g, lerp(lerp(sx - 20, FX, e), ax + 8, fold), lerp(lerp(sy - 18, A.y + j * (BH + BG), e) + drop, ay + 22 + j * 12, fold), lerp(lerp(40, FW, e), 84 * (0.7 + 0.3 * rnd(n * 4 + j, 3)), fold), lerp(BH, 9, fold), G.color, k > 0.6 && fold < 0.3 ? A.labels[j] : "", 1);
+      });
+      if (fold > 0) label(n, fold);
+    });
+    let made = 2;
+    for (let n = 2; n < 12; n += 1) {
+      const at = FOLD + 0.35 + (n - 2) * 0.11, k = clamp((lt - at) / 0.5); if (k <= 0) continue;
+      const stars = pathOf(n, 4 + lt), [x0, y0] = slot(n), way = [[n % 2 ? 1140 : -60, 420 + 60 * (n % 5)], ...stars, [x0 + 50, y0 + 30]];
+      if (k < 1) {
+        const u = k * (way.length - 1), seg = Math.min(way.length - 2, Math.floor(u)), f = u - seg, x = lerp(way[seg][0], way[seg + 1][0], f), y = lerp(way[seg][1], way[seg + 1][1], f);
+        g.strokeStyle = "rgba(239,238,235,.28)"; g.lineWidth = 2; g.beginPath(); way.slice(0, seg + 1).forEach((q, j) => (j ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.lineTo(x, y); g.stroke();
+        comet(g, x, y, lerp(way[seg][0], x, 0.55), lerp(way[seg][1], y, 0.55));
+        stars.forEach((q, j) => { if (j < seg) { g.fillStyle = GAL[j].color; g.beginPath(); g.arc(q[0], q[1], 9, 0, 7); g.fill(); } });
+      }
+      const bk = clamp((lt - at - 0.3) / 0.35); if (bk <= 0) continue;
+      made += 1;
       GAL.forEach((G, j) => { const kk = clamp(bk * 3 - j * 0.45); if (kk <= 0) return; g.globalAlpha = clamp(kk * 3); g.fillStyle = G.color; rr(g, x0 + 8, y0 + 22 + j * 12 - (1 - out(kk)) * 60, 84 * (0.6 + 0.4 * rnd(n * 4 + j, 3)), 9, 3); g.fill(); });
       label(n, clamp(bk * 2));
     }
-    if (lt > 2.2) { const made = Math.min(12, 1 + Math.max(0, Math.floor((lt - 2.5) / 0.14) + 1)); g.font = '800 30px "Inter Tight"'; g.fillStyle = C.ink; g.textAlign = "center"; g.fillText(`${made} AGENT${made === 1 ? "" : "S"}`, GX + 1.5 * CW, GY - 16); g.textAlign = "left"; }
+    if (fold >= 1) { g.font = '800 30px "Inter Tight"'; g.fillStyle = C.ink; g.textAlign = "center"; g.fillText(`${made} AGENTS`, GX + 1.5 * CW, GY - 16); g.textAlign = "left"; }
+    if (lt > 0.4) { if (lt < FOLD) badge(g, "SLOW ×0.3", C.site, 462, 480); else badge(g, "▶▶ FAST", C.finance, 474, 480); }
   }
   const agentName = (i) => `${"ABC"[Math.floor(i / 4)]} · ${SCEN[i % 4]}`;
   function flagMini(g, x, y, w, h, k, i) { GAL.forEach((G, j) => { const kk = clamp(k * 4 - j * 0.6); if (kk <= 0) return; const fall = (1 - out(kk)) * -140; g.globalAlpha = clamp(kk * 3); g.fillStyle = G.color; rr(g, x, y + j * (h + 4) + fall, w * (0.62 + 0.38 * rnd(i * 4 + j, 3)), h, 4); g.fill(); }); g.globalAlpha = 1; }
@@ -326,7 +341,7 @@
   }
   // the agent shown in slow motion is one of the recorded race: its plant and what it needs are the run's own
   const HERO = { name: "AGENT 011 · HIGH-WIND · MARKET", bricks: ["High-wind site", "109 MW wind · 286 MWh", "Battery ₹0.80 cr/MWh", "Debt 75% · 8.5% · 18 y"], from: 7.2, needs: 5.7, quote: "₹5.75", gates: [7.0, 6.75, 6.5, 6.25, 6.0, 5.75] };
-  function badge(g, text, color) { g.font = '600 27px "IBM Plex Mono"'; const w = g.measureText(text).width + 30; g.fillStyle = "rgba(6,17,11,.86)"; rr(g, 70, 560, w, 48, 9); g.fill(); g.strokeStyle = color; g.lineWidth = 2; rr(g, 70, 560, w, 48, 9); g.stroke(); g.fillStyle = color; g.fillText(text, 85, 593); }
+  function badge(g, text, color, bx = 70, by = 560) { g.font = '600 27px "IBM Plex Mono"'; const w = g.measureText(text).width + 30; g.fillStyle = "rgba(6,17,11,.86)"; rr(g, bx, by, w, 48, 9); g.fill(); g.strokeStyle = color; g.lineWidth = 2; rr(g, bx, by, w, 48, 9); g.stroke(); g.fillStyle = color; g.fillText(text, bx + 15, by + 33); }
   function raceSlow(g, lt) { // one agent: its flag, the optimiser solving, the price falling through the bands to the target
     const k = clamp((lt - 0.7) / 3.1), e = inout(k), price = lerp(HERO.from, HERO.needs, e), x0 = 110, x1 = 970, y = 1010;
     const xOf = (p) => lerp(x0, x1, (HERO.from - p) / (HERO.from - HERO.needs));
