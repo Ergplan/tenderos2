@@ -149,9 +149,11 @@ are read from `public/data/demo.json`.
 
 A second 44-second animation on the same bars, so the same soundtrack lands on it. The tender's
 conditions close a ring of guardrails; a bid's inputs are stars in four galaxies (site, design,
-prices, finance); a comet picks one from each and they stack like bricks into an agent's flag;
+prices, finance); a comet picks one from each and they stack like bricks into an agent's flag, then eleven more
+comets build eleven more agents;
 a field of 240 agents is built and scrolled through, each solves the optimiser, and they ride to
-the target. The field is a picture of scale ("100s of agents"), not a count from a run: one Arena
+the target: first one agent in slow motion (its flag, the tariff its plant needs falling through
+the bands to the target; that agent and its figures are the recorded race's), then the field fast. The field is a picture of scale ("100s of agents"), not a count from a run: one Arena
 race today runs 12 agents, or up to 72 optimiser runs with financing. Those scenes are drawn on a canvas from the time alone. Three beats show the
 real dashboard, recorded from the FDRE-X Bid tab: the conditions, HiGHS solving, and the Arena's
 table of plans.

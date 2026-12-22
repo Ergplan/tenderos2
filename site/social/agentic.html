@@ -98,6 +98,7 @@
   .sky-beat .verb { font-size: 130px; } .sky-beat .num { font-size: 66px; margin-top: 6px; } .sky-beat .num small { font-size: 40px; }
   .sky-beat .say { position: absolute; left: 70px; right: 70px; bottom: 130px; margin: 0; background: rgba(20, 21, 23, .88); padding: 14px 0; }
   .prem.small { font-size: 118px; }
+  .mono.eq { margin-top: 22px; color: var(--ink); font-size: 27px; letter-spacing: .08em; }
 </style>
 </head>
 <body>
@@ -126,6 +127,7 @@
     <canvas class="sky" width="1080" height="1350"></canvas>
     <div class="el head1" data-at="0" data-fx="slam">A comet picks</div>
     <div class="el head2 green" data-at="0.5" data-fx="slam">one from each.</div>
+    <p class="el mono eq" data-at="1.0" data-fx="type">One pick from each galaxy = one agent = one bid to try.</p>
   </section>
 
   <section class="scene beat sky-beat c1" data-dur="4" data-cue="beat" data-hit="0.4" data-sky="agents">
@@ -146,7 +148,7 @@
     <p class="el say" data-at="0.9" data-fx="rise">Each rule of the tender, with its page, is a limit no agent can cross.</p>
   </section>
 
-  <section class="scene grid beat c3" data-dur="8" data-cue="beat" data-hit="0.4">
+  <section class="scene grid beat c3" data-dur="4" data-cue="beat" data-hit="0.4">
     <div class="curtain el" data-at="0" data-fx="sweep"></div>
     <span class="idx">03</span>
     <div class="el verb" data-at="0.4" data-fx="slam">Solve</div>
@@ -155,13 +157,13 @@
     <p class="el say" data-at="0.9" data-fx="rise">Each agent sizes solar, wind and battery with the optimiser, hour by hour.</p>
   </section>
 
-  <section class="scene beat sky-beat c4" data-dur="4" data-cue="beat" data-hit="0.4" data-sky="race">
+  <section class="scene beat sky-beat c4" data-dur="8" data-cue="beat" data-hit="0.4" data-sky="race" data-fxcue="slow@0.6,fast@4.3">
     <canvas class="sky" width="1080" height="1350"></canvas>
     <div class="curtain el" data-at="0" data-fx="sweep"></div>
     <span class="idx">04</span>
     <div class="el verb" data-at="0.4" data-fx="slam">Race</div>
-    <div class="el num" data-at="0.65" data-fx="rise"><b>100s</b><small>of bids, each one solved</small></div>
-    <p class="el say" data-at="0.9" data-fx="rise">Every agent rides down the tariff bands as far as its plant holds.</p>
+    <div class="el num" data-at="0.65" data-fx="rise"><b data-text="lowest">₹0</b><small>/kWh, the target price</small></div>
+    <p class="el say" data-at="0.9" data-fx="rise">Slow: one agent solves and rides down the price. Fast: all of them at once.</p>
   </section>
 
   <section class="scene grid beat c5" data-dur="4" data-cue="beat" data-hit="0.4">
@@ -248,17 +250,41 @@
   function comet(g, x, y, px, py) { const gr = g.createLinearGradient(px, py, x, y); gr.addColorStop(0, "rgba(239,238,235,0)"); gr.addColorStop(1, "rgba(239,238,235,.95)"); g.strokeStyle = gr; g.lineWidth = 7; g.lineCap = "round"; g.beginPath(); g.moveTo(px, py); g.lineTo(x, y); g.stroke(); g.fillStyle = "#fff"; g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill(); }
   // the comet's way: in from the corner, one star of each galaxy, then to the flag
   const FLAG = { x: 390, y: 772, w: 300, h: 44 };
+  function pathOf(i, t) { // the stars comet i picks, one in each galaxy, as they stand at the time t
+    return GAL.map((G, j) => starAt(G, NAMED[(i * 2 + j * 3 + 1) % NAMED.length], t));
+  }
   function cometScene(g, lt) {
     for (const G of GAL) galaxy(g, G, 4 + lt, 1, 0.5);
-    const T = [0.5, 1.05, 1.6, 2.15, 2.7], pts = [[-60, 380], ...GAL.map((G) => starAt(G, NAMED[1], 4 + lt)), [FLAG.x + FLAG.w / 2, FLAG.y - 40]];
+    // 1. the first comet, slowly: each star it picks becomes a brick of the flag
+    const T = [0.35, 0.7, 1.05, 1.4, 1.75], pts = [[-60, 380], ...GAL.map((G) => starAt(G, NAMED[1], 4 + lt)), [FLAG.x + FLAG.w / 2, FLAG.y - 40]];
     const pos = (t) => { if (t <= 0) return pts[0]; for (let i = 0; i < T.length; i += 1) { const a = i ? T[i - 1] : 0; if (t <= T[i]) { const k = inout(clamp((t - a) / (T[i] - a))); return [lerp(pts[i][0], pts[i + 1][0], k), lerp(pts[i][1], pts[i + 1][1], k)]; } } return pts[pts.length - 1]; };
-    GAL.forEach((G, i) => { // each star picked becomes a brick and falls into the flag
-      const k = clamp((lt - T[i]) / 0.55); if (k <= 0) return;
-      const [sx, sy] = starAt(G, NAMED[1], 4 + T[i]), ty = FLAG.y + i * (FLAG.h + 6), e = out(k), drop = k < 1 ? Math.sin(k * Math.PI) * -26 : 0;
-      brick(g, lerp(sx - 20, FLAG.x, e), lerp(sy - 20, ty, e) + drop, lerp(40, FLAG.w, e), FLAG.h, G.color, k > 0.6 ? G.pick : "", 1);
+    // 2. from 2.1 s the big flag folds into the first place of a grid of agents, and eleven more comets fill it
+    const fold = inout(clamp((lt - 2.0) / 0.35)), GX = 384, GY = 726, CW = 106, CH = 76;
+    const slot = (n) => [GX + (n % 3) * CW, GY + Math.floor(n / 3) * CH];
+    GAL.forEach((G, i) => {
+      const k = clamp((lt - T[i]) / 0.45); if (k <= 0) return;
+      const [sx, sy] = starAt(G, NAMED[1], 4 + T[i]), e = out(k), drop = k < 1 ? Math.sin(k * Math.PI) * -22 : 0, [ax, ay] = slot(0);
+      const bx = lerp(lerp(sx - 20, FLAG.x, e), ax + 8, fold), by = lerp(lerp(sy - 20, FLAG.y + i * (FLAG.h + 6), e) + drop, ay + 22 + i * 12, fold), bw = lerp(lerp(40, FLAG.w, e), 84 * (0.7 + 0.3 * rnd(i, 3)), fold), bh = lerp(FLAG.h, 9, fold);
+      brick(g, bx, by, bw, bh, G.color, k > 0.6 && fold < 0.3 ? G.pick : "", 1);
     });
-    if (lt > 2.9) { const a = clamp((lt - 2.9) / 0.4); g.globalAlpha = a; g.strokeStyle = C.ink; g.lineWidth = 5; g.beginPath(); g.moveTo(FLAG.x - 14, FLAG.y - 44); g.lineTo(FLAG.x - 14, FLAG.y + 4 * (FLAG.h + 6) + 10); g.stroke(); g.font = '800 34px "Inter Tight"'; g.fillStyle = C.ink; g.fillText("AGENT A · BASE", FLAG.x, FLAG.y - 14); g.globalAlpha = 1; }
-    if (lt < 3.0) { const [x, y] = pos(lt), [px, py] = pos(lt - 0.09); comet(g, x, y, px, py); }
+    if (lt > 1.8 && fold < 1) { g.globalAlpha = 1 - fold; g.strokeStyle = C.ink; g.lineWidth = 5; g.beginPath(); g.moveTo(FLAG.x - 14, FLAG.y - 44); g.lineTo(FLAG.x - 14, FLAG.y + 4 * (FLAG.h + 6) + 10); g.stroke(); g.font = '800 34px "Inter Tight"'; g.fillStyle = C.ink; g.fillText("AGENT 001", FLAG.x, FLAG.y - 14); g.globalAlpha = 1; }
+    if (lt < 1.85) { const [x, y] = pos(lt), [px, py] = pos(lt - 0.08); comet(g, x, y, px, py); }
+    const label = (n, a) => { const [x, y] = slot(n); g.globalAlpha = a; g.strokeStyle = C.ink; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x + 2, y + 2); g.lineTo(x + 2, y + 70); g.stroke(); g.font = '700 14px "Inter Tight"'; g.fillStyle = C.ink; g.fillText(`AGENT ${String(n + 1).padStart(3, "0")}`, x + 8, y + 15); g.globalAlpha = 1; };
+    if (fold > 0) label(0, fold);
+    for (let n = 1; n < 12; n += 1) {
+      const at = 2.15 + (n - 1) * 0.14, k = clamp((lt - at) / 0.55); if (k <= 0) continue;
+      const stars = pathOf(n, 4 + lt), [x0, y0] = slot(n), way = [[n % 2 ? 1140 : -60, 420 + 60 * (n % 5)], ...stars, [x0 + 50, y0 + 30]];
+      if (k < 1) { // the comet on its way, and the line it has drawn through its four stars
+        const u = k * (way.length - 1), seg = Math.min(way.length - 2, Math.floor(u)), f = u - seg, x = lerp(way[seg][0], way[seg + 1][0], f), y = lerp(way[seg][1], way[seg + 1][1], f);
+        g.strokeStyle = "rgba(239,238,235,.28)"; g.lineWidth = 2; g.beginPath(); way.slice(0, seg + 1).forEach((p, j) => (j ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.lineTo(x, y); g.stroke();
+        comet(g, x, y, lerp(way[seg][0], x, 0.55), lerp(way[seg][1], y, 0.55));
+        stars.forEach((p, j) => { if (j < seg) { g.fillStyle = GAL[j].color; g.beginPath(); g.arc(p[0], p[1], 9, 0, 7); g.fill(); } });
+      }
+      const bk = clamp((lt - at - 0.35) / 0.4); if (bk <= 0) continue;
+      GAL.forEach((G, j) => { const kk = clamp(bk * 3 - j * 0.45); if (kk <= 0) return; g.globalAlpha = clamp(kk * 3); g.fillStyle = G.color; rr(g, x0 + 8, y0 + 22 + j * 12 - (1 - out(kk)) * 60, 84 * (0.6 + 0.4 * rnd(n * 4 + j, 3)), 9, 3); g.fill(); });
+      label(n, clamp(bk * 2));
+    }
+    if (lt > 2.2) { const made = Math.min(12, 1 + Math.max(0, Math.floor((lt - 2.5) / 0.14) + 1)); g.font = '800 30px "Inter Tight"'; g.fillStyle = C.ink; g.textAlign = "center"; g.fillText(`${made} AGENT${made === 1 ? "" : "S"}`, GX + 1.5 * CW, GY - 16); g.textAlign = "left"; }
   }
   const agentName = (i) => `${"ABC"[Math.floor(i / 4)]} · ${SCEN[i % 4]}`;
   function flagMini(g, x, y, w, h, k, i) { GAL.forEach((G, j) => { const kk = clamp(k * 4 - j * 0.6); if (kk <= 0) return; const fall = (1 - out(kk)) * -140; g.globalAlpha = clamp(kk * 3); g.fillStyle = G.color; rr(g, x, y + j * (h + 4) + fall, w * (0.62 + 0.38 * rnd(i * 4 + j, 3)), h, 4); g.fill(); }); g.globalAlpha = 1; }
@@ -279,8 +305,8 @@
     }
     g.restore();
   }
-  function raceScene(g, lt) { // every agent a lane: its flag, the optimiser solving, its ride to the target
-    const H = 46, top = 570, view = 560, total = FIELD * H, scroll = Math.max(0, total - view) * inout(clamp((lt - 0.7) / 3.1));
+  function raceField(g, lt) { // every agent a lane: its flag, the optimiser solving, its ride to the target
+    const H = 46, top = 640, view = 500, total = FIELD * H, scroll = Math.max(0, total - view) * inout(clamp((lt - 0.5) / 3.2));
     g.save(); g.beginPath(); g.rect(0, top - 6, 1080, view + 12); g.clip();
     const tx = 1000; g.strokeStyle = C.site; g.lineWidth = 4; g.setLineDash([10, 8]); g.beginPath(); g.moveTo(tx, top); g.lineTo(tx, top + view); g.stroke(); g.setLineDash([]);
     for (let i = 0; i < FIELD; i += 1) {
@@ -297,6 +323,37 @@
     }
     g.restore();
     g.font = '600 22px "IBM Plex Mono"'; g.fillStyle = C.site; g.textAlign = "right"; g.fillText("TARGET", tx + 40, top - 16); g.textAlign = "left";
+  }
+  // the agent shown in slow motion is one of the recorded race: its plant and what it needs are the run's own
+  const HERO = { name: "AGENT 011 · HIGH-WIND · MARKET", bricks: ["High-wind site", "109 MW wind · 286 MWh", "Battery ₹0.80 cr/MWh", "Debt 75% · 8.5% · 18 y"], from: 7.2, needs: 5.7, quote: "₹5.75", gates: [7.0, 6.75, 6.5, 6.25, 6.0, 5.75] };
+  function badge(g, text, color) { g.font = '600 27px "IBM Plex Mono"'; const w = g.measureText(text).width + 30; g.fillStyle = "rgba(6,17,11,.86)"; rr(g, 70, 560, w, 48, 9); g.fill(); g.strokeStyle = color; g.lineWidth = 2; rr(g, 70, 560, w, 48, 9); g.stroke(); g.fillStyle = color; g.fillText(text, 85, 593); }
+  function raceSlow(g, lt) { // one agent: its flag, the optimiser solving, the price falling through the bands to the target
+    const k = clamp((lt - 0.7) / 3.1), e = inout(k), price = lerp(HERO.from, HERO.needs, e), x0 = 110, x1 = 970, y = 1010;
+    const xOf = (p) => lerp(x0, x1, (HERO.from - p) / (HERO.from - HERO.needs));
+    badge(g, "SLOW ×0.2", C.site);
+    g.font = '800 30px "Inter Tight"'; g.fillStyle = C.ink; g.fillText(HERO.name, 86, 664);
+    g.strokeStyle = C.ink; g.lineWidth = 5; g.beginPath(); g.moveTo(74, 632); g.lineTo(74, 880); g.stroke();
+    HERO.bricks.forEach((t, j) => brick(g, 86, 684 + j * 48, 420, 42, GAL[j].color, t, 1));
+    // what the optimiser is doing, beside the flag
+    g.font = '600 22px "IBM Plex Mono"'; g.fillStyle = C.dim; const it = Math.min(6, 1 + Math.floor(k * 6));
+    g.fillText(k < 1 ? `optimiser solving · iteration ${it}` : "optimiser: least tariff found", 540, 700);
+    g.fillText("tariff this plant needs", 540, 760);
+    g.font = '800 96px "Inter Tight"'; g.fillStyle = k < 1 ? C.prices : C.site; g.fillText(`₹${price.toFixed(2)}`, 536, 846);
+    // the price line: the bands as gates, the target last
+    g.strokeStyle = C.line; g.lineWidth = 4; g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke();
+    HERO.gates.forEach((p, i) => {
+      const x = xOf(p), last = i === HERO.gates.length - 1, passed = price <= p;
+      g.strokeStyle = last ? C.site : passed ? C.ink : C.line; g.lineWidth = last ? 5 : 3; g.setLineDash(last ? [10, 8] : []); g.beginPath(); g.moveTo(x, y - 62); g.lineTo(x, y + 26); g.stroke(); g.setLineDash([]);
+      g.font = '600 20px "IBM Plex Mono"'; g.fillStyle = last ? C.site : passed ? C.ink : C.dim; g.textAlign = "center"; g.fillText(`₹${p.toFixed(2)}`, x, y + 56); if (passed) g.fillText("✓", x, y - 74); g.textAlign = "left";
+    });
+    g.font = '600 20px "IBM Plex Mono"'; g.fillStyle = C.site; g.textAlign = "center"; g.fillText("TARGET", xOf(5.75), y + 84); g.textAlign = "left";
+    const bx = xOf(price); g.strokeStyle = C.prices; g.lineWidth = 8; g.beginPath(); g.moveTo(x0, y); g.lineTo(bx, y); g.stroke(); g.fillStyle = "#fff"; g.beginPath(); g.arc(bx, y, 13, 0, 7); g.fill();
+    if (k >= 1) { g.font = '800 27px "Inter Tight"'; g.fillStyle = C.site; g.fillText(`TARGET REACHED · QUOTE ${HERO.quote}`, 540, 900); }
+  }
+  function raceScene(g, lt) { // slow on one agent, then fast on all of them
+    const cut = 4.3;
+    if (lt < cut) raceSlow(g, lt);
+    else { raceField(g, lt - cut + 0.3); badge(g, "▶▶ ×60", C.finance); }
   }
   function drawSky(cv, kind, lt) {
     const g = cv.getContext("2d"); g.clearRect(0, 0, 1080, 1350); g.textAlign = "left"; g.textBaseline = "alphabetic";
@@ -325,7 +382,7 @@
   const F = window.FOOTAGE || null, SHOT_AT = 0.5;
   const SHOTS = {
     guard: { wide: [296, 40, 1124, 697], tight: [296, 60, 800, 496], segs: [[0.7, 0.2, 2.5, 0], [2.4, 2.5, 5.0, 1], [0.4, 5.0, 7.0, 1]] },
-    solve: { wide: [150, 150, 1150, 713], tight: [170, 270, 720, 446], segs: [[0.9, 0.3, 3.0, 0], [2.4, 3.0, 4.6, 1], [1.4, 4.6, 16.0, 0], [2.0, 16.0, 17.6, 1], [0.8, 17.6, 19.9, 0]] },
+    solve: { wide: [150, 150, 1150, 713], tight: [170, 270, 720, 446], segs: [[0.7, 0.3, 3.0, 0], [2.0, 3.0, 4.4, 1], [0.8, 4.4, 19.9, 0]] },
     win: { wide: [296, 80, 1134, 703], tight: [296, 300, 900, 558], segs: [[1.6, 0.1, 1.6, 0], [1.3, 1.6, 4.2, 0], [0.6, 4.2, 5.6, 1]] },
   };
   const speedOf = ([d, a, b]) => (b - a) / d;
@@ -393,7 +450,7 @@
   // what the music is written to (site/social/music.py): where each scene starts and where each slam lands
   window.CUES = { dur: DUR, bpm: 120, scenes: scenes.map((sc) => ({ cue: sc.cue, from: sc.from, to: sc.to })), hits: scenes.flatMap((sc) => sc.hits.map((x) => +(sc.from + x).toFixed(3))),
     // where the footage changes speed: the sound effects are laid on these
-    fx: scenes.flatMap((sc) => sc.shots.flatMap((sh) => { let acc = 0, was = ""; return SHOTS[sh.clip].segs.map((seg) => { const e = { t: +(sc.from + SHOT_AT + acc).toFixed(3), kind: kindOf(seg), dur: seg[0], turn: kindOf(seg) !== was }; acc += seg[0]; was = e.kind; return e; }).filter((e) => e.kind && e.turn); })) };
+    fx: [...scenes.flatMap((sc) => sc.shots.flatMap((sh) => { let acc = 0, was = ""; return SHOTS[sh.clip].segs.map((seg) => { const e = { t: +(sc.from + SHOT_AT + acc).toFixed(3), kind: kindOf(seg), dur: seg[0], turn: kindOf(seg) !== was }; acc += seg[0]; was = e.kind; return e; }).filter((e) => e.kind && e.turn); })) , ...scenes.flatMap((sc) => (sc.el.dataset.fxcue || "").split(",").filter(Boolean).map((c) => { const [kind, at] = c.split("@"); return { t: +(sc.from + +at).toFixed(3), kind, dur: 1, turn: true }; }))].sort((x, y) => x.t - y.t) };
   seek(0);
   // opened by a person: it plays, and plays again
   if (!new URLSearchParams(window.location.search).has("still")) { const t0 = performance.now(); const loop = (now) => { seek(((now - t0) / 1000) % (DUR + 1.5)); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
