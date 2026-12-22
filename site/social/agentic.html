@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- "Agentic bidding": the second LinkedIn animation for TenderOS, 1080 × 1350 (4:5), 48 seconds, 30
+<!-- "Agentic bidding": the second LinkedIn animation for TenderOS, 1080 × 1350 (4:5), 60 seconds, 30
      frames a second, cut to the same bars as linkedin.html (8 s to the drop, 28 s of drop, 8 s to
      close), so the same soundtrack lands on it. The picture: the tender's conditions close a ring of
      guardrails; the inputs of a bid are stars in four galaxies (site, design, prices, finance); a
@@ -65,7 +65,7 @@
   .beat .num b { font-weight: 800; } .beat .num small { font-size: 48px; letter-spacing: -.02em; color: var(--body); margin-left: 18px; }
   .beat .say { font-size: 42px; line-height: 1.06; margin-top: 24px; color: var(--body); letter-spacing: -.03em; max-width: 940px; }
   .beat.c1 .verb, .beat.c1 .num b { color: var(--power); } .beat.c2 .verb, .beat.c2 .num b { color: var(--evidence); } .beat.c3 .verb, .beat.c3 .num b { color: var(--data); }
-  .beat.c4 .verb, .beat.c4 .num b { color: var(--heat); } .beat.c5 .verb, .beat.c5 .num b { color: var(--accent); }
+  .beat.c4 .verb, .beat.c4 .num b { color: var(--heat); } .beat.c5 .verb, .beat.c5 .num b { color: var(--accent); } .beat.c6 .verb, .beat.c6 .num b { color: var(--violet); } .c6 .curtain { background: var(--violet); }
   .curtain { position: absolute; inset: 0; z-index: 10; }
   .c1 .curtain { background: var(--power); } .c2 .curtain { background: var(--evidence); } .c3 .curtain { background: var(--data); } .c4 .curtain { background: var(--heat); } .c5 .curtain { background: var(--accent); }
   /* the recorded dashboard: a window on the real screen, played fast and slow */
@@ -157,13 +157,13 @@
     <p class="el say" data-at="0.9" data-fx="rise">Each agent sizes solar, wind and battery with the optimiser, hour by hour.</p>
   </section>
 
-  <section class="scene beat sky-beat c4" data-dur="8" data-cue="beat" data-hit="0.4" data-sky="race" data-fxcue="slow@0.6,fast@4.3">
+  <section class="scene beat sky-beat c4" data-dur="12" data-cue="beat" data-hit="0.4" data-sky="race" data-fxcue="slow@0.6,fast@9.2">
     <canvas class="sky" width="1080" height="1350"></canvas>
     <div class="curtain el" data-at="0" data-fx="sweep"></div>
     <span class="idx">04</span>
     <div class="el verb" data-at="0.4" data-fx="slam">Race</div>
     <div class="el num" data-at="0.65" data-fx="rise"><b data-text="lowest">₹0</b><small>/kWh, the target price</small></div>
-    <p class="el say" data-at="0.9" data-fx="rise">Slow: one agent solves and rides down the price. Fast: all of them at once.</p>
+    <p class="el say" data-at="0.9" data-fx="rise">Each agent becomes a rider. It rides down the price only as far as its returns hold.</p>
   </section>
 
   <section class="scene grid beat c5" data-dur="4" data-cue="beat" data-hit="0.4">
@@ -173,6 +173,15 @@
     <div class="el num" data-at="0.65" data-fx="rise"><b data-text="lowest">₹0</b><small>/kWh, lowest band reached</small></div>
     <div class="el shot" data-at="0.3" data-fx="rise" data-clip="win"><img alt=""><span class="speed"></span><i class="scrub"></i></div>
     <p class="el say" data-at="0.9" data-fx="rise">The most feasible plan for every band, in plain words.</p>
+  </section>
+
+  <section class="scene beat sky-beat c6" data-dur="8" data-cue="beat" data-hit="0.4" data-sky="audit">
+    <canvas class="sky" width="1080" height="1350"></canvas>
+    <div class="curtain el" data-at="0" data-fx="sweep"></div>
+    <span class="idx">06</span>
+    <div class="el verb" data-at="0.4" data-fx="slam">Audit</div>
+    <div class="el num" data-at="0.65" data-fx="rise"><b>25</b><small>years, every cell a formula</small></div>
+    <p class="el say" data-at="0.9" data-fx="rise">Every plan opens as a financial model and an Excel workbook.</p>
   </section>
 
   <section class="scene" data-dur="4" data-cue="premises" data-hit="0.5,1,1.5">
@@ -258,7 +267,7 @@
   // Then the two fold into a grid and ten more comets fill it, fast.
   const TWO = [
     { at: 0.4, y: 668, picks: [0, 2, 0, 0], labels: ["Beed, Maharashtra", "Solar + wind + battery", "Battery ₹0.80 cr/MWh", "Debt 75% · 9% · 18 y"] },
-    { at: 3.2, y: 884, picks: [2, 1, 3, 2], labels: ["High-wind site", "Wind + battery · 4 h", "Battery ₹0.65 cr/MWh", "Debt 70% · 8.5% · 20 y"] },
+    { at: 3.2, y: 884, picks: [2, 1, 4, 1], labels: ["High-wind site", "Wind + battery", "Wind ₹7.0 cr/MW", "Debt 75% · 8.5% · 18 y"] },
   ];
   function cometScene(g, lt) {
     for (const G of GAL) galaxy(g, G, 4 + lt, 1, 0.5);
@@ -332,43 +341,92 @@
       g.font = '700 19px "Inter Tight"'; g.fillStyle = C.ink; g.fillText(`${String(i + 1).padStart(3, "0")}  ${fieldName(i)}`.toUpperCase(), 180, y + 29, 340);
       g.strokeStyle = C.line; g.lineWidth = 2; g.beginPath(); g.moveTo(540, y + 23); g.lineTo(tx, y + 23); g.stroke();
       const reach = 0.55 + 0.45 * (rnd(i, 9) > 0.35 ? 1 : rnd(i, 11)), bx = lerp(540, lerp(540, tx, reach), e);
-      g.strokeStyle = C.prices; g.lineWidth = 5; g.beginPath(); g.moveTo(540, y + 23); g.lineTo(bx, y + 23); g.stroke(); g.fillStyle = "#fff"; g.beginPath(); g.arc(bx, y + 23, 6, 0, 7); g.fill();
+      g.strokeStyle = C.prices; g.lineWidth = 5; g.beginPath(); g.moveTo(540, y + 23); g.lineTo(bx, y + 23); g.stroke(); g.strokeStyle = "#fff"; g.lineWidth = 2.5; g.beginPath(); g.arc(bx - 7, y + 20, 5, 0, 7); g.stroke(); g.beginPath(); g.arc(bx + 7, y + 20, 5, 0, 7); g.stroke(); g.beginPath(); g.moveTo(bx - 7, y + 20); g.lineTo(bx, y + 11); g.lineTo(bx + 7, y + 20); g.stroke();
       if (k >= 1 && reach >= 0.999) { g.font = '600 20px "IBM Plex Mono"'; g.fillStyle = C.site; g.fillText("✓", tx + 14, y + 30); }
       else if (k > 0 && k < 1) { g.font = '600 15px "IBM Plex Mono"'; g.fillStyle = C.dim; g.textAlign = "right"; g.fillText("solving", bx - 12, y + 17); g.textAlign = "left"; }
     }
     g.restore();
     g.font = '600 22px "IBM Plex Mono"'; g.fillStyle = C.site; g.textAlign = "right"; g.fillText("TARGET", tx + 40, top - 16); g.textAlign = "left";
   }
-  // the agent shown in slow motion is one of the recorded race: its plant and what it needs are the run's own
-  const HERO = { name: "AGENT 011 · HIGH-WIND · MARKET", bricks: ["High-wind site", "109 MW wind · 286 MWh", "Battery ₹0.80 cr/MWh", "Debt 75% · 8.5% · 18 y"], from: 7.2, needs: 5.7, quote: "₹5.75", gates: [7.0, 6.75, 6.5, 6.25, 6.0, 5.75] };
-  function badge(g, text, color, bx = 70, by = 560) { g.font = '600 27px "IBM Plex Mono"'; const w = g.measureText(text).width + 30; g.fillStyle = "rgba(6,17,11,.86)"; rr(g, bx, by, w, 48, 9); g.fill(); g.strokeStyle = color; g.lineWidth = 2; rr(g, bx, by, w, 48, 9); g.stroke(); g.fillStyle = color; g.fillText(text, bx + 15, by + 33); }
-  function raceSlow(g, lt) { // one agent: its flag, the optimiser solving, the price falling through the bands to the target
-    const k = clamp((lt - 0.7) / 3.1), e = inout(k), price = lerp(HERO.from, HERO.needs, e), x0 = 110, x1 = 970, y = 1010;
-    const xOf = (p) => lerp(x0, x1, (HERO.from - p) / (HERO.from - HERO.needs));
-    badge(g, "SLOW ×0.2", C.site);
-    g.font = '800 30px "Inter Tight"'; g.fillStyle = C.ink; g.fillText(HERO.name, 86, 664);
-    g.strokeStyle = C.ink; g.lineWidth = 5; g.beginPath(); g.moveTo(74, 632); g.lineTo(74, 880); g.stroke();
-    HERO.bricks.forEach((t, j) => brick(g, 86, 684 + j * 48, 420, 42, GAL[j].color, t, 1));
-    // what the optimiser is doing, beside the flag
-    g.font = '600 22px "IBM Plex Mono"'; g.fillStyle = C.dim; const it = Math.min(6, 1 + Math.floor(k * 6));
-    g.fillText(k < 1 ? `optimiser solving · iteration ${it}` : "optimiser: least tariff found", 540, 700);
-    g.fillText("tariff this plant needs", 540, 760);
-    g.font = '800 96px "Inter Tight"'; g.fillStyle = k < 1 ? C.prices : C.site; g.fillText(`₹${price.toFixed(2)}`, 536, 846);
-    // the price line: the bands as gates, the target last
-    g.strokeStyle = C.line; g.lineWidth = 4; g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke();
-    HERO.gates.forEach((p, i) => {
-      const x = xOf(p), last = i === HERO.gates.length - 1, passed = price <= p;
-      g.strokeStyle = last ? C.site : passed ? C.ink : C.line; g.lineWidth = last ? 5 : 3; g.setLineDash(last ? [10, 8] : []); g.beginPath(); g.moveTo(x, y - 62); g.lineTo(x, y + 26); g.stroke(); g.setLineDash([]);
-      g.font = '600 20px "IBM Plex Mono"'; g.fillStyle = last ? C.site : passed ? C.ink : C.dim; g.textAlign = "center"; g.fillText(`₹${p.toFixed(2)}`, x, y + 56); if (passed) g.fillText("✓", x, y - 74); g.textAlign = "left";
-    });
-    g.font = '600 20px "IBM Plex Mono"'; g.fillStyle = C.site; g.textAlign = "center"; g.fillText("TARGET", xOf(5.75), y + 84); g.textAlign = "left";
-    const bx = xOf(price); g.strokeStyle = C.prices; g.lineWidth = 8; g.beginPath(); g.moveTo(x0, y); g.lineTo(bx, y); g.stroke(); g.fillStyle = "#fff"; g.beginPath(); g.arc(bx, y, 13, 0, 7); g.fill();
-    if (k >= 1) { g.font = '800 27px "Inter Tight"'; g.fillStyle = C.site; g.fillText(`TARGET REACHED · QUOTE ${HERO.quote}`, 540, 900); }
+  // An agent's bike carries its four picks: the back wheel its site, the front wheel its design,
+  // the frame its prices, the pennant its financing. `spin` turns the spokes.
+  function bike(g, x, y, sc, spin, a = 1) {
+    if (a <= 0) return; const R = 22 * sc, rx = x - 30 * sc, fx = x + 30 * sc, hy = y - R, seat = [x - 10 * sc, hy - 34 * sc], head = [x + 20 * sc, hy - 32 * sc], crank = [x - 2 * sc, hy];
+    g.globalAlpha = a; g.lineCap = "round"; g.lineJoin = "round";
+    [[rx, C.site], [fx, C.design]].forEach(([wx, col]) => { g.strokeStyle = col; g.lineWidth = 4.5 * sc; g.beginPath(); g.arc(wx, hy, R, 0, 7); g.stroke(); g.lineWidth = 1.6 * sc; for (let q = 0; q < 3; q += 1) { const th = spin + q * Math.PI / 3; g.beginPath(); g.moveTo(wx - Math.cos(th) * R, hy - Math.sin(th) * R); g.lineTo(wx + Math.cos(th) * R, hy + Math.sin(th) * R); g.stroke(); } });
+    g.strokeStyle = C.prices; g.lineWidth = 4.5 * sc; g.beginPath(); g.moveTo(rx, hy); g.lineTo(seat[0], seat[1]); g.lineTo(head[0], head[1]); g.lineTo(fx, hy); g.moveTo(rx, hy); g.lineTo(crank[0], crank[1]); g.lineTo(seat[0], seat[1]); g.moveTo(crank[0], crank[1]); g.lineTo(head[0], head[1]); g.stroke();
+    g.strokeStyle = C.ink; g.lineWidth = 4 * sc; g.beginPath(); g.moveTo(seat[0], seat[1] - 3 * sc); g.lineTo(x + 2 * sc, hy - 58 * sc); g.lineTo(head[0], head[1] - 4 * sc); g.stroke(); g.fillStyle = C.ink; g.beginPath(); g.arc(x + 6 * sc, hy - 68 * sc, 7.5 * sc, 0, 7); g.fill();
+    g.lineWidth = 2 * sc; g.beginPath(); g.moveTo(rx, hy); g.lineTo(rx - 6 * sc, hy - 72 * sc); g.stroke(); g.fillStyle = C.finance; rr(g, rx - 34 * sc, hy - 74 * sc, 28 * sc, 15 * sc, 2 * sc); g.fill();
+    g.globalAlpha = 1; g.lineCap = "butt"; g.lineJoin = "miter";
   }
-  function raceScene(g, lt) { // slow on one agent, then fast on all of them
-    const cut = 4.3;
+  // a flag of four bricks (top-left x, top y, brick w by h) turning into the bike that stands at (cx, gy)
+  function morph(g, m, x, top, w, h, gap, labels, cx, gy, sc, spin = 0) {
+    const R = 22 * sc, hy = gy - R, to = [[cx - 30 * sc, hy, 2 * R, 2 * R, R], [cx + 30 * sc, hy, 2 * R, 2 * R, R], [cx + 4 * sc, hy - 22 * sc, 46 * sc, 8 * sc, 3], [cx - 50 * sc, hy - 66 * sc, 28 * sc, 15 * sc, 2]];
+    const k = inout(clamp(m / 0.7)), fade = 1 - clamp((m - 0.45) / 0.3);
+    if (fade > 0) GAL.forEach((G, j) => { const kk = inout(clamp(k * 1.25 - j * 0.08)), bw = lerp(w, to[j][2], kk), bh = lerp(h, to[j][3], kk), bx = lerp(x + w / 2, to[j][0], kk) - bw / 2, by = lerp(top + j * (h + gap) + h / 2, to[j][1], kk) - bh / 2; g.globalAlpha = fade; g.fillStyle = G.color; rr(g, bx, by, bw, bh, Math.min(bw, bh) / 2 * Math.min(1, 0.2 + kk)); g.fill(); if (labels && m < 0.12) { g.globalAlpha = 1 - m / 0.12; g.fillStyle = "#06110b"; g.font = `700 ${Math.round(h * 0.5)}px "Inter Tight"`; g.textBaseline = "middle"; g.fillText(labels[j], x + 14, top + j * (h + gap) + h / 2 + 1, w - 24); g.textBaseline = "alphabetic"; } });
+    g.globalAlpha = 1; bike(g, cx, gy, sc, spin, clamp((m - 0.4) / 0.4));
+  }
+  function badge(g, text, color, bx = 70, by = 560) { g.font = '600 27px "IBM Plex Mono"'; const w = g.measureText(text).width + 30; g.fillStyle = "rgba(6,17,11,.86)"; rr(g, bx, by, w, 48, 9); g.fill(); g.strokeStyle = color; g.lineWidth = 2; rr(g, bx, by, w, 48, 9); g.stroke(); g.fillStyle = color; g.fillText(text, bx + 15, by + 33); return w; }
+  // The riders shown in slow motion are five of the recorded race, each with the tariff its best plan
+  // quoted (social/agentic.json, results): two stop early, two come near, one reaches the target.
+  const RIDERS = [
+    { n: "001", name: "BEED · BASE", q: 6.87 }, { n: "005", name: "GHATNANDUR · BASE", q: 6.7 }, { n: "007", name: "BEED · MARKET", q: 6.0 },
+    { n: "010", name: "GHATNANDUR · MARKET", q: 5.86 }, { n: "002", name: "HIGH-WIND · MARKET", q: 5.75 },
+  ];
+  const TARGET = 5.75, GATES = [7.0, 6.75, 6.5, 6.25, 6.0, 5.75];
+  function raceSlow(g, lt) {
+    const X0 = 350, X1 = 980, FROM = 7.2, top = 590, H = 92, xOf = (p) => lerp(X0, X1, (FROM - p) / (FROM - TARGET)), gy = (i) => top + i * H + 74;
+    const w = badge(g, "SLOW ×0.2", C.site, 70, 492);
+    g.font = '500 22px "IBM Plex Mono"'; g.fillStyle = C.dim; g.fillText(lt < 4.4 ? "an agent's flag becomes its bike" : "each rides down the price until its returns stop it", 70 + w + 18, 524);
+    // 1. one flag, large, becomes a bike; 2. it takes its lane, and the other flags turn too
+    const m = clamp((lt - 1.1) / 1.7), into = inout(clamp((lt - 3.0) / 0.9)), lanes = clamp((lt - 3.0) / 0.8);
+    if (lanes > 0) {
+      g.globalAlpha = lanes;
+      GATES.forEach((p2, i) => { const x = xOf(p2), last = i === GATES.length - 1; g.strokeStyle = last ? C.site : C.line; g.lineWidth = last ? 4 : 2; g.setLineDash(last ? [10, 8] : []); g.beginPath(); g.moveTo(x, top + 4); g.lineTo(x, gy(4) + 10); g.stroke(); g.setLineDash([]); g.font = '600 19px "IBM Plex Mono"'; g.fillStyle = last ? C.site : C.dim; g.textAlign = "center"; g.fillText(`₹${p2.toFixed(2)}`, x, gy(4) + 36); if (last) g.fillText("TARGET", x - 14, top - 6); g.textAlign = "left"; });
+      RIDERS.forEach((r, i) => { g.strokeStyle = C.line; g.lineWidth = 2; g.beginPath(); g.moveTo(70, gy(i)); g.lineTo(X1 + 40, gy(i)); g.stroke(); g.font = '700 16px "Inter Tight"'; g.fillStyle = C.dim; g.fillText(`AGENT ${r.n}`, 70, gy(i) - 34); g.fillText(r.name, 70, gy(i) - 12); });
+      g.globalAlpha = 1;
+    }
+    RIDERS.forEach((r, i) => {
+      const y = gy(i), dur = 0.9 + (FROM - r.q) / (FROM - TARGET) * 3.3, k = clamp((lt - 4.6) / dur), price = lerp(FROM, r.q, inout(k)), x = xOf(price), spin = (x - X0) / 22;
+      if (i === 0 && lt < 3.9) { // the large one
+        if (lt < 0.9) return; const s2 = lerp(3.2, 1, into), cx = lerp(540, X0, into), cy = lerp(970, y, into);
+        if (m < 1) { g.globalAlpha = clamp((lt - 0.9) / 0.3); g.font = '800 30px "Inter Tight"'; g.fillStyle = C.ink; g.fillText(`AGENT ${r.n} · ${r.name}`, 380, 596); g.globalAlpha = 1; }
+        morph(g, m, 380, 690, 320, 44, 6, TWO[0].labels, cx, cy, s2); return;
+      }
+      if (lt < 3.2) return;
+      const mi = i === 0 ? 1 : clamp((lt - 3.3 - 0.12 * i) / 0.9);
+      if (k > 0) { g.strokeStyle = C.prices; g.lineWidth = 4; g.beginPath(); g.moveTo(X0, y); g.lineTo(x, y); g.stroke(); }
+      if (mi < 1) morph(g, mi, X0 - 36, y - 52, 72, 10, 3, null, X0, y, 1); else bike(g, x, y, 1, spin);
+      if (k <= 0) return;
+      // what it says as it rides, and where it stops
+      const done = k >= 1, won = r.q <= TARGET, near = !won && r.q <= 6.0, text = !done ? `₹${price.toFixed(2)}` : won ? `TARGET REACHED · ₹${r.q.toFixed(2)} ✓` : near ? `NEAR · STOPS AT ₹${r.q.toFixed(2)}` : `STOPS AT ₹${r.q.toFixed(2)}`;
+      g.font = done ? '800 20px "Inter Tight"' : '600 19px "IBM Plex Mono"'; const tw = g.measureText(text).width, left = x > 620, tx = left ? x - 64 - tw : x + 62;
+      g.fillStyle = "rgba(20,21,23,.9)"; g.fillRect(tx - 8, y - 46, tw + 16, 30); g.fillStyle = !done ? C.ink : won ? C.site : near ? C.ink : C.prices; g.fillText(text, tx, y - 24);
+      if (done && !won) { g.strokeStyle = near ? C.ink : C.prices; g.lineWidth = 4; g.beginPath(); g.moveTo(x + 58, y - 30); g.lineTo(x + 58, y + 2); g.stroke(); }
+    });
+  }
+  function raceScene(g, lt) { // slow: flags turn into bikes and five of them ride; fast: the whole field
+    const cut = 9.2;
     if (lt < cut) raceSlow(g, lt);
     else { raceField(g, lt - cut + 0.3); badge(g, "▶▶ ×60", C.finance); }
+  }
+  // The audit: the winning plan, from its inputs to its quote. The plant, the returns and the tariffs
+  // are the recorded run's; the cash-flow rows are a drawing of the model's shape, not its figures.
+  function auditScene(g, lt) {
+    const step = (n) => clamp((lt - (0.9 + n * 1.3)) / 0.5), head = (n, text, y) => { g.globalAlpha = step(n); g.font = '600 19px "IBM Plex Mono"'; g.fillStyle = C.dim; g.fillText(`${n + 1}  ${text}`, 70, y); };
+    g.font = '800 28px "Inter Tight"'; g.fillStyle = C.ink; g.globalAlpha = clamp((lt - 0.6) / 0.4); g.fillText("AGENT 002 · HIGH-WIND · MARKET", 70, 500);
+    head(0, "INPUTS, EACH WITH ITS SOURCE", 546);
+    TWO[1].labels.forEach((t, j) => { const k = clamp((lt - 0.9 - j * 0.12) / 0.4); if (k > 0) brick(g, 70 + j * 238, 560 + (1 - out(k)) * 20, 226, 40, GAL[j].color, t, k); });
+    head(1, "PLANT, SIZED BY THE OPTIMISER", 648);
+    g.font = '800 34px "Inter Tight"'; g.fillStyle = C.ink; g.fillText("109 MW wind · 286 MWh storage · 0 MW solar", 70, 690);
+    head(2, "FINANCIAL MODEL, 25 YEARS, YEAR BY YEAR", 742);
+    const rows = [["Revenue", C.site, () => 1], ["Costs and debt service", C.prices, (yr) => (yr < 18 ? 0.78 : 0.3)], ["To equity", C.finance, (yr) => (yr < 18 ? 0.22 : 0.7)]], shown = clamp((lt - 3.6) / 1.2) * 25;
+    rows.forEach(([name, col, f], ri) => { const y = 760 + ri * 52; g.globalAlpha = step(2); g.font = '600 17px "Inter Tight"'; g.fillStyle = C.ink; g.fillText(name, 70, y + 30); for (let yr = 0; yr < 25; yr += 1) { if (yr >= shown) break; const hh = 38 * f(yr); g.fillStyle = col; g.globalAlpha = 0.9; rr(g, 300 + yr * 28.4, y + 40 - hh, 22, hh, 3); g.fill(); } });
+    g.globalAlpha = step(2); g.font = '500 15px "IBM Plex Mono"'; g.fillStyle = C.dim; [["year 1", 0], ["loan ends, year 18", 17], ["25", 24]].forEach(([t, yr]) => g.fillText(t, 300 + yr * 28.4 - (yr === 17 ? 150 : 0), 934));
+    head(3, "CHECKS", 978);
+    [["Equity IRR 14.5% ≥ 12% ✓", 70, 290], ["Lowest DSCR 1.11 ≥ 1.10 ✓", 376, 300], ["Needs ₹5.70 → quotes ₹5.75 ✓", 692, 318]].forEach(([t, x, w], j) => { const k = clamp((lt - 4.8 - j * 0.25) / 0.4); if (k <= 0) return; g.globalAlpha = k; g.strokeStyle = C.site; g.lineWidth = 2.5; rr(g, x, 992, w, 44, 9); g.stroke(); g.font = '700 20px "Inter Tight"'; g.fillStyle = C.site; g.fillText(t, x + 14, 1021, w - 24); });
+    const st = clamp((lt - 6.1) / 0.35); if (st > 0) { g.globalAlpha = st; g.fillStyle = C.site; rr(g, 70, 1052, 940, 44, 9); g.fill(); g.fillStyle = "#06110b"; g.font = '800 23px "Inter Tight"'; g.textAlign = "center"; g.fillText("EXCEL WORKBOOK · EVERY CELL A FORMULA · EVERY INPUT ITS SOURCE", 540, 1082, 900); g.textAlign = "left"; }
+    g.globalAlpha = 1;
   }
   function drawSky(cv, kind, lt) {
     const g = cv.getContext("2d"); g.clearRect(0, 0, 1080, 1350); g.textAlign = "left"; g.textBaseline = "alphabetic";
@@ -377,6 +435,7 @@
     else if (kind === "comet") { field(g, lt); ring(g, 1); cometScene(g, lt); }
     else if (kind === "agents") { field(g, lt); agentsScene(g, lt); }
     else if (kind === "race") raceScene(g, lt);
+    else if (kind === "audit") auditScene(g, lt);
   }
 
   const scenes = [...document.querySelectorAll(".scene")].map((el) => ({

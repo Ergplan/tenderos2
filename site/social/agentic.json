@@ -149,5 +149,9 @@
   "CUF": "C U F",
   "IRR": "I R R",
   "(12% and 1.10 as market norms, or your own)": ", 12 per cent and 1.10 as market norms, or your own"
- }
+ },
+ "musicRepeat": [
+  16,
+  32
+ ]
 }

@@ -10,7 +10,7 @@ SECI FDRE-X. The tender sets the guardrails: 450 conditions, 1,40,186 limits the
 Inside them, every input is a star. Four galaxies of choices: site, design, prices, finance.
 
 00:00:08.000 --> 00:00:14.000
-A comet picks one from each, in slow motion. Agent 001: Beed, Maharashtra; solar, wind and battery; battery at ₹0.80 crore a MWh; 75% debt at 9% over 18 years. Agent 002, with different picks: the high-wind site; wind and battery for 4 hours; battery at ₹0.65 crore a MWh; 70% debt at 8.5% over 20 years. One pick from each galaxy = one agent = one bid.
+A comet picks one from each, in slow motion. Agent 001: Beed, Maharashtra; solar, wind and battery; battery at ₹0.80 crore a MWh; 75% debt at 9% over 18 years. Agent 002, with different picks: the high-wind site; wind and battery; new wind turbines at ₹7.0 crore a MW; 75% debt at 8.5% over 18 years. One pick from each galaxy = one agent = one bid.
 
 00:00:14.000 --> 00:00:16.000
 Fast again: ten more comets build ten more agents. Twelve agents, each with its flag.
@@ -25,16 +25,22 @@ Guard: 450 conditions. Each rule of the tender, with its page, is a limit no age
 Solve: 1,05,147 decisions a plant. Each agent sizes solar, wind and battery with the optimiser, hour by hour.
 
 00:00:28.000 --> 00:00:32.000
-Race, in slow motion: one agent (the high-wind site on the Market scenario, 109 MW of wind and 286 MWh of storage) solves, and the tariff its plant needs falls through the bands to the target price of ₹5.75/kWh.
+Race, in slow motion: an agent's flag becomes its bike. The back wheel is its site, the front wheel its design, the frame its prices, the pennant its financing.
 
-00:00:32.000 --> 00:00:36.000
+00:00:32.000 --> 00:00:37.000
+Five riders set off down the price towards the target of ₹5.75/kWh, each only as far as its returns hold. Beed on Base stops at ₹6.87 and Ghatnandur on Base at ₹6.70. Beed on Market comes near and stops at ₹6.00, Ghatnandur on Market at ₹5.86. The high-wind site on Market reaches the target, ₹5.75.
+
+00:00:37.000 --> 00:00:40.000
 Race, fast: all the agents at once, each riding to the target.
 
-00:00:36.000 --> 00:00:40.000
+00:00:40.000 --> 00:00:44.000
 Win: ₹5.75/kWh, the lowest band reached. The most feasible plan for every band, in plain words.
 
-00:00:40.000 --> 00:00:44.000
+00:00:44.000 --> 00:00:52.000
+Audit: 25 years, every cell a formula. The winning agent from end to end: its inputs, each with its source; the plant the optimiser sized (109 MW of wind, 286 MWh of storage, no solar); the financial model year by year; the checks (equity IRR 14.5% against 12%, lowest debt cover 1.11 against 1.10, needs ₹5.70 and quotes ₹5.75); and the Excel workbook. Every plan opens as a financial model and an Excel workbook.
+
+00:00:52.000 --> 00:00:56.000
 Analyst-months. In minutes. By hand, a task of many analyst-months.
 
-00:00:44.000 --> 00:00:48.000
+00:00:56.000 --> 00:01:00.000
 TenderOS. Agentic bidding for RE tenders. Guardrails from the tender. The lowest tariff found. tenderos.joulewise.tech

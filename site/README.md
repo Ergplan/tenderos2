@@ -147,7 +147,7 @@ are read from `public/data/demo.json`.
 
 ### "Agentic bidding" (`social/agentic.html`)
 
-A second animation, 48 seconds, on the same bars, so the same soundtrack lands on it. The tender's
+A second animation, 60 seconds, on the same bars, so the same soundtrack lands on it. The tender's
 conditions close a ring of guardrails; a bid's inputs are stars in four galaxies (site, design,
 prices, finance); in slow motion a comet picks one from each and they stack like bricks into Agent 001's flag, a
 second comet builds Agent 002 from different picks, then ten more comets build ten more, fast;
@@ -165,6 +165,15 @@ outcomes, ₹5.75 the lowest band reached, 12 optimised plants the app puts at a
 analyst-months by hand) and the frames in `social/footage-agentic/` (not committed: `footage.json`
 with the frame rate and, per clip, its frame count and width, and `<clip>/f0001.jpg …` for the
 clips `guard`, `solve` and `win`, cut from a screen recording of the tab).
+
+**The race and the audit.** In the race each agent's flag turns into a bike (back wheel its site,
+front wheel its design, frame its prices, pennant its financing), slowly, and five riders of the
+recorded race ride down the price to the tariff their best plan quoted (`results` in
+`agentic.json`): two stop early, two come near, one reaches the target; then the field, fast.
+"Audit" follows the winner from its inputs to its quote: the plant, the returns and the tariffs
+are the recorded run's, and the cash-flow rows are a drawing of the model's shape, not its figures.
+The picture is longer than the track, so `musicRepeat` in `agentic.json` has `render.mjs` play
+the track's seconds 16 to 32 twice.
 
 **On the site.** The video sits under the optimiser section (`#agentic`): large in the middle, with
 a line of each of the seven parts of the explanation on either side (below it on a phone), each a

@@ -46,6 +46,9 @@ page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
 const footFile = join(HERE, FOOT, "footage.json");
 if (!existsSync(footFile)) throw new Error("social: no dashboard footage. Run `node site/social/capture.mjs` first.");
 const FOOTAGE = { ...JSON.parse(readFileSync(footFile, "utf8")), base: `${FOOT}/` };
+// a picture longer than the track: NAME.json's musicRepeat [a, b] plays the track's seconds a to b
+// (in the picture's time, whole bars) a second time after b
+const REPEAT = PAGE !== "linkedin" ? JSON.parse(readFileSync(join(HERE, `${PAGE}.json`), "utf8")).musicRepeat || null : null;
 const RESULTS = PAGE !== "linkedin" ? JSON.parse(readFileSync(join(HERE, `${PAGE}.json`), "utf8")).results || [] : [];
 await page.addInitScript(([f, foot, res]) => { window.FIGURES = f; window.FOOTAGE = foot; window.RESULTS = res; }, [FIGURES, FOOTAGE, RESULTS]);
 await page.goto(`${pathToFileURL(join(HERE, `${PAGE}.html`)).href}?still`, { waitUntil: "networkidle" });
@@ -105,7 +108,7 @@ const LEVEL = { fast: -8, slow: -11, open: -13, end: -4 }; // dB under their own
 const fast = turns.filter((e) => e.kind === "fast"), slow = turns.filter((e) => e.kind === "slow");
 // and two more: the hit "A tender drops." opens on, and the one the name arrives on
 const endHit = join(HERE, "music/sfx-end.mp3"), endAt = cues.scenes.find((sc) => sc.cue === "end").from;
-const chain = [`[1:a]${slide > 0 ? `adelay=${Math.round(slide * 1000)}:all=1,` : slide < 0 ? `atrim=start=${(-slide).toFixed(3)},asetpts=PTS-STARTPTS,afade=t=in:d=0.5,` : ""}volume=${gain.toFixed(2)}dB[music]`];
+const chain = [`[1:a]${slide > 0 ? `adelay=${Math.round(slide * 1000)}:all=1,` : slide < 0 ? `atrim=start=${(-slide).toFixed(3)},asetpts=PTS-STARTPTS,afade=t=in:d=0.5,` : ""}volume=${gain.toFixed(2)}dB${REPEAT ? `,asplit=3[m1][m2][m3];[m1]atrim=end=${REPEAT[1]},asetpts=PTS-STARTPTS[p1];[m2]atrim=start=${REPEAT[0]}:end=${REPEAT[1]},asetpts=PTS-STARTPTS[p2];[m3]atrim=start=${REPEAT[1]},asetpts=PTS-STARTPTS[p3];[p1][p2][p3]concat=n=3:v=0:a=1` : ""}[music]`];
 const mixIn = ["[music]"];
 const lay = [["fast", 2, fast.map((e) => [e.t, LEVEL.fast])], ["slow", 3, turns.length ? [[0.03, LEVEL.open], ...slow.map((e) => [e.t, LEVEL.slow])] : []], ["end", 4, turns.length && existsSync(endHit) ? [[endAt, LEVEL.end]] : []]];
 for (const [k, input, list] of lay) {
