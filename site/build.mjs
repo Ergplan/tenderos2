@@ -18,6 +18,7 @@
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync, rmSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { SECI_RESULTS, SECI_SITE, TRADING_MARGIN_NOTE, tariffRange, weightedTariff } from "../web/src/market/seed.js";
 import { PACK } from "../web/src/cfd/pack.js";
@@ -334,6 +335,9 @@ const DATASET_LICENSE = String(SEO.datasetLicense || "").trim();
 // run (site/social/agentic.json); the scenes in words serve the page, the captions file, the
 // structured data and the files for language models alike.
 const AG = JSON.parse(readFileSync(join(HERE, "social/agentic.json"), "utf8")).figures;
+// the video keeps its address when it is rendered again, so the page asks for it by its content: a
+// browser that holds an earlier cut fetches the new one
+const VID_V = createHash("sha1").update(readFileSync(join(OUT, "social/tenderos-agentic.mp4"))).digest("hex").slice(0, 8);
 const VIDEO = {
   title: "Agentic bidding: guardrails from the tender, agents racing to the lowest tariff",
   url: `${SITE}/social/tenderos-agentic.mp4`, poster: `${SITE}/social/tenderos-agentic.jpg`, captions: "/social/tenderos-agentic.vtt", seconds: 60, date: "2026-12-22",
@@ -778,9 +782,9 @@ ${stagesHtml}
     </div>
     <div class="ag-stage">
       <ol class="ag-side">${AGENTIC.slice(0, 3).map(([t, , sh], k) => `<li><a href="#explain-${k + 1}"><span>${k + 1}</span><b>${esc(t)}</b><em>${esc(sh)}</em></a></li>`).join("")}</ol>
-      <video controls preload="none" playsinline poster="/social/tenderos-agentic.jpg" width="1080" height="1350" aria-label="${esc(VIDEO.title)}">
-        <source src="/social/tenderos-agentic.mp4" type="video/mp4">
-        <track kind="captions" src="${VIDEO.captions}" srclang="en" label="English">
+      <video controls preload="none" playsinline poster="/social/tenderos-agentic.jpg?v=${VID_V}" width="1080" height="1350" aria-label="${esc(VIDEO.title)}">
+        <source src="/social/tenderos-agentic.mp4?v=${VID_V}" type="video/mp4">
+        <track kind="captions" src="${VIDEO.captions}?v=${VID_V}" srclang="en" label="English">
       </video>
       <ol class="ag-side right">${AGENTIC.slice(3, 6).map(([t, , sh], k) => `<li><a href="#explain-${k + 4}"><span>${k + 4}</span><b>${esc(t)}</b><em>${esc(sh)}</em></a></li>`).join("")}</ol>
     </div>
