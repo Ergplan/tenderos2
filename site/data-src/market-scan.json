@@ -1,5 +1,5 @@
 {
- "scannedAt": "2026-12-22T01:51:46",
+ "scannedAt": "2026-12-23T01:51:55",
  "sources": [
   "https://www.seci.co.in/tenders",
   "https://www.seci.co.in/tenders/results",
@@ -8,54 +8,6 @@
  "documentsOpened": 0,
  "errors": [],
  "tenders": [
-  {
-   "source": "SECI",
-   "id": "SECI000249",
-   "ref": "SECI/C&P/IPP/13/0002/26-27",
-   "title": "RfS for assured Peak Supply of 1000 MWh (500 MW x 2 Hrs.) under CfD Mechanism from ISTS-Connected RE Projects (SECI-CfD-I)",
-   "url": "https://www.seci.co.in/tender-details/YmZ-",
-   "published": "2026-04-19",
-   "bidDeadline": "2026-12-07",
-   "bidOpen": "2026-12-10",
-   "category": "cfd",
-   "categoryLabel": "Contract for Difference (peak supply)",
-   "capacity": {
-    "mw": 500.0,
-    "mwh": 1000.0,
-    "hours": 2.0
-   },
-   "scheme": "SECI-CfD-I",
-   "ipp": true,
-   "summary": "Contract for Difference (peak supply), 500 MW / 1,000 MWh (SECI-CfD-I); for developers: a power-supply or tariff bid. Bids are due 7 Dec 2026, 18:00, already closed. Pre-bid meeting 4 May 2026, 11:30. Bids open 10 Dec 2026, 10:00.",
-   "documents": 9,
-   "amendments": [
-    {
-     "name": "Amendment-04-SECI-CfD-I",
-     "date": "2026-11-05"
-    },
-    {
-     "name": "Amendment-03-SECI-CfD-I",
-     "date": "2026-10-09"
-    },
-    {
-     "name": "Amendment-02-SECI-CfD-I",
-     "date": "2026-08-03"
-    },
-    {
-     "name": "Amendment-01-SECI-CfD-I",
-     "date": "2026-07-17"
-    },
-    {
-     "name": "Revised RfS for 1000 MWh assured Peak Supply under CfD Mechanism (CfD-I)",
-     "date": "2026-07-15"
-    }
-   ],
-   "fingerprint": "a55e7dda61814fba",
-   "firstSeen": "2026-04-19",
-   "status": "open",
-   "lastAmendment": "2026-11-05",
-   "daysToBid": -15
-  },
   {
    "source": "SECI",
    "id": "SECI000289",
@@ -86,7 +38,7 @@
    "firstSeen": "2026-10-07",
    "status": "open",
    "lastAmendment": "2026-10-29",
-   "daysToBid": -14
+   "daysToBid": -15
   },
   {
    "source": "SECI",
@@ -116,7 +68,7 @@
    "firstSeen": "2026-09-18",
    "status": "open",
    "lastAmendment": "2026-12-03",
-   "daysToBid": -14
+   "daysToBid": -15
   },
   {
    "source": "SECI",
@@ -146,7 +98,7 @@
    "firstSeen": "2026-10-07",
    "status": "open",
    "lastAmendment": "2026-12-01",
-   "daysToBid": -14
+   "daysToBid": -15
   },
   {
    "source": "SECI",
@@ -189,7 +141,7 @@
    "firstSeen": "2026-10-01",
    "status": "open",
    "lastAmendment": "2026-12-04",
-   "daysToBid": -11
+   "daysToBid": -12
   },
   {
    "source": "SECI",
@@ -221,7 +173,7 @@
    "firstSeen": "2026-09-24",
    "status": "open",
    "lastAmendment": "2026-10-28",
-   "daysToBid": -8
+   "daysToBid": -9
   },
   {
    "source": "SECI",
@@ -249,9 +201,9 @@
    ],
    "fingerprint": "c4ea948d3f869d85",
    "firstSeen": "2026-10-01",
-   "status": "amended",
+   "status": "open",
    "lastAmendment": "2026-12-08",
-   "daysToBid": -7
+   "daysToBid": -8
   },
   {
    "source": "SECI",
@@ -283,46 +235,7 @@
    "firstSeen": "2026-11-21",
    "status": "amended",
    "lastAmendment": "2026-12-14",
-   "daysToBid": -4
-  },
-  {
-   "source": "SECI",
-   "id": "SECI000296",
-   "ref": "SECI/C&P/IPP/15/0013/26-27",
-   "title": "Supply of Energy from 4000 MW/ 16000 MWh Standalone Battery Energy Storage Systems in Rajasthan and Gujarat",
-   "url": "https://www.seci.co.in/tender-details/Ymtx",
-   "published": "2026-10-28",
-   "bidDeadline": "2026-12-24",
-   "bidOpen": "2026-12-30",
-   "category": "bess",
-   "categoryLabel": "Battery storage (standalone BESS)",
-   "capacity": {
-    "mw": 4000.0,
-    "mwh": 16000.0
-   },
-   "scheme": null,
-   "ipp": true,
-   "summary": "Battery storage (standalone BESS), 4,000 MW / 16,000 MWh; for developers: a power-supply or tariff bid. Bids are due 24 Dec 2026, 18:00. Pre-bid meeting 6 Nov 2026, 14:30. Bids open 30 Dec 2026, 10:00.",
-   "documents": 8,
-   "amendments": [
-    {
-     "name": "Amendment 02",
-     "date": "2026-12-17"
-    },
-    {
-     "name": "Amendment 01 4GW 16GWh",
-     "date": "2026-12-17"
-    },
-    {
-     "name": "Pre Bid Clarifications 4GW 16GWh",
-     "date": "2026-12-17"
-    }
-   ],
-   "fingerprint": "2dba68c7a6235e02",
-   "firstSeen": "2026-10-28",
-   "status": "amended",
-   "lastAmendment": "2026-12-17",
-   "daysToBid": 2
+   "daysToBid": -5
   },
   {
    "source": "SECI",
@@ -345,7 +258,7 @@
    "firstSeen": "2026-10-28",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 6
+   "daysToBid": 5
   },
   {
    "source": "SECI",
@@ -368,7 +281,50 @@
    "firstSeen": "2026-12-09",
    "status": "new",
    "lastAmendment": null,
-   "daysToBid": 6
+   "daysToBid": 5
+  },
+  {
+   "source": "SECI",
+   "id": "SECI000296",
+   "ref": "SECI/C&P/IPP/15/0013/26-27",
+   "title": "Supply of Energy from 4000 MW/ 16000 MWh Standalone Battery Energy Storage Systems in Rajasthan and Gujarat",
+   "url": "https://www.seci.co.in/tender-details/Ymtx",
+   "published": "2026-10-28",
+   "bidDeadline": "2026-12-30",
+   "bidOpen": "2027-01-04",
+   "category": "bess",
+   "categoryLabel": "Battery storage (standalone BESS)",
+   "capacity": {
+    "mw": 4000.0,
+    "mwh": 16000.0
+   },
+   "scheme": null,
+   "ipp": true,
+   "summary": "Battery storage (standalone BESS), 4,000 MW / 16,000 MWh; for developers: a power-supply or tariff bid. Bids are due 30 Dec 2026, 18:00. Pre-bid meeting 6 Nov 2026, 14:30. Bids open 4 Jan 2027, 10:00.",
+   "documents": 9,
+   "amendments": [
+    {
+     "name": "Amendment 03",
+     "date": "2026-12-23"
+    },
+    {
+     "name": "Amendment 02",
+     "date": "2026-12-17"
+    },
+    {
+     "name": "Amendment 01 4GW 16GWh",
+     "date": "2026-12-17"
+    },
+    {
+     "name": "Pre Bid Clarifications 4GW 16GWh",
+     "date": "2026-12-17"
+    }
+   ],
+   "fingerprint": "493c10ed184babf3",
+   "firstSeen": "2026-10-28",
+   "status": "amended",
+   "lastAmendment": "2026-12-23",
+   "daysToBid": 7
   },
   {
    "source": "SECI",
@@ -402,7 +358,7 @@
    "firstSeen": "2026-09-03",
    "status": "amended",
    "lastAmendment": "2026-12-17",
-   "daysToBid": 9
+   "daysToBid": 8
   },
   {
    "source": "SECI",
@@ -425,7 +381,7 @@
    "firstSeen": "2026-09-28",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 9
+   "daysToBid": 8
   },
   {
    "source": "SECI",
@@ -448,7 +404,7 @@
    "firstSeen": "2026-11-18",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 9
+   "daysToBid": 8
   },
   {
    "source": "SECI",
@@ -482,7 +438,7 @@
    "firstSeen": "2026-09-30",
    "status": "amended",
    "lastAmendment": "2026-12-21",
-   "daysToBid": 13
+   "daysToBid": 12
   },
   {
    "source": "SECI",
@@ -507,7 +463,7 @@
    "firstSeen": "2026-12-08",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 16
+   "daysToBid": 15
   },
   {
    "source": "SECI",
@@ -528,9 +484,9 @@
    "amendments": [],
    "fingerprint": "403079dd2e98e5ad",
    "firstSeen": "2026-12-09",
-   "status": "new",
+   "status": "open",
    "lastAmendment": null,
-   "daysToBid": 16
+   "daysToBid": 15
   },
   {
    "source": "SECI",
@@ -556,7 +512,7 @@
    "firstSeen": "2026-12-15",
    "status": "new",
    "lastAmendment": null,
-   "daysToBid": 24
+   "daysToBid": 23
   },
   {
    "source": "SECI",
@@ -582,7 +538,7 @@
    "firstSeen": "2026-12-16",
    "status": "new",
    "lastAmendment": null,
-   "daysToBid": 24
+   "daysToBid": 23
   },
   {
    "source": "SECI",
@@ -605,7 +561,7 @@
    "firstSeen": "2026-12-08",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 27
+   "daysToBid": 26
   }
  ],
  "results": [
@@ -1157,6 +1113,33 @@
   }
  ],
  "events": [
+  {
+   "date": "2026-12-23",
+   "source": "SECI",
+   "id": "SECI000296",
+   "tender": "Supply of Energy from 4000 MW/ 16000 MWh Standalone Battery Energy Sto…",
+   "kind": "amendment",
+   "detail": "Amendment 03",
+   "url": "https://www.seci.co.in/tender-details/Ymtx"
+  },
+  {
+   "date": "2026-12-23",
+   "source": "SECI",
+   "id": "SECI000296",
+   "tender": "Supply of Energy from 4000 MW/ 16000 MWh Standalone Battery Energy Sto…",
+   "kind": "deadline moved",
+   "detail": "2026-12-24 → 2026-12-30",
+   "url": "https://www.seci.co.in/tender-details/Ymtx"
+  },
+  {
+   "date": "2026-12-23",
+   "source": "SECI",
+   "id": "SECI000249",
+   "tender": "SECI-CfD-I",
+   "kind": "closed",
+   "detail": "no longer on the list of open tenders",
+   "url": "https://www.seci.co.in/tender-details/YmZ-"
+  },
   {
    "date": "2026-12-21",
    "source": "SECI",
@@ -1726,10 +1709,10 @@
   }
  ],
  "counts": {
-  "tenders": 20,
-  "ipp": 14,
-  "seci": 20,
+  "tenders": 19,
+  "ipp": 13,
+  "seci": 19,
   "nhpc": 0,
-  "newToday": 0
+  "newToday": 3
  }
 }
