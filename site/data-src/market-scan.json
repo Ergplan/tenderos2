@@ -1,5 +1,5 @@
 {
- "scannedAt": "2026-12-23T01:51:55",
+ "scannedAt": "2026-12-24T01:51:37",
  "sources": [
   "https://www.seci.co.in/tenders",
   "https://www.seci.co.in/tenders/results",
@@ -8,98 +8,6 @@
  "documentsOpened": 0,
  "errors": [],
  "tenders": [
-  {
-   "source": "SECI",
-   "id": "SECI000289",
-   "ref": "SECI/C&P/IPP/13/0012/26-27",
-   "title": "RfS for Assured Peak Supply of 4800 MWh (1200 MW x 4 Hrs.) from ISTS-Connected RE Projects in India (SECI-FDRE-X)",
-   "url": "https://www.seci.co.in/tender-details/Ymp-",
-   "published": "2026-10-07",
-   "bidDeadline": "2026-12-08",
-   "bidOpen": "2026-12-11",
-   "category": "peak",
-   "categoryLabel": "Assured peak supply (FDRE)",
-   "capacity": {
-    "mw": 1200.0,
-    "mwh": 4800.0,
-    "hours": 4.0
-   },
-   "scheme": "SECI-FDRE-X",
-   "ipp": true,
-   "summary": "Assured peak supply (FDRE), 1,200 MW / 4,800 MWh (SECI-FDRE-X); for developers: a power-supply or tariff bid. Bids are due 8 Dec 2026, 18:00, already closed. Pre-bid meeting 14 Oct 2026, 11:00. Bids open 11 Dec 2026, 10:00.",
-   "documents": 6,
-   "amendments": [
-    {
-     "name": "Amendment-01-SECI-FDRE-X",
-     "date": "2026-10-29"
-    }
-   ],
-   "fingerprint": "600bb0ca18aa6c1e",
-   "firstSeen": "2026-10-07",
-   "status": "open",
-   "lastAmendment": "2026-10-29",
-   "daysToBid": -15
-  },
-  {
-   "source": "SECI",
-   "id": "SECI000281",
-   "ref": "SECI/C&P/IPP/11/0008/26-27",
-   "title": "RfS for setting up of 4083.75 kW Grid-Connected Rooftop Solar PV Projects under RESCO mode at Constituent Colleges/Institutions of Central Agricultural University (CAU), Imphal - North Eastern Region (RTSPV T-XIII)",
-   "url": "https://www.seci.co.in/tender-details/Ymp2",
-   "published": "2026-09-18",
-   "bidDeadline": "2026-12-08",
-   "bidOpen": "2026-12-11",
-   "category": "rooftop",
-   "categoryLabel": "Rooftop solar (RESCO)",
-   "capacity": {
-    "kw": 4083.75
-   },
-   "scheme": "RTSPV T-XIII",
-   "ipp": true,
-   "summary": "Rooftop solar (RESCO), 4,083.75 kW (RTSPV T-XIII); for developers: a power-supply or tariff bid. Bids are due 8 Dec 2026, 18:00, already closed. Pre-bid meeting 30 Sep 2026, 14:30. Bids open 11 Dec 2026, 10:00.",
-   "documents": 6,
-   "amendments": [
-    {
-     "name": "Clarifications and Amendments",
-     "date": "2026-12-03"
-    }
-   ],
-   "fingerprint": "27ba7046a6bb7068",
-   "firstSeen": "2026-09-18",
-   "status": "open",
-   "lastAmendment": "2026-12-03",
-   "daysToBid": -15
-  },
-  {
-   "source": "SECI",
-   "id": "SECI000287",
-   "ref": "SECI/C&P/IPP/11/0010/26-27",
-   "title": "Request for Selection (RfS) of Solar Power Developer for setting up of 3680 kW Grid-Connected Rooftop Solar PV Projects on NDMC Buildings under RESCO Mode through Tariff-based Competitive Bidding (RTSPV T-XV)",
-   "url": "https://www.seci.co.in/tender-details/Ympw",
-   "published": "2026-10-07",
-   "bidDeadline": "2026-12-08",
-   "bidOpen": "2026-12-11",
-   "category": "rooftop",
-   "categoryLabel": "Rooftop solar (RESCO)",
-   "capacity": {
-    "kw": 3680.0
-   },
-   "scheme": "RTSPV T-XV",
-   "ipp": true,
-   "summary": "Rooftop solar (RESCO), 3,680 kW (RTSPV T-XV); for developers: a power-supply or tariff bid. Bids are due 8 Dec 2026, 18:00, already closed. Pre-bid meeting 9 Nov 2026, 14:30. Bids open 11 Dec 2026, 10:00.",
-   "documents": 4,
-   "amendments": [
-    {
-     "name": "Clarifications Amendments",
-     "date": "2026-12-01"
-    }
-   ],
-   "fingerprint": "6c9307872fcc8c80",
-   "firstSeen": "2026-10-07",
-   "status": "open",
-   "lastAmendment": "2026-12-01",
-   "daysToBid": -15
-  },
   {
    "source": "SECI",
    "id": "SECI000286",
@@ -141,7 +49,7 @@
    "firstSeen": "2026-10-01",
    "status": "open",
    "lastAmendment": "2026-12-04",
-   "daysToBid": -12
+   "daysToBid": -13
   },
   {
    "source": "SECI",
@@ -173,7 +81,7 @@
    "firstSeen": "2026-09-24",
    "status": "open",
    "lastAmendment": "2026-10-28",
-   "daysToBid": -9
+   "daysToBid": -10
   },
   {
    "source": "SECI",
@@ -203,7 +111,7 @@
    "firstSeen": "2026-10-01",
    "status": "open",
    "lastAmendment": "2026-12-08",
-   "daysToBid": -8
+   "daysToBid": -9
   },
   {
    "source": "SECI",
@@ -235,7 +143,7 @@
    "firstSeen": "2026-11-21",
    "status": "amended",
    "lastAmendment": "2026-12-14",
-   "daysToBid": -5
+   "daysToBid": -6
   },
   {
    "source": "SECI",
@@ -258,7 +166,7 @@
    "firstSeen": "2026-10-28",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 5
+   "daysToBid": 4
   },
   {
    "source": "SECI",
@@ -279,9 +187,9 @@
    "amendments": [],
    "fingerprint": "c923f1bc8a3583c2",
    "firstSeen": "2026-12-09",
-   "status": "new",
+   "status": "open",
    "lastAmendment": null,
-   "daysToBid": 5
+   "daysToBid": 4
   },
   {
    "source": "SECI",
@@ -324,7 +232,7 @@
    "firstSeen": "2026-10-28",
    "status": "amended",
    "lastAmendment": "2026-12-23",
-   "daysToBid": 7
+   "daysToBid": 6
   },
   {
    "source": "SECI",
@@ -358,7 +266,7 @@
    "firstSeen": "2026-09-03",
    "status": "amended",
    "lastAmendment": "2026-12-17",
-   "daysToBid": 8
+   "daysToBid": 7
   },
   {
    "source": "SECI",
@@ -381,7 +289,7 @@
    "firstSeen": "2026-09-28",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 8
+   "daysToBid": 7
   },
   {
    "source": "SECI",
@@ -404,7 +312,7 @@
    "firstSeen": "2026-11-18",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 8
+   "daysToBid": 7
   },
   {
    "source": "SECI",
@@ -423,8 +331,12 @@
    "scheme": null,
    "ipp": false,
    "summary": "Solar power, 60 MW; for EPC contractors: build the plant for SECI. Bids are due 4 Jan 2027, 18:00. Pre-bid meeting 15 Oct 2026, 15:30. Bids open 7 Jan 2027, 10:00.",
-   "documents": 7,
+   "documents": 8,
    "amendments": [
+    {
+     "name": "Amendment-02 to 60 MW Gaya tender",
+     "date": "2026-12-23"
+    },
     {
      "name": "Amendment-01 to 60 MW Gaya tender",
      "date": "2026-12-21"
@@ -434,11 +346,11 @@
      "date": "2026-12-21"
     }
    ],
-   "fingerprint": "4a7d82b19e86d955",
+   "fingerprint": "79e9a5d3d2a8c594",
    "firstSeen": "2026-09-30",
    "status": "amended",
-   "lastAmendment": "2026-12-21",
-   "daysToBid": 12
+   "lastAmendment": "2026-12-23",
+   "daysToBid": 11
   },
   {
    "source": "SECI",
@@ -463,7 +375,7 @@
    "firstSeen": "2026-12-08",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 15
+   "daysToBid": 14
   },
   {
    "source": "SECI",
@@ -486,7 +398,7 @@
    "firstSeen": "2026-12-09",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 15
+   "daysToBid": 14
   },
   {
    "source": "SECI",
@@ -512,7 +424,7 @@
    "firstSeen": "2026-12-15",
    "status": "new",
    "lastAmendment": null,
-   "daysToBid": 23
+   "daysToBid": 22
   },
   {
    "source": "SECI",
@@ -538,7 +450,7 @@
    "firstSeen": "2026-12-16",
    "status": "new",
    "lastAmendment": null,
-   "daysToBid": 23
+   "daysToBid": 22
   },
   {
    "source": "SECI",
@@ -561,7 +473,7 @@
    "firstSeen": "2026-12-08",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 26
+   "daysToBid": 25
   }
  ],
  "results": [
@@ -1113,6 +1025,42 @@
   }
  ],
  "events": [
+  {
+   "date": "2026-12-24",
+   "source": "SECI",
+   "id": "SECI000289",
+   "tender": "SECI-FDRE-X",
+   "kind": "closed",
+   "detail": "no longer on the list of open tenders",
+   "url": "https://www.seci.co.in/tender-details/Ymp-"
+  },
+  {
+   "date": "2026-12-24",
+   "source": "SECI",
+   "id": "SECI000281",
+   "tender": "RTSPV T-XIII",
+   "kind": "closed",
+   "detail": "no longer on the list of open tenders",
+   "url": "https://www.seci.co.in/tender-details/Ymp2"
+  },
+  {
+   "date": "2026-12-24",
+   "source": "SECI",
+   "id": "SECI000287",
+   "tender": "RTSPV T-XV",
+   "kind": "closed",
+   "detail": "no longer on the list of open tenders",
+   "url": "https://www.seci.co.in/tender-details/Ympw"
+  },
+  {
+   "date": "2026-12-23",
+   "source": "SECI",
+   "id": "SECI000284",
+   "tender": "Tender for Design, Engineering, Supply, Construction, Erection, Testin…",
+   "kind": "amendment",
+   "detail": "Amendment-02 to 60 MW Gaya tender",
+   "url": "https://www.seci.co.in/tender-details/Ympz"
+  },
   {
    "date": "2026-12-23",
    "source": "SECI",
@@ -1709,9 +1657,9 @@
   }
  ],
  "counts": {
-  "tenders": 19,
-  "ipp": 13,
-  "seci": 19,
+  "tenders": 16,
+  "ipp": 10,
+  "seci": 16,
   "nhpc": 0,
   "newToday": 3
  }
