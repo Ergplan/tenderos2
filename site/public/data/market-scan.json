@@ -1,6 +1,6 @@
 {
  "note": "Open tenders at SECI and NHPC and what changed, read daily from their public tender lists and details pages without opening any document.",
- "scannedAt": "2026-12-30T01:51:41",
+ "scannedAt": "2026-12-31T01:51:48",
  "sources": [
   "https://www.seci.co.in/tenders",
   "https://www.seci.co.in/tenders/results",
@@ -9,36 +9,6 @@
  "documentsOpened": 0,
  "errors": [],
  "tenders": [
-  {
-   "source": "SECI",
-   "id": "SECI000285",
-   "ref": "SECI/C&P/IPP/11/0009/26-27",
-   "title": "Request for Selection (RfS Document) of Solar Power Developers for Setting up of 11,159 kW Grid-Connected Rooftop Solar PV Projects under RESCO Mode through Tariff-Based Competitive Bidding (RTSPV-Tranche-XIV)",
-   "url": "https://www.seci.co.in/tender-details/Ympy",
-   "published": "2026-10-01",
-   "bidDeadline": "2026-12-15",
-   "bidOpen": "2026-12-18",
-   "category": "rooftop",
-   "categoryLabel": "Rooftop solar (RESCO)",
-   "capacity": {
-    "kw": 11159
-   },
-   "scheme": "RTSPV-Tranche-XIV",
-   "ipp": true,
-   "summary": "Rooftop solar (RESCO), 11,159 kW (RTSPV-Tranche-XIV); for developers: a power-supply or tariff bid. Bids are due 15 Dec 2026, 18:00, already closed. Pre-bid meeting 7 Oct 2026, 14:30. Bids open 18 Dec 2026, 10:00.",
-   "documents": 5,
-   "amendments": [
-    {
-     "name": "Clarifications Amendments final",
-     "date": "2026-12-08"
-    }
-   ],
-   "fingerprint": "c4ea948d3f869d85",
-   "firstSeen": "2026-10-01",
-   "status": "open",
-   "lastAmendment": "2026-12-08",
-   "daysToBid": -15
-  },
   {
    "source": "SECI",
    "id": "SECI000299",
@@ -69,73 +39,7 @@
    "firstSeen": "2026-11-21",
    "status": "open",
    "lastAmendment": "2026-12-14",
-   "daysToBid": -12
-  },
-  {
-   "source": "SECI",
-   "id": "SECI000295",
-   "ref": "SECI/C&P/PMC/11/07/2025-26",
-   "title": "RfS for setting up Solar PV Power Project for NHAI (Phase-I) under Tariff-Based Competitive Bidding",
-   "url": "https://www.seci.co.in/tender-details/Ymty",
-   "published": "2026-10-28",
-   "bidDeadline": "2026-12-28",
-   "bidOpen": "2026-12-31",
-   "category": "solar",
-   "categoryLabel": "Solar power",
-   "capacity": {},
-   "scheme": null,
-   "ipp": true,
-   "summary": "Solar power; for developers: a power-supply or tariff bid. Bids are due 28 Dec 2026, 18:00, already closed. Pre-bid meeting 12 Nov 2026, 14:30. Bids open 31 Dec 2026, 10:00.",
-   "documents": 6,
-   "amendments": [],
-   "fingerprint": "69e1d61deb0cd963",
-   "firstSeen": "2026-10-28",
-   "status": "open",
-   "lastAmendment": null,
-   "daysToBid": -2
-  },
-  {
-   "source": "SECI",
-   "id": "SECI000296",
-   "ref": "SECI/C&P/IPP/15/0013/26-27",
-   "title": "Supply of Energy from 4000 MW/ 16000 MWh Standalone Battery Energy Storage Systems in Rajasthan and Gujarat",
-   "url": "https://www.seci.co.in/tender-details/Ymtx",
-   "published": "2026-10-28",
-   "bidDeadline": "2026-12-30",
-   "bidOpen": "2027-01-04",
-   "category": "bess",
-   "categoryLabel": "Battery storage (standalone BESS)",
-   "capacity": {
-    "mw": 4000,
-    "mwh": 16000
-   },
-   "scheme": null,
-   "ipp": true,
-   "summary": "Battery storage (standalone BESS), 4,000 MW / 16,000 MWh; for developers: a power-supply or tariff bid. Bids are due 30 Dec 2026, 18:00. Pre-bid meeting 6 Nov 2026, 14:30. Bids open 4 Jan 2027, 10:00.",
-   "documents": 9,
-   "amendments": [
-    {
-     "name": "Amendment 03",
-     "date": "2026-12-23"
-    },
-    {
-     "name": "Amendment 02",
-     "date": "2026-12-17"
-    },
-    {
-     "name": "Amendment 01 4GW 16GWh",
-     "date": "2026-12-17"
-    },
-    {
-     "name": "Pre Bid Clarifications 4GW 16GWh",
-     "date": "2026-12-17"
-    }
-   ],
-   "fingerprint": "493c10ed184babf3",
-   "firstSeen": "2026-10-28",
-   "status": "amended",
-   "lastAmendment": "2026-12-23",
-   "daysToBid": 0
+   "daysToBid": -13
   },
   {
    "source": "SECI",
@@ -169,7 +73,7 @@
    "firstSeen": "2026-09-03",
    "status": "amended",
    "lastAmendment": "2026-12-17",
-   "daysToBid": 1
+   "daysToBid": 0
   },
   {
    "source": "SECI",
@@ -192,7 +96,7 @@
    "firstSeen": "2026-09-28",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 1
+   "daysToBid": 0
   },
   {
    "source": "SECI",
@@ -224,7 +128,7 @@
    "firstSeen": "2026-11-18",
    "status": "amended",
    "lastAmendment": "2026-12-25",
-   "daysToBid": 1
+   "daysToBid": 0
   },
   {
    "source": "SECI",
@@ -262,7 +166,7 @@
    "firstSeen": "2026-09-30",
    "status": "amended",
    "lastAmendment": "2026-12-23",
-   "daysToBid": 5
+   "daysToBid": 4
   },
   {
    "source": "SECI",
@@ -285,7 +189,86 @@
    "firstSeen": "2026-12-09",
    "status": "open",
    "lastAmendment": null,
+   "daysToBid": 4
+  },
+  {
+   "source": "SECI",
+   "id": "SECI000296",
+   "ref": "SECI/C&P/IPP/15/0013/26-27",
+   "title": "Supply of Energy from 4000 MW/ 16000 MWh Standalone Battery Energy Storage Systems in Rajasthan and Gujarat",
+   "url": "https://www.seci.co.in/tender-details/Ymtx",
+   "published": "2026-10-28",
+   "bidDeadline": "2027-01-05",
+   "bidOpen": "2027-01-08",
+   "category": "bess",
+   "categoryLabel": "Battery storage (standalone BESS)",
+   "capacity": {
+    "mw": 4000,
+    "mwh": 16000
+   },
+   "scheme": null,
+   "ipp": true,
+   "summary": "Battery storage (standalone BESS), 4,000 MW / 16,000 MWh; for developers: a power-supply or tariff bid. Bids are due 5 Jan 2027, 18:00. Pre-bid meeting 6 Nov 2026, 14:30. Bids open 8 Jan 2027, 10:00.",
+   "documents": 10,
+   "amendments": [
+    {
+     "name": "Clarification 02 4GW 16GWh",
+     "date": "2026-12-30"
+    },
+    {
+     "name": "Amendment 03",
+     "date": "2026-12-23"
+    },
+    {
+     "name": "Amendment 02",
+     "date": "2026-12-17"
+    },
+    {
+     "name": "Amendment 01 4GW 16GWh",
+     "date": "2026-12-17"
+    },
+    {
+     "name": "Pre Bid Clarifications 4GW 16GWh",
+     "date": "2026-12-17"
+    }
+   ],
+   "fingerprint": "561dd47beca23a70",
+   "firstSeen": "2026-10-28",
+   "status": "amended",
+   "lastAmendment": "2026-12-30",
    "daysToBid": 5
+  },
+  {
+   "source": "SECI",
+   "id": "SECI000295",
+   "ref": "SECI/C&P/PMC/11/07/2025-26",
+   "title": "RfS for setting up Solar PV Power Project for NHAI (Phase-I) under Tariff-Based Competitive Bidding",
+   "url": "https://www.seci.co.in/tender-details/Ymty",
+   "published": "2026-10-28",
+   "bidDeadline": "2027-01-06",
+   "bidOpen": "2027-01-10",
+   "category": "solar",
+   "categoryLabel": "Solar power",
+   "capacity": {},
+   "scheme": null,
+   "ipp": true,
+   "summary": "Solar power; for developers: a power-supply or tariff bid. Bids are due 6 Jan 2027, 18:00. Pre-bid meeting 12 Nov 2026, 14:30. Bids open 10 Jan 2027, 10:00.",
+   "documents": 14,
+   "amendments": [
+    {
+     "name": "Amendment-011",
+     "date": "2026-12-30"
+    },
+    {
+     "name": "Clarification-011",
+     "date": "2026-12-30"
+    }
+   ],
+   "fingerprint": "b449265084954c25",
+   "firstSeen": "2026-10-28",
+   "status": "amended",
+   "lastAmendment": "2026-12-30",
+   "daysToBid": 6
   },
   {
    "source": "SECI",
@@ -310,7 +293,7 @@
    "firstSeen": "2026-12-08",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 8
+   "daysToBid": 7
   },
   {
    "source": "SECI",
@@ -333,7 +316,7 @@
    "firstSeen": "2026-12-09",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 8
+   "daysToBid": 7
   },
   {
    "source": "SECI",
@@ -359,7 +342,7 @@
    "firstSeen": "2026-12-15",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 16
+   "daysToBid": 15
   },
   {
    "source": "SECI",
@@ -385,7 +368,30 @@
    "firstSeen": "2026-12-16",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 16
+   "daysToBid": 15
+  },
+  {
+   "source": "SECI",
+   "id": "SECI000306",
+   "ref": "SECI/C&P/MI/00/06/2026-28",
+   "title": "Request for Proposal (RfP) Document for Selection of Land Aggregator for development of Renewable Energy project(s) in the state of Maharashtra",
+   "url": "https://www.seci.co.in/tender-details/Y2Jx",
+   "published": "2026-12-30",
+   "bidDeadline": "2027-01-15",
+   "bidOpen": "2027-01-15",
+   "category": "other",
+   "categoryLabel": "Other",
+   "capacity": {},
+   "scheme": null,
+   "ipp": false,
+   "summary": "Other; for consultants and service providers. Bids are due 15 Jan 2027, 16:00. Pre-bid meeting 6 Jan 2027, 15:00. Bids open 15 Jan 2027, 16:30.",
+   "documents": 3,
+   "amendments": [],
+   "fingerprint": "8a9b2a6e892392fb",
+   "firstSeen": "2026-12-31",
+   "status": "new",
+   "lastAmendment": null,
+   "daysToBid": 15
   },
   {
    "source": "SECI",
@@ -408,7 +414,33 @@
    "firstSeen": "2026-12-08",
    "status": "open",
    "lastAmendment": null,
-   "daysToBid": 19
+   "daysToBid": 18
+  },
+  {
+   "source": "SECI",
+   "id": "SECI000307",
+   "ref": "SECI/C&P/OP/11/0008/26-27",
+   "title": "EPC Tender for Grid-Connected 150 MW (AC) Solar PV Power Plant with 75 MW/ 300 MWh BESS at Aurangabad, Bihar, India",
+   "url": "https://www.seci.co.in/tender-details/Y2Jw",
+   "published": "2026-12-30",
+   "bidDeadline": "2027-02-04",
+   "bidOpen": "2027-02-05",
+   "category": "bess",
+   "categoryLabel": "Battery storage (standalone BESS)",
+   "capacity": {
+    "mw": 150,
+    "mwh": 300
+   },
+   "scheme": null,
+   "ipp": false,
+   "summary": "Battery storage (standalone BESS), 150 MW / 300 MWh; for EPC contractors: build the plant for SECI. Bids are due 4 Feb 2027, 18:00. Pre-bid meeting 15 Jan 2027, 15:30. Bids open 5 Feb 2027, 10:00.",
+   "documents": 6,
+   "amendments": [],
+   "fingerprint": "eb88976a2feb8452",
+   "firstSeen": "2026-12-31",
+   "status": "new",
+   "lastAmendment": null,
+   "daysToBid": 35
   }
  ],
  "results": [
@@ -960,6 +992,78 @@
   }
  ],
  "events": [
+  {
+   "date": "2026-12-31",
+   "source": "SECI",
+   "id": "SECI000307",
+   "tender": "EPC Tender for Grid-Connected 150 MW (AC) Solar PV Power Plant with 75…",
+   "kind": "new tender",
+   "detail": "Battery storage (standalone BESS), 150 MW / 300 MWh; for EPC contractors: build the plant for SECI.",
+   "url": "https://www.seci.co.in/tender-details/Y2Jw"
+  },
+  {
+   "date": "2026-12-31",
+   "source": "SECI",
+   "id": "SECI000306",
+   "tender": "Request for Proposal (RfP) Document for Selection of Land Aggregator f…",
+   "kind": "new tender",
+   "detail": "Other; for consultants and service providers.",
+   "url": "https://www.seci.co.in/tender-details/Y2Jx"
+  },
+  {
+   "date": "2026-12-31",
+   "source": "SECI",
+   "id": "SECI000295",
+   "tender": "RfS for setting up Solar PV Power Project for NHAI (Phase-I) under Tar…",
+   "kind": "deadline moved",
+   "detail": "2026-12-28 → 2027-01-06",
+   "url": "https://www.seci.co.in/tender-details/Ymty"
+  },
+  {
+   "date": "2026-12-31",
+   "source": "SECI",
+   "id": "SECI000296",
+   "tender": "Supply of Energy from 4000 MW/ 16000 MWh Standalone Battery Energy Sto…",
+   "kind": "deadline moved",
+   "detail": "2026-12-30 → 2027-01-05",
+   "url": "https://www.seci.co.in/tender-details/Ymtx"
+  },
+  {
+   "date": "2026-12-31",
+   "source": "SECI",
+   "id": "SECI000285",
+   "tender": "RTSPV-Tranche-XIV",
+   "kind": "closed",
+   "detail": "no longer on the list of open tenders",
+   "url": "https://www.seci.co.in/tender-details/Ympy"
+  },
+  {
+   "date": "2026-12-30",
+   "source": "SECI",
+   "id": "SECI000295",
+   "tender": "RfS for setting up Solar PV Power Project for NHAI (Phase-I) under Tar…",
+   "kind": "amendment",
+   "detail": "Amendment-011",
+   "url": "https://www.seci.co.in/tender-details/Ymty"
+  },
+  {
+   "date": "2026-12-30",
+   "source": "SECI",
+   "id": "SECI000295",
+   "tender": "RfS for setting up Solar PV Power Project for NHAI (Phase-I) under Tar…",
+   "kind": "amendment",
+   "detail": "Clarification-011",
+   "url": "https://www.seci.co.in/tender-details/Ymty"
+  },
+  {
+   "date": "2026-12-30",
+   "source": "SECI",
+   "id": "SECI000296",
+   "tender": "Supply of Energy from 4000 MW/ 16000 MWh Standalone Battery Energy Sto…",
+   "kind": "amendment",
+   "detail": "Clarification 02 4GW 16GWh",
+   "url": "https://www.seci.co.in/tender-details/Ymtx"
+  },
   {
    "date": "2026-12-30",
    "source": "SECI",
@@ -1607,40 +1711,13 @@
    "kind": "deadline moved",
    "detail": "2026-11-17 → 2026-11-25",
    "url": "https://www.seci.co.in/tender-details/Ymp1"
-  },
-  {
-   "date": "2026-11-05",
-   "source": "SECI",
-   "id": "SECI000249",
-   "tender": "SECI-CfD-I",
-   "kind": "amendment",
-   "detail": "Amendment-04-SECI-CfD-I",
-   "url": "https://www.seci.co.in/tender-details/YmZ-"
-  },
-  {
-   "date": "2026-11-04",
-   "source": "NHPC",
-   "id": "9842",
-   "tender": "RfS of Developer for Setting up BESS and Supply of Solar- Plus -BESS P…",
-   "kind": "new tender",
-   "detail": "Solar with battery storage, 1,200 MW; for developers: a power-supply or tariff bid.",
-   "url": "https://www.nhpcindia.com/welcome/tender_detail/9842"
-  },
-  {
-   "date": "2026-11-03",
-   "source": "SECI",
-   "id": "SECI000286",
-   "tender": "SECI-ESS-IV",
-   "kind": "amendment",
-   "detail": "Amendment-02-SECI-ESS-IV",
-   "url": "https://www.seci.co.in/tender-details/Ympx"
   }
  ],
  "counts": {
-  "tenders": 14,
-  "ipp": 8,
-  "seci": 14,
+  "tenders": 15,
+  "ipp": 7,
+  "seci": 15,
   "nhpc": 0,
-  "newToday": 1
+  "newToday": 5
  }
 }
